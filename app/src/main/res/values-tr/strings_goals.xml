@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="g_tab_title">Hedefler</string>
+    <string name="g_balance">Hayat dengesi</string>
+    <string name="g_balance_full">Her alanda bir hedef var</string>
+    <string name="g_show_all">Tümünü göster</string>
+    <string name="g_by_horizon">Zamana göre</string>
+    <string name="g_by_area">Hayat alanına göre</string>
+    <string name="g_this_month">Bu ay</string>
+    <string name="g_no_horizon">Henüz süresi yok</string>
+    <string name="g_no_area">Alansız</string>
+    <string name="g_by_date">Son gün: %1$s</string>
+    <string name="g_no_next">Henüz sıradaki adım yok</string>
+    <string name="g_area_empty">%1$s alanında henüz açık hedef yok.</string>
+    <string name="g_all_achieved">Buradaki her hedefe ulaştın. Sırada ne var?</string>
+    <string name="g_only_someday">Şimdilik sadece bir gün hedefleri var. Biri gerçeğe dönüşmeye hazır mı?</string>
+    <string name="g_add_goal">Hedef ekle</string>
+    <string name="g_someday_n">Bir gün · %1$d</string>
+    <string name="g_revisit">Göz at</string>
+    <string name="g_someday_tip">Hayaller burada baskısız bekler. Biri hazır hissettirdiğinde ona bu yılı ver.</string>
+    <string name="g_this_year">Bu yıl</string>
+    <string name="g_moved_year">“%1$s” artık 1 yıllık bir hedef</string>
+    <string name="g_achieved_n">Ulaşılanlar · %1$d</string>
+    <string name="g_show">Göster</string>
+    <string name="g_hide">Gizle</string>
+    <string name="g_show_achieved">Ulaşılan hedefleri göster</string>
+    <string name="g_hide_achieved">Ulaşılan hedefleri gizle</string>
+    <string name="g_undo">Geri al</string>
+    <string name="g_start_title">Uzaktan başla</string>
+    <string name="g_start_body">10 yıl sonraki hayatını düşün. İyi bir günün nasıl görünüyor? Önce onu yaz, sonra geriye, bu yıla doğru gel.</string>
+    <string name="g_start_10y">10 yıllık hedef yaz</string>
+    <string name="g_start_1y">Bu yılla başla</string>
+    <string name="g_dream_title">Hayal listesi</string>
+    <string name="g_dream_body">Ol, yap, sahip ol, gör, git, paylaş. Altı soru, sınır yok.</string>
+    <string name="g_dream_explain">Hızlı yaz, sonra değerlendir. Her cevap Bir gün bölümüne düşer ve hazır olana kadar orada bekler.</string>
+    <string name="g_goal">Hedef</string>
+    <string name="g_edit">Düzenle</string>
+    <string name="g_more">Daha fazla</string>
+    <string name="g_started">Başlangıç: %1$s</string>
+    <string name="g_achieved_title">Ulaştın</string>
+    <string name="g_achieved_on">%1$s tarihinde ulaştın. Bunun tadını çıkar.</string>
+    <string name="g_achieved_body">Ulaştın. Bunun tadını çıkar.</string>
+    <string name="g_dropped_banner">Bu hedefi bıraktın.</string>
+    <string name="g_bring_back">Geri getir</string>
+    <string name="g_log">Kaydet</string>
+    <string name="g_log_title">İlerleme kaydet</string>
+    <string name="g_log_now">Şu an: %1$s</string>
+    <string name="g_log_add">Üstüne ekle</string>
+    <string name="g_log_set">Toplamı yaz</string>
+    <string name="g_log_add_hint">Ne kadar ekledin?</string>
+    <string name="g_log_set_hint">Şu an neredesin?</string>
+    <string name="g_log_bad">Bir sayı yaz</string>
+    <string name="g_save">Kaydet</string>
+    <string name="g_no_steps_title">Henüz adım yok</string>
+    <string name="g_no_steps_body">Aşağıda parçalara böl. Küçük adımlar büyük hedefleri yakınlaştırır.</string>
+    <string name="g_steps_done">%2$d adımın %1$d tanesi tamam</string>
+    <string name="g_steps_measure">Takip edecek bir sayı mı istersin? Düzenle bölümünden hedef ekle.</string>
+    <string name="g_all_done">Her adım tamam. Bu hedefe ulaştın mı?</string>
+    <string name="g_almost">Az kaldı. Son düzlük en hızlı geçen kısımdır.</string>
+    <string name="g_target_hit">Hedef rakama ulaştın!</string>
+    <string name="g_mark_achieved">Ulaşıldı olarak işaretle</string>
+    <string name="g_mark_achieved_short">Ulaşıldı</string>
+    <string name="g_achieved_snack">Hedefe ulaştın. Tebrikler.</string>
+    <string name="g_why">Neden önemli</string>
+    <string name="g_why_prompt">Bu senin için neden önemli? Sebepler planlardan daha güçlü çeker.</string>
+    <string name="g_who">Kim oluyorum</string>
+    <string name="g_who_prompt">Bu yolda nasıl biri olacaksın?</string>
+    <string name="g_woop">Dilek, sonuç, engel, plan</string>
+    <string name="g_woop_cta">Yoluna ne çıkabilir?</string>
+    <string name="g_woop_cta_body">Şimdi adını koy ve ona göre plan yap. Bunu yapanlar sonuna daha çok gidiyor.</string>
+    <string name="g_woop_outcome_prompt">Oraya varmanın en güzel yanı ne?</string>
+    <string name="g_woop_obstacle_prompt">İçindeki hangi şey yoluna çıkabilir?</string>
+    <string name="g_woop_plan_prompt">Bu olursa şunu yapacağım…</string>
+    <string name="g_ai_title">Bu hedefi adımlara böl</string>
+    <string name="g_ai_body">Düzenleyiciyi aç, yapay zekâ bir plan önersin.</string>
+    <string name="g_steps">Adımlar</string>
+    <string name="g_add_details">Ayrıntılı ekle</string>
+    <string name="g_step_hint">Bir adım ekle</string>
+    <string name="g_add_step">Adım ekle</string>
+    <string name="g_step_added">Adım eklendi</string>
+    <string name="g_first_step_tip">En küçük ilk adım ne? Beş dakika yeter.</string>
+    <string name="g_next_step_tip">Açık adım kalmadı. Sıradaki ne?</string>
+    <string name="g_done_n">Tamamlanan · %1$d</string>
+    <string name="g_sub_goals">Alt hedefler</string>
+    <string name="g_tell">%1$s ile nasıl gittiğini paylaş</string>
+    <string name="g_share">İlerlemeyi paylaş</string>
+    <string name="g_share_pct">Yolun %1$s kadarı tamam</string>
+    <string name="g_share_done">Ulaştım!</string>
+    <string name="g_share_next">Sıradaki adım: %1$s</string>
+    <string name="g_reopen">Yeniden aç</string>
+    <string name="g_drop">Bu hedefi bırak</string>
+    <string name="g_dropped">Bıraktın. Bu da bir karar.</string>
+    <string name="g_delete">Sil</string>
+    <string name="g_compass_title">Pusula</string>
+    <string name="g_compass_sub">Seni neyin harekete geçirdiğini bil</string>
+    <string name="g_principle_today">Günün ilkesi</string>
+    <string name="g_new_list">Yeni liste</string>
+    <string name="g_new_list_body">Okunacak kitaplar, seni sakinleştiren yerler, alınan dersler. Saklamaya değer her şey.</string>
+    <string name="g_rename_list">Listeyi yeniden adlandır</string>
+    <string name="g_list_name_hint">Liste adı</string>
+    <string name="g_list_name_needed">Bir ad ver</string>
+    <string name="g_create">Oluştur</string>
+    <string name="g_cancel">Vazgeç</string>
+    <string name="g_list_options">Liste seçenekleri</string>
+    <string name="g_delete_list">Listeyi sil</string>
+    <string name="g_delete_list_q">“%1$s” silinsin mi?</string>
+    <string name="g_delete_list_empty">Liste boş.</string>
+    <string name="g_list_deleted">Liste silindi</string>
+    <string name="g_list_empty_custom">Burada henüz bir şey yok. İlk notunu ekle.</string>
+    <string name="g_add_first">İlkini ekle</string>
+    <string name="g_note_hint">%1$s listesine ekle…</string>
+    <string name="g_add_note">Not ekle</string>
+    <string name="g_pin_tip">Sabitlemek ya da taşımak için nota basılı tut</string>
+    <string name="g_pin">En üste sabitle</string>
+    <string name="g_unpin">Sabitlemeyi kaldır</string>
+    <string name="g_move_to">Şuraya taşı…</string>
+    <string name="g_moved_to">%1$s listesine taşındı</string>
+    <plurals name="g_in_motion">
+        <item quantity="one">%d hedef yolda</item>
+        <item quantity="other">%d hedef yolda</item>
+    </plurals>
+    <plurals name="g_empty_areas">
+        <item quantity="one">%d alan bekliyor</item>
+        <item quantity="other">%d alan bekliyor</item>
+    </plurals>
+    <plurals name="g_delete_list_notes">
+        <item quantity="one">İçindeki %d not da silinir. Hemen ardından geri alabilirsin.</item>
+        <item quantity="other">İçindeki %d not da silinir. Hemen ardından geri alabilirsin.</item>
+    </plurals>
+    <string-array name="g_dream_prompts">
+        <item>Ol: kim olmak istiyorum?</item>
+        <item>Yap: ne yapmak istiyorum?</item>
+        <item>Sahip ol: neye sahip olmak istiyorum?</item>
+        <item>Gör: neyi görmek istiyorum?</item>
+        <item>Git: nereye gitmek istiyorum?</item>
+        <item>Paylaş: ne vermek istiyorum?</item>
+    </string-array>
+    <string-array name="g_woop_parts">
+        <item>Dilek</item>
+        <item>Sonuç</item>
+        <item>Engel</item>
+        <item>Plan</item>
+    </string-array>
+    <string-array name="g_list_names">
+        <item>Heyecanlandıranlar</item>
+        <item>Söndürenler</item>
+        <item>Kurallar ve öğütler</item>
+    </string-array>
+    <string-array name="g_list_intro">
+        <item>Sana enerji verenler. Daha çok yap.</item>
+        <item>Seni tüketenler. Fark et, sonra küçült.</item>
+        <item>Yaşamak için seçtiğin ilkeler.</item>
+    </string-array>
+    <string-array name="g_list_empty">
+        <item>Örneğin: gün doğarken uzun bir yürüyüş, elimle bir şey yapmak.</item>
+        <item>Örneğin: yatmadan önce ekranda gezinmek, hayır demek isterken evet demek.</item>
+        <item>Örneğin: girdiğim her yeri bulduğumdan biraz daha iyi bırakmak.</item>
+    </string-array>
+</resources>

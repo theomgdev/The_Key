@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="g_tab_title">Goals</string>
+    <string name="g_balance">Life balance</string>
+    <string name="g_balance_full">Every area has a goal</string>
+    <string name="g_show_all">Show all</string>
+    <string name="g_by_horizon">By time</string>
+    <string name="g_by_area">By life area</string>
+    <string name="g_this_month">This month</string>
+    <string name="g_no_horizon">No horizon yet</string>
+    <string name="g_no_area">No area</string>
+    <string name="g_by_date">Due: %1$s</string>
+    <string name="g_no_next">No next step yet</string>
+    <string name="g_area_empty">No open goals in %1$s yet.</string>
+    <string name="g_all_achieved">Every goal here is achieved. What comes next?</string>
+    <string name="g_only_someday">Only someday goals for now. Is one ready to become real?</string>
+    <string name="g_add_goal">Add a goal</string>
+    <string name="g_someday_n">Someday · %1$d</string>
+    <string name="g_revisit">Revisit</string>
+    <string name="g_someday_tip">Dreams wait here without pressure. When one feels ready, give it this year.</string>
+    <string name="g_this_year">This year</string>
+    <string name="g_moved_year">“%1$s” is now a 1-year goal</string>
+    <string name="g_achieved_n">Achieved · %1$d</string>
+    <string name="g_show">Show</string>
+    <string name="g_hide">Hide</string>
+    <string name="g_show_achieved">Show achieved goals</string>
+    <string name="g_hide_achieved">Hide achieved goals</string>
+    <string name="g_undo">Undo</string>
+    <string name="g_start_title">Start with the far view</string>
+    <string name="g_start_body">Picture your life 10 years from now. What does a good day look like? Write that down first, then work back to this year.</string>
+    <string name="g_start_10y">Write a 10-year goal</string>
+    <string name="g_start_1y">Start with this year</string>
+    <string name="g_dream_title">Dream list</string>
+    <string name="g_dream_body">Be, do, have, see, go, share. Six questions, no limits.</string>
+    <string name="g_dream_explain">Write fast, judge later. Each answer lands in Someday, where it can wait until it is ready.</string>
+    <string name="g_goal">Goal</string>
+    <string name="g_edit">Edit</string>
+    <string name="g_more">More</string>
+    <string name="g_started">Started: %1$s</string>
+    <string name="g_achieved_title">Achieved</string>
+    <string name="g_achieved_on">You got there on %1$s. Take a moment.</string>
+    <string name="g_achieved_body">You got there. Take a moment.</string>
+    <string name="g_dropped_banner">You let this one go.</string>
+    <string name="g_bring_back">Bring it back</string>
+    <string name="g_log">Log</string>
+    <string name="g_log_title">Log progress</string>
+    <string name="g_log_now">Now at %1$s</string>
+    <string name="g_log_add">Add to it</string>
+    <string name="g_log_set">Set the total</string>
+    <string name="g_log_add_hint">How much did you add?</string>
+    <string name="g_log_set_hint">Where are you now?</string>
+    <string name="g_log_bad">Type a number</string>
+    <string name="g_save">Save</string>
+    <string name="g_no_steps_title">No steps yet</string>
+    <string name="g_no_steps_body">Break it down below. Small steps make big goals feel close.</string>
+    <string name="g_steps_done">%1$d of %2$d steps done</string>
+    <string name="g_steps_measure">Want a number to track? Add a target in Edit.</string>
+    <string name="g_all_done">Every step is done. Is this goal achieved?</string>
+    <string name="g_almost">Almost there. The last stretch is the fastest.</string>
+    <string name="g_target_hit">Target reached!</string>
+    <string name="g_mark_achieved">Mark as achieved</string>
+    <string name="g_mark_achieved_short">Achieved</string>
+    <string name="g_achieved_snack">Goal achieved. Well done.</string>
+    <string name="g_why">Why it matters</string>
+    <string name="g_why_prompt">Why does this matter to you? Reasons pull harder than plans.</string>
+    <string name="g_who">Who I\'m becoming</string>
+    <string name="g_who_prompt">Who will you become on the way there?</string>
+    <string name="g_woop">Wish, outcome, obstacle, plan</string>
+    <string name="g_woop_cta">What could get in the way?</string>
+    <string name="g_woop_cta_body">Name it now and plan for it. People who do this follow through more.</string>
+    <string name="g_woop_outcome_prompt">What is the best thing about getting there?</string>
+    <string name="g_woop_obstacle_prompt">What inside you might get in the way?</string>
+    <string name="g_woop_plan_prompt">If that happens, then I will…</string>
+    <string name="g_ai_title">Break this goal into steps</string>
+    <string name="g_ai_body">Open the editor and let AI suggest a plan.</string>
+    <string name="g_steps">Steps</string>
+    <string name="g_add_details">Add with details</string>
+    <string name="g_step_hint">Add a step</string>
+    <string name="g_add_step">Add a step</string>
+    <string name="g_step_added">Step added</string>
+    <string name="g_first_step_tip">What is the smallest first step? Five minutes is enough.</string>
+    <string name="g_next_step_tip">No open steps. What is the next one?</string>
+    <string name="g_done_n">Done · %1$d</string>
+    <string name="g_sub_goals">Smaller goals</string>
+    <string name="g_tell">Tell %1$s how it\'s going</string>
+    <string name="g_share">Share progress</string>
+    <string name="g_share_pct">%1$s of the way there</string>
+    <string name="g_share_done">Achieved!</string>
+    <string name="g_share_next">Next step: %1$s</string>
+    <string name="g_reopen">Reopen</string>
+    <string name="g_drop">Let this goal go</string>
+    <string name="g_dropped">Let go. That\'s a decision too.</string>
+    <string name="g_delete">Delete</string>
+    <string name="g_compass_title">Compass</string>
+    <string name="g_compass_sub">Know what moves you</string>
+    <string name="g_principle_today">Principle of the day</string>
+    <string name="g_new_list">New list</string>
+    <string name="g_new_list_body">Books to read, places that calm you, lessons learned. Anything worth keeping.</string>
+    <string name="g_rename_list">Rename list</string>
+    <string name="g_list_name_hint">List name</string>
+    <string name="g_list_name_needed">Give it a name</string>
+    <string name="g_create">Create</string>
+    <string name="g_cancel">Cancel</string>
+    <string name="g_list_options">List options</string>
+    <string name="g_delete_list">Delete list</string>
+    <string name="g_delete_list_q">Delete “%1$s”?</string>
+    <string name="g_delete_list_empty">The list is empty.</string>
+    <string name="g_list_deleted">List deleted</string>
+    <string name="g_list_empty_custom">Nothing here yet. Add your first note.</string>
+    <string name="g_add_first">Add the first one</string>
+    <string name="g_note_hint">Add to %1$s…</string>
+    <string name="g_add_note">Add note</string>
+    <string name="g_pin_tip">Long-press a note to pin it or move it</string>
+    <string name="g_pin">Pin to top</string>
+    <string name="g_unpin">Unpin</string>
+    <string name="g_move_to">Move to…</string>
+    <string name="g_moved_to">Moved to %1$s</string>
+    <plurals name="g_in_motion">
+        <item quantity="one">%d goal in motion</item>
+        <item quantity="other">%d goals in motion</item>
+    </plurals>
+    <plurals name="g_empty_areas">
+        <item quantity="one">%d area waiting</item>
+        <item quantity="other">%d areas waiting</item>
+    </plurals>
+    <plurals name="g_delete_list_notes">
+        <item quantity="one">Its %d note goes with it. You can undo right after.</item>
+        <item quantity="other">Its %d notes go with it. You can undo right after.</item>
+    </plurals>
+    <string-array name="g_dream_prompts">
+        <item>Be: who do I want to become?</item>
+        <item>Do: what do I want to do?</item>
+        <item>Have: what do I want to own?</item>
+        <item>See: what do I want to see?</item>
+        <item>Go: where do I want to go?</item>
+        <item>Share: what do I want to give?</item>
+    </string-array>
+    <string-array name="g_woop_parts">
+        <item>Wish</item>
+        <item>Outcome</item>
+        <item>Obstacle</item>
+        <item>Plan</item>
+    </string-array>
+    <string-array name="g_list_names">
+        <item>Turn-ons</item>
+        <item>Turn-offs</item>
+        <item>Rules &amp; advice</item>
+    </string-array>
+    <string-array name="g_list_intro">
+        <item>What gives you energy. Do more of it.</item>
+        <item>What drains you. Notice it, then shrink it.</item>
+        <item>The principles you choose to live by.</item>
+    </string-array>
+    <string-array name="g_list_empty">
+        <item>Like: a long walk at sunrise, building something with my hands.</item>
+        <item>Like: scrolling before bed, saying yes when I mean no.</item>
+        <item>Like: leave every place a little better than I found it.</item>
+    </string-array>
+</resources>
