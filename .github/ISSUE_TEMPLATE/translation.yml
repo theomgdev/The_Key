@@ -1,0 +1,45 @@
+name: 🌍 Translation
+description: Add a new language or improve an existing translation.
+title: "i18n: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Please read the [translation guide](https://github.com/theomgdev/The_Key/blob/master/CONTRIBUTING.md#translations) first.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: German
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Locale code
+      description: The resource folder suffix, e.g. `de`, `es`, `pt-rBR`.
+      placeholder: de
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What do you want to do?
+      options:
+        - Add a new language (I'll open a pull request)
+        - Fix or improve an existing translation
+        - Report a wrong or missing string
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For fixes, quote the current text, where it appears and your suggestion.
+  - type: checkboxes
+    id: native
+    attributes:
+      label: About you
+      options:
+        - label: I'm a native or fluent speaker of this language.

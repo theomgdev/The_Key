@@ -1,0 +1,21 @@
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask anything about using or building The Key. Check the [FAQ](https://github.com/theomgdev/The_Key/wiki/FAQ) and [AI Setup](https://github.com/theomgdev/The_Key/wiki/AI-Setup) first. **Never post your API key.**
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and Android version (if relevant)
+      placeholder: 2.0.17 on Android 14
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?

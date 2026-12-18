@@ -1,0 +1,126 @@
+name: 🐞 Bug report
+description: Something doesn't work as expected.
+title: "bug: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please **search existing issues** first and make sure you're on the [latest release](https://github.com/theomgdev/The_Key/releases/latest).
+
+        ⚠️ **Never paste your AI API key** or exported files with personal data. Security problems: [report privately](https://github.com/theomgdev/The_Key/security/advisories/new).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug.
+      placeholder: When I tick a sub-task, the parent progress doesn't update…
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Goals
+        2. Add a goal with 3 steps
+        3. Tick the first step
+        4. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Settings → About, or the release tag (e.g. 2.0.17).
+      placeholder: 2.0.17
+    validations:
+      required: true
+  - type: dropdown
+    id: android-version
+    attributes:
+      label: Android version
+      options:
+        - Android 16 (API 36)
+        - Android 15 (API 35)
+        - Android 14 (API 34)
+        - Android 13 (API 33)
+        - Android 12 / 12L (API 31-32)
+        - Android 11 (API 30)
+        - Android 10 (API 29)
+        - Android 9 (API 28)
+        - Android 8.x (API 26-27)
+        - Android 7.x (API 24-25)
+        - Android 6 (API 23)
+        - Android 5.x (API 21-22)
+        - Android 4.4 (API 19-20)
+        - Android 4.0-4.3 (API 14-18)
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Samsung Galaxy A52, Pixel 8, emulator …
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Today / Key task
+        - Tasks / quick add
+        - Goals
+        - Habits / streaks
+        - Views (priority, matrix, …)
+        - Compass
+        - Review
+        - Reminders / notifications
+        - Widget
+        - AI
+        - Import / export / backup
+        - Themes / appearance
+        - Translation / text
+        - Other
+  - type: dropdown
+    id: ai-provider
+    attributes:
+      label: AI provider (if the bug is about AI)
+      options:
+        - Not AI related
+        - OpenAI
+        - Anthropic
+        - Google Gemini
+        - OpenRouter
+        - Groq
+        - Mistral
+        - DeepSeek
+        - xAI
+        - Together
+        - Perplexity
+        - Ollama
+        - LM Studio
+        - Custom OpenAI-compatible
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or logs
+      description: Screenshots help a lot. For crashes, `adb logcat` output is gold. Remove anything personal.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I'm using the latest release.
+        - label: I removed personal data and API keys from everything above.
+          required: true

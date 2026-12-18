@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to The Key are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) in the form `MAJOR.MINOR.BUILD`: `MAJOR.MINOR` comes from the [`VERSION`](VERSION) file and `BUILD` is the CI run number of the release workflow. Every published build is listed on [GitHub Releases](https://github.com/theomgdev/The_Key/releases) with auto-generated notes; this file summarises the meaningful changes.
+
+## [Unreleased]
+
+## [2.0.0] - Unreleased
+
+**A complete rewrite.** Nothing from the 2023 codebase was kept except the idea, the name and the Compass lists.
+
+### Added
+- Today view with **The Key task** (the one thing) and a short focus list.
+- Quick add with natural language in English and Turkish (dates, times, `#area`, `!priority`, `~duration`).
+- Goals by horizon (1 / 3 / 5 / 10 years) and life areas, with *Why*, *Who I become*, S.M.A.R.T. fields and measurable progress.
+- Steps and sub-tasks.
+- Habits with forgiving streaks ("never miss twice").
+- Views: smart priority (transparent score), Eisenhower matrix, by horizon, by area, quick wins, closest to done.
+- Compass lists: turn-ons, turn-offs, rules to myself.
+- Weekly review and fresh-start prompts.
+- Focus timer, reminders and an evening "plan tomorrow tonight" nudge.
+- Implementation intentions ("When X, I will Y") and WOOP fields.
+- Optional, opt-in "fading tasks" with a graveyard to review.
+- "Key turn" celebration on completion.
+- Home-screen widget.
+- Themes: Midnight Brass (dark), Parchment (light), AMOLED, Material You accent on Android 12+.
+- Optional AI with your own key: OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Together, Perplexity, Ollama / LM Studio and any OpenAI-compatible URL. Make tasks S.M.A.R.T., break them down, estimate, prioritise, sort by any criterion, categorise, chat to edit tasks (with approval), weekly review summary, "what should I do now?".
+- Export / import, atomic writes and rotating backups.
+- English and Turkish.
+- Project infrastructure: CI with APK size budget, signed automatic releases, emulator screenshot matrix (API 16 → 36), CodeQL, wiki sync, issue and discussion forms, full documentation.
+
+### Changed
+- Minimum Android version lowered from 5.0 (API 21) to **4.0 (API 14)**; target raised to Android 16 (API 36).
+- Rebuilt in pure Java with **zero runtime dependencies** and a code-built UI; APK target well under 300 KB (1.02 was about 3.2 MB).
+- Distribution moved to GitHub Releases (Obtainium-friendly).
+
+### Removed
+- Storage permission. Export and import use the system file picker instead.
+
+## [1.02] - 2023-07-02
+
+### Fixed
+- Crash caused by the runtime storage permission request.
+
+### Added
+- Ordered lists, emojis as list pointers and list-specific hints.
+
+## [1.01] - 2023-06-23
+
+_Reconstructed from git history._
+
+### Fixed
+- Added `android:exported` to activities for Android 12 compatibility.
+
+## [1.0] - 2023-06-22
+
+_Reconstructed from git history._
+
+### Added
+- First public version (minSdk 21): goal lists with time frames (1 year or less, 3, 5, 10 years or more), the reason behind each goal and who you need to become.
+- Turn-Ons, Turn-Offs and Rules & Advices lists (the origin of 2.0's Compass lists).
+- Automatic local backups and in-app help about Jim Rohn's method.
+
+[Unreleased]: https://github.com/theomgdev/The_Key/compare/master...HEAD
+[2.0.0]: https://github.com/theomgdev/The_Key/releases
+[1.02]: https://github.com/theomgdev/The_Key/commit/b83e6df
+[1.01]: https://github.com/theomgdev/The_Key/commit/055dde0
+[1.0]: https://github.com/theomgdev/The_Key/commit/eb4dfc9

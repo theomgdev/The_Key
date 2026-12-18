@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: ❓ Ask a question
+    url: https://github.com/theomgdev/The_Key/discussions/categories/q-a
+    about: Questions about using or building The Key go to Discussions → Q&A.
+  - name: 💡 Share an idea
+    url: https://github.com/theomgdev/The_Key/discussions/categories/ideas
+    about: Big ideas start as a discussion before they become an issue.
+  - name: 📖 Read the wiki
+    url: https://github.com/theomgdev/The_Key/wiki
+    about: Getting started, features, AI setup, FAQ.
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/theomgdev/The_Key/security/advisories/new
+    about: Please report security issues privately, never in a public issue.

@@ -1,0 +1,24 @@
+# Categories for GitHub's automatically generated release notes.
+changelog:
+  exclude:
+    labels: ["skip-changelog", "duplicate", "invalid"]
+    authors: ["dependabot", "dependabot[bot]", "github-actions[bot]"]
+  categories:
+    - title: "⚠️ Breaking changes"
+      labels: ["breaking"]
+    - title: "✨ New features"
+      labels: ["enhancement", "feat"]
+    - title: "🐞 Fixes"
+      labels: ["bug", "fix"]
+    - title: "🤖 AI"
+      labels: ["ai"]
+    - title: "🌍 Translations"
+      labels: ["translation"]
+    - title: "⚡ Performance and size"
+      labels: ["perf", "size"]
+    - title: "📖 Documentation"
+      labels: ["documentation", "wiki"]
+    - title: "🔧 Build, CI and dependencies"
+      labels: ["build", "ci", "dependencies"]
+    - title: "Other changes"
+      labels: ["*"]

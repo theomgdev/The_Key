@@ -1,0 +1,16 @@
+labels: ["show-and-tell"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show how you use The Key: your goal setup, weekly review routine, a habit you built, a theme screenshot, a translation you made. Please remove anything personal you don't want public.
+  - type: textarea
+    id: story
+    attributes:
+      label: What would you like to share?
+    validations:
+      required: true
+  - type: textarea
+    id: tips
+    attributes:
+      label: Tips for others (optional)

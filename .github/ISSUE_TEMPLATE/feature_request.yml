@@ -1,0 +1,49 @@
+name: ✨ Feature request
+description: Suggest a concrete improvement. Big or open-ended ideas fit better in Discussions → Ideas.
+title: "feat: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape The Key! Please check that the idea fits the [project principles](https://github.com/theomgdev/The_Key/blob/master/CONTRIBUTING.md#project-principles): kind, never overwhelming, tiny, zero dependencies, private, minSdk 14.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation and why it's hard today. "I'm frustrated when…"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should the app do? Mock-ups welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Why it helps (optional)
+      description: Personal experience, other apps, or research. If you cite a study, link it.
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Who is it for?
+      options:
+        - Everyone (should be visible by default)
+        - Planners / power users (one tap away)
+        - Optional / opt-in
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principles
+      options:
+        - label: It needs no new third-party library and no server.
+        - label: It doesn't shame, nag or manipulate the user.
+        - label: I searched existing issues and discussions.
+          required: true

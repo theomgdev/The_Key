@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_bg">#0E1116</color>
+    <color name="window">#0E1116</color>
+    <color name="brass">#E0B04A</color>
+    <color name="w_bg">#161B22</color>
+    <color name="w_text">#ECE7DD</color>
+    <color name="w_muted">#9AA3AE</color>
+</resources>

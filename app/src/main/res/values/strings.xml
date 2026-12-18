@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">The Key</string>
+    <string name="widget_name">Today\'s Key</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_goals">Goals</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_compass">Compass</string>
+    <string name="tab_review">Review</string>
+    <string name="ai_title">Ask AI</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="undo">Undo</string>
+    <string name="done">Done</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="reopen">Reopen</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="weekend">Weekend</string>
+    <string name="next_week">Next week</string>
+    <string name="someday">No date</string>
+    <string name="days_ago">%1$d days ago</string>
+    <string name="n_days">%1$d days</string>
+    <string name="min_short">%1$d min</string>
+    <string name="hour_short">%1$d h</string>
+    <string name="hour_min_short">%1$d h %2$d min</string>
+    <string name="rep_daily">Every day</string>
+    <string name="rep_weekdays">Weekdays</string>
+    <string name="rep_every_other">Every other day</string>
+    <string name="rep_weekly">Weekly</string>
+    <string name="rep_yearly">Every year</string>
+    <string name="rep_every_n">Every %1$s days</string>
+    <string name="rep_monthly">Monthly on the %1$s</string>
+    <string name="mark_done">Mark done</string>
+    <string name="mark_open">Mark not done</string>
+    <string name="steps_left">%1$d of %2$d steps left</string>
+    <string name="moved_n">moved %1$d times</string>
+    <string name="do_today">Do it today</string>
+    <string name="do_tomorrow">Move to tomorrow</string>
+    <string name="do_next_week">Move to next week</string>
+    <string name="make_key">Make it today\'s Key</string>
+    <string name="unmake_key">No longer the Key</string>
+    <string name="focus_on_this">Focus on this</string>
+    <string name="add_step">Add a step</string>
+    <string name="done_one">Done. Nice.</string>
+    <string name="done_key">The Key is done. Today is already a win.</string>
+    <string name="done_streak">Done. %1$d days in a row.</string>
+    <string name="deleted">Deleted (%1$d)</string>
+    <string name="new_item">New</string>
+    <string name="edit_item">Edit</string>
+    <string name="title_hint">What do you want to do?</string>
+    <string name="title_needed">Give it a name first</string>
+    <string name="understood">Got it: %1$s</string>
+    <string name="more_options">More: why, plan, details</string>
+    <string name="key_task">Key task</string>
+    <string name="link_goal">Link to a goal</string>
+    <string name="no_goal">No goal</string>
+    <string name="no_goals_yet">No goals yet. Add one on the Goals page.</string>
+    <string name="set_time">Set a time</string>
+    <string name="pick_date">Pick a date</string>
+    <string name="f_when">When</string>
+    <string name="f_horizon">By when</string>
+    <string name="f_area">Life area</string>
+    <string name="f_repeat">Repeat</string>
+    <string name="f_minutes">How long</string>
+    <string name="f_importance">Importance</string>
+    <string name="f_energy">Energy it takes</string>
+    <string name="f_fade">Fade if untouched for</string>
+    <string name="fade_default">Default (%1$d days)</string>
+    <string name="f_measure">How you\'ll measure it</string>
+    <string name="f_current">Now</string>
+    <string name="f_target">Target</string>
+    <string name="f_unit">Unit (kg, books…)</string>
+    <string name="f_why">Why it matters</string>
+    <string name="f_why_hint">The reason that will pull you through hard days</string>
+    <string name="f_who">Who you\'ll become</string>
+    <string name="f_who_hint">I am someone who…</string>
+    <string name="f_identity">Who this makes you</string>
+    <string name="f_identity_hint">I am a person who…</string>
+    <string name="f_obstacle">What could get in the way</string>
+    <string name="f_obstacle_hint">Be honest: the inner obstacle</string>
+    <string name="f_ifthen">When and where</string>
+    <string name="f_ifthen_hint">After coffee, at my desk…</string>
+    <string name="f_ifthen_habit_hint">After I… I will…</string>
+    <string name="f_ifthen_goal_hint">If that obstacle shows up, then I will…</string>
+    <string name="f_partner">Accountability partner</string>
+    <string name="f_partner_hint">Someone you\'ll tell about your progress</string>
+    <string name="f_notes">Notes</string>
+    <string name="f_notes_hint">Anything else</string>
+    <string name="added">Added a %1$s</string>
+    <string name="added_today">Added to today: %1$s</string>
+    <string name="focus">Focus</string>
+    <string name="n_of_m_done">%1$d of %2$d</string>
+    <string name="today_clear">Nothing on today\'s list. Pick a few things from your plan.</string>
+    <string name="today_clear_done">All clear. You did what you set out to do.</string>
+    <string name="plan_pick">Open the plan</string>
+    <string name="show_less">Show less</string>
+    <string name="n_more">%1$d more</string>
+    <string name="too_much_tip">A short list gets done. The rest can wait in the plan.</string>
+    <string name="habits">Habits</string>
+    <string name="carried_over">Carried over (%1$d)</string>
+    <string name="fresh_start">Fresh start</string>
+    <string name="fresh_start_title">A fresh start</string>
+    <string name="fresh_start_body">New week, clean slate. What\'s the one thing that would make it count?</string>
+    <string name="fresh_start_explain">%1$d things are waiting from earlier days. Pick what to do with them, with no guilt.</string>
+    <string name="fs_today">Bring them all to today</string>
+    <string name="fs_spread">Spread them over the next days</string>
+    <string name="fs_someday">Move them to someday</string>
+    <string name="fs_let_go">Let them go</string>
+    <string name="let_go_done">Let go of %1$d. Lighter already.</string>
+    <string name="done_today">Done today (%1$d)</string>
+    <string name="morning_line">Good morning. Small steps, every day.</string>
+    <string name="afternoon_line">Keep going. One thing at a time.</string>
+    <string name="evening_line">Good evening. Tomorrow starts tonight.</string>
+    <string name="quick_hint">Add… try \"call mom tomorrow 6pm\"</string>
+    <string name="key_today">Today\'s Key</string>
+    <string name="key_pick_title">Pick today\'s Key</string>
+    <string name="key_pick_body">The one task that makes today a win.</string>
+    <string name="key_pick_explain">If you only did one thing today, which would matter most?</string>
+    <string name="key_new">Something else</string>
+    <string name="plan_tomorrow_title">Plan tomorrow tonight</string>
+    <string name="plan_tomorrow_body">Two minutes now saves a scattered morning.</string>
+    <string name="plan_tomorrow_explain">Choose a few things for tomorrow and mark the Key.</string>
+    <string name="add_to_tomorrow">Tomorrow?</string>
+    <string name="nothing_open">Nothing open. Add a task first.</string>
+    <string name="tomorrow_ready">Tomorrow is ready. Rest well.</string>
+    <string name="in_the_way_title">What\'s in the way?</string>
+    <string name="in_the_way_body">\"%1$s\" has moved %2$d times. That usually means something is in the way, not that you\'re lazy.</string>
+    <string name="itw_big">It\'s too big: turn it into a goal with steps</string>
+    <string name="itw_when">I never find the moment: set a time and place</string>
+    <string name="itw_small">I don\'t know where to start: shrink it to 5 minutes</string>
+    <string name="itw_drop">It doesn\'t matter anymore: let it go</string>
+    <string name="first_step_prefix">First 5 minutes: %1$s</string>
+    <string name="two_minute_tip">Just start. Five minutes counts.</string>
+    <string name="dropped_ok">Let go. That\'s a decision too.</string>
+    <plurals name="planned_tomorrow">
+        <item quantity="one">%d thing planned for tomorrow</item>
+        <item quantity="other">%d things planned for tomorrow</item>
+    </plurals>
+    <string-array name="areas">
+        <item>Health</item>
+        <item>Money</item>
+        <item>Home &amp; things</item>
+        <item>Skills</item>
+        <item>People</item>
+        <item>Growth</item>
+        <item>Work</item>
+        <item>Giving</item>
+        <item>Joy</item>
+    </string-array>
+    <string-array name="horizons">
+        <item>None</item>
+        <item>Today</item>
+        <item>This week</item>
+        <item>This month</item>
+        <item>1 year</item>
+        <item>3 years</item>
+        <item>5 years</item>
+        <item>10 years</item>
+        <item>Someday</item>
+    </string-array>
+    <string-array name="kinds">
+        <item>Task</item>
+        <item>Goal</item>
+        <item>Habit</item>
+        <item>Note</item>
+    </string-array>
+    <string-array name="importance">
+        <item>Low</item>
+        <item>Some</item>
+        <item>Medium</item>
+        <item>High</item>
+        <item>Vital</item>
+    </string-array>
+    <string-array name="energy">
+        <item>Low energy</item>
+        <item>Medium</item>
+        <item>Deep focus</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mo</item>
+        <item>Tu</item>
+        <item>We</item>
+        <item>Th</item>
+        <item>Fr</item>
+        <item>Sa</item>
+        <item>Su</item>
+    </string-array>
+</resources>

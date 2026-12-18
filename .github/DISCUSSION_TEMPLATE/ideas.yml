@@ -1,0 +1,36 @@
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea! Good ideas start with a real situation. The best ones fit the project principles: kind, never overwhelming, tiny, private, zero dependencies.
+  - type: textarea
+    id: situation
+    attributes:
+      label: The situation
+      description: When does the problem happen? What are you trying to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could The Key help? Sketches and examples welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would work (optional)
+      description: Experience, other apps, or research (links welcome).
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who benefits?
+      options:
+        - Newcomers
+        - Planners / power users
+        - Everyone
+        - People on old or low-end devices
+        - People using AI features

@@ -1,0 +1,63 @@
+name: Labels
+
+# Creates or updates the repository labels used by issue forms, the labeler and release notes.
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/labels.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labels
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create or update labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          while IFS='|' read -r name color description; do
+            [ -z "$name" ] && continue
+            gh label create "$name" --repo "$GITHUB_REPOSITORY" --color "$color" --description "$description" --force
+          done <<'LABELS'
+          bug|F0715F|Something doesn't work
+          enhancement|E0B04A|New feature or improvement
+          triage|9AA3AE|Needs a first look from a maintainer
+          translation|3CC6B0|Translations and language support
+          documentation|7AA2F7|Docs, README or wiki
+          wiki|7AA2F7|GitHub Wiki pages (docs/wiki)
+          ai|B69CFF|Optional AI features and providers
+          app|1E242D|Changes the Android app
+          ui|E0B04A|User interface and design
+          tests|2A313B|Unit or emulator tests
+          build|B7862B|Gradle, versions, signing
+          ci|B7862B|GitHub Actions and automation
+          dependencies|B7862B|Dependency updates
+          perf|3CC6B0|Faster or smaller
+          size|3CC6B0|APK size
+          breaking|D2553F|Breaking change (e.g. data format)
+          security|D2553F|Security related
+          question|7AA2F7|Question or support request
+          idea|E0B04A|Idea discussion
+          show-and-tell|3CC6B0|Show and tell
+          good first issue|7057FF|Good for newcomers
+          help wanted|008672|Extra attention is welcome
+          stale|EFE8DA|No recent activity
+          pinned|1D1B17|Never marked stale
+          roadmap|E0B04A|Planned on the roadmap
+          work-in-progress|9AA3AE|Not ready for review
+          skip-changelog|EFE8DA|Leave out of release notes
+          duplicate|CFD3D7|Duplicate of another issue
+          invalid|E4E669|Not valid or not actionable
+          LABELS

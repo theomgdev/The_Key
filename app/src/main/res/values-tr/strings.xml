@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Bugünün Anahtarı</string>
+    <string name="tab_today">Bugün</string>
+    <string name="tab_goals">Hedefler</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_compass">Pusula</string>
+    <string name="tab_review">Bakış</string>
+    <string name="ai_title">Yapay zekâya sor</string>
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri</string>
+    <string name="add">Ekle</string>
+    <string name="save">Kaydet</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="delete">Sil</string>
+    <string name="edit">Düzenle</string>
+    <string name="undo">Geri al</string>
+    <string name="done">Tamam</string>
+    <string name="show">Göster</string>
+    <string name="hide">Gizle</string>
+    <string name="reopen">Yeniden aç</string>
+    <string name="today">Bugün</string>
+    <string name="tomorrow">Yarın</string>
+    <string name="yesterday">Dün</string>
+    <string name="weekend">Hafta sonu</string>
+    <string name="next_week">Gelecek hafta</string>
+    <string name="someday">Tarihsiz</string>
+    <string name="days_ago">%1$d gün önce</string>
+    <string name="n_days">%1$d gün</string>
+    <string name="min_short">%1$d dk</string>
+    <string name="hour_short">%1$d sa</string>
+    <string name="hour_min_short">%1$d sa %2$d dk</string>
+    <string name="rep_daily">Her gün</string>
+    <string name="rep_weekdays">Hafta içi</string>
+    <string name="rep_every_other">Gün aşırı</string>
+    <string name="rep_weekly">Haftalık</string>
+    <string name="rep_yearly">Her yıl</string>
+    <string name="rep_every_n">%1$s günde bir</string>
+    <string name="rep_monthly">Her ayın %1$s. günü</string>
+    <string name="mark_done">Tamamlandı olarak işaretle</string>
+    <string name="mark_open">Tamamlanmadı olarak işaretle</string>
+    <string name="steps_left">%2$d adımdan %1$d kaldı</string>
+    <string name="moved_n">%1$d kez ertelendi</string>
+    <string name="do_today">Bugün yap</string>
+    <string name="do_tomorrow">Yarına al</string>
+    <string name="do_next_week">Gelecek haftaya al</string>
+    <string name="make_key">Bugünün Anahtarı yap</string>
+    <string name="unmake_key">Anahtar olmaktan çıkar</string>
+    <string name="focus_on_this">Buna odaklan</string>
+    <string name="add_step">Adım ekle</string>
+    <string name="done_one">Tamam. Güzel.</string>
+    <string name="done_key">Anahtar tamam. Bugün şimdiden kazanıldı.</string>
+    <string name="done_streak">Tamam. %1$d gündür aralıksız.</string>
+    <string name="deleted">Silindi (%1$d)</string>
+    <string name="new_item">Yeni</string>
+    <string name="edit_item">Düzenle</string>
+    <string name="title_hint">Ne yapmak istiyorsun?</string>
+    <string name="title_needed">Önce bir ad ver</string>
+    <string name="understood">Anladım: %1$s</string>
+    <string name="more_options">Daha fazlası: neden, plan, ayrıntılar</string>
+    <string name="key_task">Anahtar görev</string>
+    <string name="link_goal">Bir hedefe bağla</string>
+    <string name="no_goal">Hedef yok</string>
+    <string name="no_goals_yet">Henüz hedef yok. Hedefler sayfasından ekleyebilirsin.</string>
+    <string name="set_time">Saat seç</string>
+    <string name="pick_date">Tarih seç</string>
+    <string name="f_when">Ne zaman</string>
+    <string name="f_horizon">Ne zamana kadar</string>
+    <string name="f_area">Yaşam alanı</string>
+    <string name="f_repeat">Tekrar</string>
+    <string name="f_minutes">Ne kadar sürer</string>
+    <string name="f_importance">Önem</string>
+    <string name="f_energy">Gerektirdiği enerji</string>
+    <string name="f_fade">Dokunulmazsa solsun</string>
+    <string name="fade_default">Varsayılan (%1$d gün)</string>
+    <string name="f_measure">Nasıl ölçeceksin</string>
+    <string name="f_current">Şu an</string>
+    <string name="f_target">Hedef</string>
+    <string name="f_unit">Birim (kg, kitap…)</string>
+    <string name="f_why">Neden önemli</string>
+    <string name="f_why_hint">Zor günlerde seni ileri çekecek sebep</string>
+    <string name="f_who">Kime dönüşeceksin</string>
+    <string name="f_who_hint">Ben … biriyim</string>
+    <string name="f_identity">Bu seni kim yapıyor</string>
+    <string name="f_identity_hint">Ben … bir insanım</string>
+    <string name="f_obstacle">Önüne ne çıkabilir</string>
+    <string name="f_obstacle_hint">Dürüst ol: içindeki engel</string>
+    <string name="f_ifthen">Ne zaman ve nerede</string>
+    <string name="f_ifthen_hint">Kahveden sonra, masamda…</string>
+    <string name="f_ifthen_habit_hint">… yaptıktan sonra … yapacağım</string>
+    <string name="f_ifthen_goal_hint">O engel çıkarsa … yapacağım</string>
+    <string name="f_partner">Hesap soracak kişi</string>
+    <string name="f_partner_hint">İlerlemeni anlatacağın biri</string>
+    <string name="f_notes">Notlar</string>
+    <string name="f_notes_hint">Başka ne varsa</string>
+    <string name="added">Eklendi: %1$s</string>
+    <string name="added_today">Bugüne eklendi: %1$s</string>
+    <string name="focus">Odak</string>
+    <string name="n_of_m_done">%1$d / %2$d</string>
+    <string name="today_clear">Bugünün listesi boş. Planından birkaç şey seç.</string>
+    <string name="today_clear_done">Hepsi bitti. Ne dediysen onu yaptın.</string>
+    <string name="plan_pick">Planı aç</string>
+    <string name="show_less">Daha az göster</string>
+    <string name="n_more">%1$d tane daha</string>
+    <string name="too_much_tip">Kısa liste biter. Kalanı planda bekleyebilir.</string>
+    <string name="habits">Alışkanlıklar</string>
+    <string name="carried_over">Önceki günlerden (%1$d)</string>
+    <string name="fresh_start">Temiz sayfa</string>
+    <string name="fresh_start_title">Yeni bir başlangıç</string>
+    <string name="fresh_start_body">Yeni hafta, temiz sayfa. Onu değerli kılacak tek şey ne?</string>
+    <string name="fresh_start_explain">Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.</string>
+    <string name="fs_today">Hepsini bugüne al</string>
+    <string name="fs_spread">Önümüzdeki günlere yay</string>
+    <string name="fs_someday">Bir gün listesine taşı</string>
+    <string name="fs_let_go">Bırak gitsin</string>
+    <string name="let_go_done">%1$d iş bırakıldı. Şimdiden hafifledin.</string>
+    <string name="done_today">Bugün biten (%1$d)</string>
+    <string name="morning_line">Günaydın. Her gün küçük adımlar.</string>
+    <string name="afternoon_line">Devam. Her seferinde tek bir şey.</string>
+    <string name="evening_line">İyi akşamlar. Yarın bu akşam başlar.</string>
+    <string name="quick_hint">Ekle… örn. \"annemi ara yarın 18:00\"</string>
+    <string name="key_today">Bugünün Anahtarı</string>
+    <string name="key_pick_title">Bugünün Anahtarını seç</string>
+    <string name="key_pick_body">Bugünü kazanılmış yapacak tek görev.</string>
+    <string name="key_pick_explain">Bugün tek bir şey yapsan, hangisi en çok fark yaratır?</string>
+    <string name="key_new">Başka bir şey</string>
+    <string name="plan_tomorrow_title">Yarını bu akşam planla</string>
+    <string name="plan_tomorrow_body">Şimdi iki dakika, dağınık bir sabahı kurtarır.</string>
+    <string name="plan_tomorrow_explain">Yarın için birkaç şey seç, Anahtarı işaretle.</string>
+    <string name="add_to_tomorrow">Yarına?</string>
+    <string name="nothing_open">Açık iş yok. Önce bir görev ekle.</string>
+    <string name="tomorrow_ready">Yarın hazır. İyi dinlen.</string>
+    <string name="in_the_way_title">Önünde ne var?</string>
+    <string name="in_the_way_body">\"%1$s\" %2$d kez ertelendi. Bu genelde tembellik değil, önünde bir engel olduğunu gösterir.</string>
+    <string name="itw_big">Çok büyük: adımları olan bir hedefe çevir</string>
+    <string name="itw_when">Hiç vakit bulamıyorum: saat ve yer belirle</string>
+    <string name="itw_small">Nereden başlayacağımı bilmiyorum: 5 dakikaya indir</string>
+    <string name="itw_drop">Artık önemli değil: bırak gitsin</string>
+    <string name="first_step_prefix">İlk 5 dakika: %1$s</string>
+    <string name="two_minute_tip">Sadece başla. Beş dakika da sayılır.</string>
+    <string name="dropped_ok">Bırakıldı. Bu da bir karar.</string>
+    <plurals name="planned_tomorrow">
+        <item quantity="one">Yarın için %d şey planlandı</item>
+        <item quantity="other">Yarın için %d şey planlandı</item>
+    </plurals>
+    <string-array name="areas">
+        <item>Sağlık</item>
+        <item>Para</item>
+        <item>Ev ve eşya</item>
+        <item>Beceriler</item>
+        <item>İnsanlar</item>
+        <item>Gelişim</item>
+        <item>İş</item>
+        <item>Katkı</item>
+        <item>Keyif</item>
+    </string-array>
+    <string-array name="horizons">
+        <item>Yok</item>
+        <item>Bugün</item>
+        <item>Bu hafta</item>
+        <item>Bu ay</item>
+        <item>1 yıl</item>
+        <item>3 yıl</item>
+        <item>5 yıl</item>
+        <item>10 yıl</item>
+        <item>Bir gün</item>
+    </string-array>
+    <string-array name="kinds">
+        <item>Görev</item>
+        <item>Hedef</item>
+        <item>Alışkanlık</item>
+        <item>Not</item>
+    </string-array>
+    <string-array name="importance">
+        <item>Düşük</item>
+        <item>Biraz</item>
+        <item>Orta</item>
+        <item>Yüksek</item>
+        <item>Hayati</item>
+    </string-array>
+    <string-array name="energy">
+        <item>Az enerji</item>
+        <item>Orta</item>
+        <item>Derin odak</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Pt</item>
+        <item>Sa</item>
+        <item>Ça</item>
+        <item>Pe</item>
+        <item>Cu</item>
+        <item>Ct</item>
+        <item>Pz</item>
+    </string-array>
+</resources>

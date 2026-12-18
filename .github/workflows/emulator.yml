@@ -1,0 +1,193 @@
+name: Emulator
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "VERSION"
+      - ".github/workflows/emulator.yml"
+      - ".github/scripts/emulator-screens.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+
+      - name: Assemble debug
+        env:
+          THEKEY_BUILD_NUMBER: ${{ github.run_number }}
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+          if-no-files-found: error
+
+  screens:
+    name: API ${{ matrix.api-level }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Old releases only ship AOSP "default" images; x86 is the fastest arch there.
+          - { api-level: 16, target: default, arch: x86, profile: "Nexus 5", animations-off: false }
+          - { api-level: 19, target: default, arch: x86, profile: "Nexus 5", animations-off: true }
+          - { api-level: 21, target: default, arch: x86_64, profile: "Nexus 5", animations-off: true }
+          - { api-level: 24, target: default, arch: x86_64, profile: "pixel_2", animations-off: true }
+          - { api-level: 28, target: default, arch: x86_64, profile: "pixel_3a", animations-off: true }
+          # Newer releases: Google APIs x86_64 images are the reliably published ones.
+          - { api-level: 30, target: google_apis, arch: x86_64, profile: "pixel_4", animations-off: true }
+          - { api-level: 33, target: google_apis, arch: x86_64, profile: "pixel_6", animations-off: true }
+          - { api-level: 35, target: google_apis, arch: x86_64, profile: "pixel_6", animations-off: true }
+          - { api-level: 36, target: google_apis, arch: x86_64, profile: "pixel_6", animations-off: true }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download debug APK
+        uses: actions/download-artifact@v8
+        with:
+          name: app-debug
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run emulator, open every screen, capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          ram-size: 2048M
+          disk-size: 2048M
+          force-avd-creation: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: ${{ matrix.animations-off }}
+          # The action runs each script line separately, so all logic lives in one script.
+          script: bash .github/scripts/emulator-screens.sh ${{ matrix.api-level }} apk/app-debug.apk out/api${{ matrix.api-level }}
+
+      - name: Upload screenshots and logcat
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-api${{ matrix.api-level }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: warn
+
+  publish:
+    name: Publish screenshots
+    needs: screens
+    # Publish whatever was captured, even if some API levels failed.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the `screenshots` branch
+    steps:
+      - name: Download all screenshots
+        uses: actions/download-artifact@v8
+        with:
+          pattern: screenshots-api*
+          path: incoming
+          merge-multiple: true
+
+      - name: Commit to the orphan `screenshots` branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! ls incoming/api*/*.png >/dev/null 2>&1; then
+            echo "::warning::No screenshots were produced; nothing to publish."
+            exit 0
+          fi
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          # Start from the current branch content (keeps API folders whose job failed this time),
+          # or from an empty orphan branch the first time.
+          if git clone --quiet --depth 1 --branch screenshots "$remote" site 2>/dev/null; then
+            echo "Updating existing screenshots branch"
+          else
+            mkdir site
+            git -C site init --quiet -b screenshots
+          fi
+
+          for dir in incoming/api*; do
+            api=$(basename "$dir")
+            rm -rf "site/${api}"
+            mkdir -p "site/${api}"
+            cp "$dir"/*.png "site/${api}/" 2>/dev/null || true
+            cp "$dir"/logcat.txt "site/${api}/" 2>/dev/null || true
+          done
+
+          # The README shows the API 35 set from docs/screenshots/.
+          if ls incoming/api35/*.png >/dev/null 2>&1; then
+            rm -rf site/docs/screenshots
+            mkdir -p site/docs/screenshots
+            cp incoming/api35/*.png site/docs/screenshots/
+          fi
+
+          {
+            echo "# The Key: CI screenshots"
+            echo
+            echo "Generated automatically by [emulator.yml](https://github.com/${GITHUB_REPOSITORY}/blob/master/.github/workflows/emulator.yml) from commit [\`${GITHUB_SHA::7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}) on $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "This branch is overwritten on every run and has no history. Do not commit to it."
+            echo
+            echo "| Folder | Contents |"
+            echo "|---|---|"
+            echo "| \`docs/screenshots/\` | API 35 set used by the README |"
+            for d in $(find site -mindepth 1 -maxdepth 1 -type d -name 'api*' | sort -V); do
+              n=$(find "$d" -name '*.png' | wc -l)
+              echo "| \`$(basename "$d")/\` | ${n} screenshots + logcat |"
+            done
+          } > site/README.md
+
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Squash to a single commit so the branch never grows.
+          git checkout --quiet --orphan publish
+          git add -A
+          git commit --quiet -m "chore(screenshots): update from ${GITHUB_SHA::7}"
+          git push --quiet --force "$remote" publish:screenshots
+          echo "📸 Screenshots published to the [\`screenshots\` branch](https://github.com/${GITHUB_REPOSITORY}/tree/screenshots)." >> "$GITHUB_STEP_SUMMARY"

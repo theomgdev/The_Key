@@ -1,0 +1,49 @@
+name: Stale
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stale
+  cancel-in-progress: true
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@v10
+        with:
+          days-before-issue-stale: 60
+          days-before-issue-close: 14
+          days-before-pr-stale: 45
+          days-before-pr-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: "pinned,security,good first issue,help wanted,roadmap,triage"
+          exempt-pr-labels: "pinned,security,work-in-progress"
+          exempt-all-milestones: true
+          exempt-draft-pr: true
+          remove-stale-when-updated: true
+          operations-per-run: 60
+          stale-issue-message: >
+            This issue has been quiet for 60 days, so it's marked as stale. No pressure:
+            if it still matters to you, leave a comment and it stays open. Otherwise it
+            will close in 14 days. A fresh start is always possible. 🔑
+          close-issue-message: >
+            Closing this for now because it has been inactive. If it's still relevant,
+            comment or open a new issue with the latest details and we'll pick it up again.
+          stale-pr-message: >
+            This pull request has been inactive for 45 days. If you're still working on it,
+            push a commit or leave a comment. Otherwise it will close in 14 days. Thank you
+            for contributing!
+          close-pr-message: >
+            Closing this inactive pull request. Feel free to reopen it whenever you're ready.

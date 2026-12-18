@@ -1,0 +1,1 @@
+The Key · free & open source under the [MIT license](https://github.com/theomgdev/The_Key/blob/master/LICENSE) · no ads, no trackers · This wiki is generated from [`docs/wiki/`](https://github.com/theomgdev/The_Key/tree/master/docs/wiki); edit it there.

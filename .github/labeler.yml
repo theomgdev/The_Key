@@ -1,0 +1,36 @@
+# Configuration for actions/labeler (v5+ syntax). Labels pull requests by changed paths.
+app:
+  - changed-files:
+      - any-glob-to-any-file: ["app/src/main/**"]
+
+ui:
+  - changed-files:
+      - any-glob-to-any-file: ["app/src/main/java/**/ui/**", "app/src/main/java/**/screen*/**"]
+
+ai:
+  - changed-files:
+      - any-glob-to-any-file: ["app/src/main/java/**/ai/**", "docs/wiki/AI-Setup.md"]
+
+translation:
+  - changed-files:
+      - any-glob-to-any-file: ["app/src/main/res/values-*/**"]
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ["app/src/test/**", "app/src/androidTest/**"]
+
+build:
+  - changed-files:
+      - any-glob-to-any-file: ["**/*.gradle.kts", "gradle/**", "gradle.properties", "VERSION", "app/proguard-rules.pro"]
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/workflows/**", ".github/scripts/**", ".github/*.yml"]
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["**/*.md", "docs/**"]
+
+wiki:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/wiki/**"]
