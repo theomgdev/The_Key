@@ -98,7 +98,7 @@ public final class TodayScreen extends Screen {
                 U.pad(m, 8, 10, 8, 4);
                 U.tap(m, 10, new Runnable() { @Override public void run() { showAll = !showAll; refresh(); } });
                 col.addView(m);
-                if (!showAll && extra >= 3) {
+                if (!showAll && extra >= 3 && Prefs.tips()) {
                     TextView tip = U.tv(U.s(R.string.too_much_tip), T.SMALL, T.muted);
                     U.pad(tip, 8, 2, 8, 0);
                     col.addView(tip);

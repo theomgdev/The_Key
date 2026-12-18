@@ -39,6 +39,8 @@ public final class Prefs {
     public static int fadeDays() { return i(FADE_DAYS, 14); }
     public static boolean vanish() { return b(VANISH, false); }
     public static boolean streaks() { return b(STREAKS, true); }
+    /** Short coaching notes (Settings > Tips). */
+    public static boolean tips() { return b(TIPS, true); }
     public static boolean celebrate() { return b(CELEBRATE, true); }
     public static boolean remind() { return b(REMIND, true); }
     public static int morning() { return i(MORNING, 8); }

@@ -193,7 +193,7 @@ public final class SettingsScreen extends Screen {
             }));
         }
         add(card, toggleRow(Icons.LEAF, T.teal, U.s(R.string.set_tips), U.s(R.string.set_tips_d),
-                Prefs.b(Prefs.TIPS, true), pref(Prefs.TIPS)));
+                Prefs.tips(), pref(Prefs.TIPS)));
     }
 
     private void reminders(LinearLayout col) {

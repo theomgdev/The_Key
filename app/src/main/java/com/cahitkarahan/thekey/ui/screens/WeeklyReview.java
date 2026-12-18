@@ -165,6 +165,7 @@ public final class WeeklyReview extends Screen {
             U.pad(m, 8, 8, 8, 0);
             col.addView(m);
         }
+        if (!Prefs.tips()) return;
         TextView tip = U.tv(U.s(R.string.rv_s1_tip), T.SMALL, T.faint);
         U.pad(tip, 4, 14, 4, 0);
         col.addView(tip);

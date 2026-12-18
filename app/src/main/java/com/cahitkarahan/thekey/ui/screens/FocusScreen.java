@@ -268,7 +268,7 @@ public final class FocusScreen extends Screen {
             s.setGravity(Gravity.CENTER);
             col.addView(s, U.lp(U.WC, U.WC, 0, 16, 0, 0));
         }
-        if (phase == IDLE || phase == RUN) {
+        if ((phase == IDLE || phase == RUN) && Prefs.tips()) {
             TextView tip = U.tv(U.s(R.string.fo_tip), T.SMALL, T.faint);
             tip.setGravity(Gravity.CENTER);
             col.addView(tip, U.lp(U.WC, U.WC, 0, 10, 0, 0));

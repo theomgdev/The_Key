@@ -11,6 +11,7 @@ import com.cahitkarahan.thekey.R;
 import com.cahitkarahan.thekey.core.Areas;
 import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Item;
+import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.ui.Editor;
 import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Icons;
@@ -341,9 +342,11 @@ public final class GoalsScreen extends Screen {
         col.addView(Rows.section(U.s(R.string.g_someday_n, someday.size()), U.s(showSomeday ? R.string.g_hide : R.string.g_revisit),
                 new Runnable() { @Override public void run() { showSomeday = !showSomeday; refresh(); } }));
         if (!showSomeday) return;
-        TextView tip = U.tv(U.s(R.string.g_someday_tip), T.SMALL, T.muted);
-        U.pad(tip, 4, 0, 4, 8);
-        col.addView(tip);
+        if (Prefs.tips()) {
+            TextView tip = U.tv(U.s(R.string.g_someday_tip), T.SMALL, T.muted);
+            U.pad(tip, 4, 0, 4, 8);
+            col.addView(tip);
+        }
         LinearLayout list = list();
         for (final Item g : someday) {
             LinearLayout row = U.h();
