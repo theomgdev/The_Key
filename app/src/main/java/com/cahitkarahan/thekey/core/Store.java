@@ -291,8 +291,13 @@ public final class Store {
     public static int streakNow(Item h) {
         if (h.kind != Item.HABIT || h.streak < 1 || h.lastDone == 0) return 0;
         if (!Repeat.is(h.repeat)) return h.streak;
-        int missed = Repeat.countBetween(h.repeat, Dates.addDays(Dates.startOfDay(h.lastDone), 1), Dates.today(), h.created);
-        return missed == 0 || (missed == 1 && h.misses == 0) ? h.streak : 0;
+        // Count missed scheduled days, stopping as soon as the streak is surely gone (cheap on long gaps).
+        int allowed = h.misses == 0 ? 1 : 0, missed = 0;
+        long today = Dates.today();
+        for (long d = Dates.addDays(Dates.startOfDay(h.lastDone), 1); d < today; d = Dates.addDays(d, 1)) {
+            if (Repeat.on(h.repeat, d, h.created) && ++missed > allowed) return 0;
+        }
+        return h.streak;
     }
 
     // ---- mutations -------------------------------------------------------------------
