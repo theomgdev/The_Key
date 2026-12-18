@@ -115,7 +115,6 @@
     <string name="rv_wins_empty">Your wins will gather here as you finish things.</string>
     <string name="rv_balance">Life balance</string>
     <string name="rv_balance_hint">Done in the last 7 days, by area</string>
-    <string name="rv_area_line">%1$d done · %2$d goals</string>
     <string name="rv_habits">Habits</string>
     <string name="rv_streak_best">Streak %1$d · best %2$d</string>
     <string name="rv_h_done">Done today</string>
@@ -158,6 +157,10 @@
     <string name="rv_s6_title">Week reviewed</string>
     <string name="rv_s6_body">This is the habit that makes all the others work. See you next week.</string>
     <string name="rv_s6_focus">Next week\'s focus</string>
+    <plurals name="rv_area_line">
+        <item quantity="one">%1$d done · %2$d goal</item>
+        <item quantity="other">%1$d done · %2$d goals</item>
+    </plurals>
     <plurals name="pl_open">
         <item quantity="one">%d open</item>
         <item quantity="other">%d open</item>

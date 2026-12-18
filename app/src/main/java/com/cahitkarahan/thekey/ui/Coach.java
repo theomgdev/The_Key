@@ -104,7 +104,7 @@ public final class Coach {
         for (Item i : st.openTasks()) if (i.due > 0 && Dates.startOfDay(i.due) < today) overdue.add(i);
         final Sheet s = a.sheet();
         s.add(U.title(U.s(R.string.fresh_start), T.H2));
-        s.add(U.tv(U.s(R.string.fresh_start_explain, overdue.size()), T.SMALL, T.muted), U.lp(U.MP, U.WC, 0, 4, 0, 10));
+        s.add(U.tv(U.plural(R.plurals.fresh_start_explain, overdue.size()), T.SMALL, T.muted), U.lp(U.MP, U.WC, 0, 4, 0, 10));
         s.add(Rows.action(Icons.SUN, U.s(R.string.fs_today), new Runnable() {
             @Override public void run() { for (Item i : overdue) st.postpone(i, Dates.today()); st.changed(); s.dismiss(); }
         }));

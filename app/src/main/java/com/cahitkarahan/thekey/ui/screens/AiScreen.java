@@ -419,7 +419,7 @@ public final class AiScreen extends Screen {
         if (AiFeatures.OP_DELETE.equals(x.op)) {
             int kids = 0;
             for (Item c : st.items) if (c.parent == it.id) kids++;
-            return kids > 0 ? U.s(R.string.ai_act_delete_all, it.title, kids) : U.s(R.string.ai_act_delete, it.title);
+            return kids > 0 ? U.plural(R.plurals.ai_act_delete_all, kids, it.title, kids) : U.s(R.string.ai_act_delete, it.title);
         }
         // update / move: say exactly what differs
         Item c = it.copy();

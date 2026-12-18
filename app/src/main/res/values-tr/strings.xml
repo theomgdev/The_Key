@@ -36,11 +36,10 @@
     <string name="rep_every_other">Gün aşırı</string>
     <string name="rep_weekly">Haftalık</string>
     <string name="rep_yearly">Her yıl</string>
-    <string name="rep_every_n">%1$s günde bir</string>
+    <string name="rep_every_n">%1$d günde bir</string>
     <string name="rep_monthly">Her ayın %1$s. günü</string>
     <string name="mark_done">Tamamlandı olarak işaretle</string>
     <string name="mark_open">Tamamlanmadı olarak işaretle</string>
-    <string name="steps_left">%2$d adımdan %1$d kaldı</string>
     <string name="moved_n">%1$d kez ertelendi</string>
     <string name="do_today">Bugün yap</string>
     <string name="do_tomorrow">Yarına al</string>
@@ -51,7 +50,7 @@
     <string name="add_step">Adım ekle</string>
     <string name="done_one">Tamam. Güzel.</string>
     <string name="done_key">Anahtar tamam. Bugün şimdiden kazanıldı.</string>
-    <string name="done_streak">Tamam. %1$d gündür aralıksız.</string>
+    <string name="done_streak">Tamam. Üst üste %1$d kez.</string>
     <string name="deleted">Silindi (%1$d)</string>
     <string name="new_item">Yeni</string>
     <string name="edit_item">Düzenle</string>
@@ -109,7 +108,6 @@
     <string name="fresh_start">Temiz sayfa</string>
     <string name="fresh_start_title">Yeni bir başlangıç</string>
     <string name="fresh_start_body">Yeni hafta, temiz sayfa. Onu değerli kılacak tek şey ne?</string>
-    <string name="fresh_start_explain">Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.</string>
     <string name="fs_today">Hepsini bugüne al</string>
     <string name="fs_spread">Önümüzdeki günlere yay</string>
     <string name="fs_someday">Bir gün listesine taşı</string>
@@ -140,6 +138,14 @@
     <string name="first_step_prefix">İlk 5 dakika: %1$s</string>
     <string name="two_minute_tip">Sadece başla. Beş dakika da sayılır.</string>
     <string name="dropped_ok">Bırakıldı. Bu da bir karar.</string>
+    <plurals name="fresh_start_explain">
+        <item quantity="one">Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.</item>
+        <item quantity="other">Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.</item>
+    </plurals>
+    <plurals name="steps_left">
+        <item quantity="one">%2$d adımdan %1$d kaldı</item>
+        <item quantity="other">%2$d adımdan %1$d kaldı</item>
+    </plurals>
     <plurals name="planned_tomorrow">
         <item quantity="one">Yarın için %d şey planlandı</item>
         <item quantity="other">Yarın için %d şey planlandı</item>

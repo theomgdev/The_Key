@@ -270,7 +270,7 @@ public final class ReviewScreen extends Screen {
             TextView name = U.tv(Fmt.area(Areas.KEYS[k]), T.SMALL, T.text);
             U.ell(name, 1);
             r.addView(name, U.weight(1));
-            r.addView(U.tv(U.s(R.string.rv_area_line, done[k], goals[k]), T.TINY, T.muted));
+            r.addView(U.tv(U.plural(R.plurals.rv_area_line, goals[k], done[k], goals[k]), T.TINY, T.muted));
             c.addView(r, U.lp(U.MP, U.WC, 0, 8, 0, 4));
             c.addView(bar(done[k], max, Areas.COLORS[k]));
         }

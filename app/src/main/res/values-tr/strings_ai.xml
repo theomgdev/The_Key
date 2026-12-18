@@ -111,7 +111,6 @@
     <string name="ai_act_move">Taşı: “%1$s”</string>
     <string name="ai_act_done">Tamamlandı say: “%1$s”</string>
     <string name="ai_act_delete">Sil: “%1$s”</string>
-    <string name="ai_act_delete_all">Sil: “%1$s” ve %2$d adımı</string>
     <string name="ai_under">“%1$s” altında</string>
     <string name="ai_ch_title">yeni adı “%1$s”</string>
     <string name="ai_ch_due">son gün %1$s</string>
@@ -123,6 +122,10 @@
     <string name="ai_ch_no_repeat">tekrar yok</string>
     <string name="ai_ch_key">anahtar görev yap</string>
     <string name="ai_ch_not_key">artık anahtar görev değil</string>
+    <plurals name="ai_act_delete_all">
+        <item quantity="one">Sil: “%1$s” ve %2$d adımı</item>
+        <item quantity="other">Sil: “%1$s” ve %2$d adımı</item>
+    </plurals>
     <plurals name="ai_steps_added">
         <item quantity="one">%d adım eklendi</item>
         <item quantity="other">%d adım eklendi</item>

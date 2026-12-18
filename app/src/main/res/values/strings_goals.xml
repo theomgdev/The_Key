@@ -54,7 +54,6 @@
     <string name="g_save">Save</string>
     <string name="g_no_steps_title">No steps yet</string>
     <string name="g_no_steps_body">Break it down below. Small steps make big goals feel close.</string>
-    <string name="g_steps_done">%1$d of %2$d steps done</string>
     <string name="g_steps_measure">Want a number to track? Add a target in Edit.</string>
     <string name="g_all_done">Every step is done. Is this goal achieved?</string>
     <string name="g_almost">Almost there. The last stretch is the fastest.</string>
@@ -116,6 +115,10 @@
     <string name="g_unpin">Unpin</string>
     <string name="g_move_to">Move to…</string>
     <string name="g_moved_to">Moved to %1$s</string>
+    <plurals name="g_steps_done">
+        <item quantity="one">%1$d of %2$d step done</item>
+        <item quantity="other">%1$d of %2$d steps done</item>
+    </plurals>
     <plurals name="g_in_motion">
         <item quantity="one">%d goal in motion</item>
         <item quantity="other">%d goals in motion</item>

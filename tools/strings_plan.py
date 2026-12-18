@@ -143,7 +143,6 @@ S = {
     "rv_wins_empty": ("Your wins will gather here as you finish things.", "Bir şeyleri bitirdikçe kazanımların burada toplanır."),
     "rv_balance": ("Life balance", "Yaşam dengesi"),
     "rv_balance_hint": ("Done in the last 7 days, by area", "Son 7 günde bitenler, alana göre"),
-    "rv_area_line": ("%1$d done · %2$d goals", "%1$d bitti · %2$d hedef"),
     "rv_habits": ("Habits", "Alışkanlıklar"),
     "rv_streak_best": ("Streak %1$d · best %2$d", "Seri %1$d · en iyi %2$d"),
     "rv_h_done": ("Done today", "Bugün tamam"),
@@ -195,6 +194,8 @@ S = {
 }
 
 PL = {
+    "rv_area_line": ({"one": "%1$d done · %2$d goal", "other": "%1$d done · %2$d goals"},
+        {"one": "%1$d bitti · %2$d hedef", "other": "%1$d bitti · %2$d hedef"}),
     "pl_open": ({"one": "%d open", "other": "%d open"}, {"one": "%d açık", "other": "%d açık"}),
     "rv_wins_n": ({"one": "%d win in 7 days", "other": "%d wins in 7 days"},
                   {"one": "7 günde %d kazanım", "other": "7 günde %d kazanım"}),

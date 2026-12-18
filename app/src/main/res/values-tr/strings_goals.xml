@@ -54,7 +54,6 @@
     <string name="g_save">Kaydet</string>
     <string name="g_no_steps_title">Henüz adım yok</string>
     <string name="g_no_steps_body">Aşağıda parçalara böl. Küçük adımlar büyük hedefleri yakınlaştırır.</string>
-    <string name="g_steps_done">%2$d adımın %1$d tanesi tamam</string>
     <string name="g_steps_measure">Takip edecek bir sayı mı istersin? Düzenle bölümünden hedef ekle.</string>
     <string name="g_all_done">Her adım tamam. Bu hedefe ulaştın mı?</string>
     <string name="g_almost">Az kaldı. Son düzlük en hızlı geçen kısımdır.</string>
@@ -116,6 +115,10 @@
     <string name="g_unpin">Sabitlemeyi kaldır</string>
     <string name="g_move_to">Şuraya taşı…</string>
     <string name="g_moved_to">%1$s listesine taşındı</string>
+    <plurals name="g_steps_done">
+        <item quantity="one">%2$d adımın %1$d tanesi tamam</item>
+        <item quantity="other">%2$d adımın %1$d tanesi tamam</item>
+    </plurals>
     <plurals name="g_in_motion">
         <item quantity="one">%d hedef yolda</item>
         <item quantity="other">%d hedef yolda</item>

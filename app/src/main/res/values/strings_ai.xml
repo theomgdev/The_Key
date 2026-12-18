@@ -111,7 +111,6 @@
     <string name="ai_act_move">Move “%1$s”</string>
     <string name="ai_act_done">Mark “%1$s” done</string>
     <string name="ai_act_delete">Delete “%1$s”</string>
-    <string name="ai_act_delete_all">Delete “%1$s” and its %2$d steps</string>
     <string name="ai_under">under “%1$s”</string>
     <string name="ai_ch_title">rename to “%1$s”</string>
     <string name="ai_ch_due">due %1$s</string>
@@ -123,6 +122,10 @@
     <string name="ai_ch_no_repeat">no repeat</string>
     <string name="ai_ch_key">make it the Key</string>
     <string name="ai_ch_not_key">no longer the Key</string>
+    <plurals name="ai_act_delete_all">
+        <item quantity="one">Delete “%1$s” and its %2$d step</item>
+        <item quantity="other">Delete “%1$s” and its %2$d steps</item>
+    </plurals>
     <plurals name="ai_steps_added">
         <item quantity="one">Added %d step</item>
         <item quantity="other">Added %d steps</item>

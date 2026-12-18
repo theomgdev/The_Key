@@ -56,6 +56,9 @@ public final class U {
 
     public static String plural(int res, int n) { return ctx.getResources().getQuantityString(res, n, n); }
 
+    /** A plural whose count is not the only argument: qty picks the form, args fill it. */
+    public static String plural(int res, int qty, Object... args) { return ctx.getResources().getQuantityString(res, qty, args); }
+
     // ---- text ----
 
     public static TextView tv(CharSequence s, float sp, int color) {

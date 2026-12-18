@@ -114,7 +114,7 @@ public final class Rows {
             if (it.horizon > 0) add(b, Fmt.horizon(it.horizon));
             int steps = 0, open = 0;
             for (Item c : a.st.children(it.id)) { steps++; if (c.status == Item.OPEN) open++; }
-            if (steps > 0) add(b, U.s(R.string.steps_left, open, steps));
+            if (steps > 0) add(b, U.plural(R.plurals.steps_left, steps, open, steps));
         }
         if (it.area.length() > 0 && (flags & SHOW_GOAL) != 0 && a.st.goalOf(it) == null) add(b, Fmt.areaName(it.area));
         if (it.postponed >= 3 && it.status == Item.OPEN) add(b, U.s(R.string.moved_n, it.postponed));

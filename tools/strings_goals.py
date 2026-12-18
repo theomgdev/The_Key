@@ -59,7 +59,6 @@ S = {
     "g_save": ("Save", "Kaydet"),
     "g_no_steps_title": ("No steps yet", "Henüz adım yok"),
     "g_no_steps_body": ("Break it down below. Small steps make big goals feel close.", "Aşağıda parçalara böl. Küçük adımlar büyük hedefleri yakınlaştırır."),
-    "g_steps_done": ("%1$d of %2$d steps done", "%2$d adımın %1$d tanesi tamam"),
     "g_steps_measure": ("Want a number to track? Add a target in Edit.", "Takip edecek bir sayı mı istersin? Düzenle bölümünden hedef ekle."),
     "g_all_done": ("Every step is done. Is this goal achieved?", "Her adım tamam. Bu hedefe ulaştın mı?"),
     "g_almost": ("Almost there. The last stretch is the fastest.", "Az kaldı. Son düzlük en hızlı geçen kısımdır."),
@@ -127,6 +126,8 @@ S = {
 }
 
 PL = {
+    "g_steps_done": ({"one": "%1$d of %2$d step done", "other": "%1$d of %2$d steps done"},
+        {"one": "%2$d adımın %1$d tanesi tamam", "other": "%2$d adımın %1$d tanesi tamam"}),
     "g_in_motion": ({"one": "%d goal in motion", "other": "%d goals in motion"},
                     {"one": "%d hedef yolda", "other": "%d hedef yolda"}),
     "g_empty_areas": ({"one": "%d area waiting", "other": "%d areas waiting"},

@@ -287,7 +287,7 @@ public final class TodayScreen extends Screen {
         q.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC));
         q.setGravity(Gravity.CENTER);
         c.addView(q);
-        TextView who = U.tv("— " + g.title, T.SMALL, T.muted);
+        TextView who = U.tv("↳ " + g.title, T.SMALL, T.muted);
         who.setGravity(Gravity.CENTER);
         c.addView(who, U.lp(U.MP, U.WC, 0, 6, 0, 0));
         U.tap(c, 14, new Runnable() { @Override public void run() { a.openGoal(g); } });

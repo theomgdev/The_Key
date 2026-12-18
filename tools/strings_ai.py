@@ -129,7 +129,6 @@ S = {
     "ai_act_move": ("Move “%1$s”", "Taşı: “%1$s”"),
     "ai_act_done": ("Mark “%1$s” done", "Tamamlandı say: “%1$s”"),
     "ai_act_delete": ("Delete “%1$s”", "Sil: “%1$s”"),
-    "ai_act_delete_all": ("Delete “%1$s” and its %2$d steps", "Sil: “%1$s” ve %2$d adımı"),
     "ai_under": ("under “%1$s”", "“%1$s” altında"),
     "ai_ch_title": ("rename to “%1$s”", "yeni adı “%1$s”"),
     "ai_ch_due": ("due %1$s", "son gün %1$s"),
@@ -144,6 +143,8 @@ S = {
 }
 
 PL = {
+    "ai_act_delete_all": ({"one": "Delete “%1$s” and its %2$d step", "other": "Delete “%1$s” and its %2$d steps"},
+        {"one": "Sil: “%1$s” ve %2$d adımı", "other": "Sil: “%1$s” ve %2$d adımı"}),
     "ai_steps_added": ({"one": "Added %d step", "other": "Added %d steps"},
                        {"one": "%d adım eklendi", "other": "%d adım eklendi"}),
     "ai_changes_made": ({"one": "Made %d change", "other": "Made %d changes"},

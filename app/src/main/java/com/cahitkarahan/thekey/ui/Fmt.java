@@ -68,7 +68,11 @@ public final class Fmt {
         if (r.equals("d")) return U.s(R.string.rep_daily);
         if (r.equals("wd")) return U.s(R.string.rep_weekdays);
         if (r.equals("y")) return U.s(R.string.rep_yearly);
-        if (r.startsWith("n:")) return U.s(R.string.rep_every_n, r.substring(2));
+        if (r.startsWith("n:")) {
+            int n;
+            try { n = Integer.parseInt(r.substring(2).trim()); } catch (NumberFormatException e) { n = 1; }
+            return n <= 1 ? U.s(R.string.rep_daily) : U.s(R.string.rep_every_n, n);
+        }
         if (r.startsWith("m:")) return U.s(R.string.rep_monthly, r.substring(2));
         if (r.startsWith("w:")) {
             String[] days = U.arr(R.array.weekdays_short);

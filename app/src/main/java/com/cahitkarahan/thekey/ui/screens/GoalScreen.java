@@ -161,7 +161,7 @@ public final class GoalScreen extends Screen {
             }
         } else {
             int[] n = stepCounts();
-            side.addView(U.title(n[0] == 0 ? U.s(R.string.g_no_steps_title) : U.s(R.string.g_steps_done, n[1], n[0]), T.H3));
+            side.addView(U.title(n[0] == 0 ? U.s(R.string.g_no_steps_title) : U.plural(R.plurals.g_steps_done, n[0], n[1], n[0]), T.H3));
             side.addView(U.tv(U.s(n[0] == 0 ? R.string.g_no_steps_body : R.string.g_steps_measure), T.SMALL, T.muted),
                     U.lp(U.MP, U.WC, 0, 4, 0, 0));
         }

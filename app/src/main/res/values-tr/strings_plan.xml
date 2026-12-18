@@ -115,7 +115,6 @@
     <string name="rv_wins_empty">Bir şeyleri bitirdikçe kazanımların burada toplanır.</string>
     <string name="rv_balance">Yaşam dengesi</string>
     <string name="rv_balance_hint">Son 7 günde bitenler, alana göre</string>
-    <string name="rv_area_line">%1$d bitti · %2$d hedef</string>
     <string name="rv_habits">Alışkanlıklar</string>
     <string name="rv_streak_best">Seri %1$d · en iyi %2$d</string>
     <string name="rv_h_done">Bugün tamam</string>
@@ -158,6 +157,10 @@
     <string name="rv_s6_title">Hafta değerlendirildi</string>
     <string name="rv_s6_body">Diğer bütün alışkanlıkları işleten alışkanlık bu. Haftaya görüşürüz.</string>
     <string name="rv_s6_focus">Gelecek haftanın odağı</string>
+    <plurals name="rv_area_line">
+        <item quantity="one">%1$d bitti · %2$d hedef</item>
+        <item quantity="other">%1$d bitti · %2$d hedef</item>
+    </plurals>
     <plurals name="pl_open">
         <item quantity="one">%d açık</item>
         <item quantity="other">%d açık</item>
