@@ -1,8 +1,5 @@
 package com.cahitkarahan.thekey.ai;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
-import com.sun.net.httpserver.HttpServer;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -19,13 +16,12 @@ import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.Executors;
 
 import static org.junit.Assert.*;
 
 /** Transport tests against a local mock server speaking each protocol. */
 public class AiClientTest {
-    private HttpServer server;
+    private MiniHttp server;
     private String root;
 
     /** What the mock answers next, and what it saw last. */
@@ -34,23 +30,21 @@ public class AiClientTest {
     private volatile String[] chunks = {"{}"};
     private volatile long chunkDelayMs = 0;
     private volatile String lastPath, lastQuery, lastMethod, lastBody;
-    private volatile com.sun.net.httpserver.Headers lastHeaders;
+    private volatile MiniHttp.Headers lastHeaders;
     private final List<String> paths = new ArrayList<String>();
 
     @Before public void start() throws IOException {
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.setExecutor(Executors.newCachedThreadPool());
-        server.createContext("/", new HttpHandler() {
-            @Override public void handle(HttpExchange ex) throws IOException {
+        server = new MiniHttp(new MiniHttp.Handler() {
+            @Override public void handle(MiniHttp.Exchange ex) throws IOException {
                 lastPath = ex.getRequestURI().getPath();
                 lastQuery = ex.getRequestURI().getQuery();
                 lastMethod = ex.getRequestMethod();
                 lastHeaders = ex.getRequestHeaders();
                 lastBody = read(ex.getRequestBody());
                 synchronized (paths) { paths.add(ex.getRequestURI().toString()); }
-                ex.getResponseHeaders().set("Content-Type", contentType);
+                ex.setResponseHeader("Content-Type", contentType);
                 String[] cs = nextChunks(ex);
-                ex.sendResponseHeaders(status, 0);
+                ex.sendResponseHeaders(status);
                 OutputStream os = ex.getResponseBody();
                 try {
                     for (String c : cs) {
@@ -59,26 +53,23 @@ public class AiClientTest {
                         if (chunkDelayMs > 0) Thread.sleep(chunkDelayMs);
                     }
                 } catch (Exception ignored) {
-                } finally {
-                    try { os.close(); } catch (IOException ignored) { }
                 }
             }
         });
-        server.start();
-        root = "http://127.0.0.1:" + server.getAddress().getPort();
+        root = "http://127.0.0.1:" + server.port();
     }
 
     /** Hook for paged list tests. */
     private volatile PageHook pageHook;
-    interface PageHook { String[] answer(HttpExchange ex); }
+    interface PageHook { String[] answer(MiniHttp.Exchange ex); }
 
-    private String[] nextChunks(HttpExchange ex) {
+    private String[] nextChunks(MiniHttp.Exchange ex) {
         PageHook h = pageHook;
         if (h != null) return h.answer(ex);
         return chunks;
     }
 
-    @After public void stop() { server.stop(0); }
+    @After public void stop() { server.stop(); }
 
     private static String read(InputStream in) throws IOException {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
@@ -431,7 +422,7 @@ public class AiClientTest {
 
     @Test public void listModelsAnthropicPaged() throws Exception {
         pageHook = new PageHook() {
-            @Override public String[] answer(HttpExchange ex) {
+            @Override public String[] answer(MiniHttp.Exchange ex) {
                 String q = ex.getRequestURI().getQuery();
                 if (q.contains("after_id=claude-b"))
                     return new String[]{"{\"data\":[{\"id\":\"claude-a\"}],\"has_more\":false,\"last_id\":\"claude-a\"}"};
@@ -448,7 +439,7 @@ public class AiClientTest {
 
     @Test public void listModelsGemini() throws Exception {
         pageHook = new PageHook() {
-            @Override public String[] answer(HttpExchange ex) {
+            @Override public String[] answer(MiniHttp.Exchange ex) {
                 if (ex.getRequestURI().getQuery().contains("pageToken=p2"))
                     return new String[]{"{\"models\":[{\"name\":\"models/gemini-2.0-flash\",\"supportedGenerationMethods\":[\"generateContent\"]}]}"};
                 return new String[]{"{\"models\":["
