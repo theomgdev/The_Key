@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="pl_view_smart">Smart</string>
+    <string name="pl_view_day">By day</string>
+    <string name="pl_view_matrix">Matrix</string>
+    <string name="pl_view_goal">By goal</string>
+    <string name="pl_view_area">By area</string>
+    <string name="pl_view_quick">Quick wins</string>
+    <string name="pl_view_almost">Almost done</string>
+    <string name="pl_view_someday">Someday</string>
+    <string name="pl_views">Views</string>
+    <string name="pl_search">Search</string>
+    <string name="pl_search_hint">Search titles, notes and tags</string>
+    <string name="pl_search_clear">Clear search</string>
+    <string name="pl_no_match">Nothing matches “%s”.</string>
+    <string name="pl_empty">Your plan is empty. Add one small step toward something you want.</string>
+    <string name="pl_add_task">Add a task</string>
+    <string name="pl_view_empty">Nothing here right now.</string>
+    <string name="pl_show_more">Show %d more</string>
+    <string name="pl_show_less">Show less</string>
+    <string name="pl_smart_top">Start here</string>
+    <string name="pl_smart_rest">Everything else</string>
+    <string name="pl_why">Why: %s</string>
+    <string name="pl_r_key">your Key task</string>
+    <string name="pl_r_overdue">overdue</string>
+    <string name="pl_r_today">due today</string>
+    <string name="pl_r_soon">due soon</string>
+    <string name="pl_r_important">important</string>
+    <string name="pl_r_goal">serves a goal</string>
+    <string name="pl_r_quick">quick win</string>
+    <string name="pl_r_almost">almost there</string>
+    <string name="pl_r_stuck">moved many times</string>
+    <string name="pl_r_energy">fits your energy</string>
+    <string name="pl_r_planned">planned for today</string>
+    <string name="pl_energy_now">Energy now</string>
+    <string name="pl_en_low">Low</string>
+    <string name="pl_en_med">Medium</string>
+    <string name="pl_en_high">High</string>
+    <string name="pl_d_overdue">Overdue</string>
+    <string name="pl_d_week">This week</string>
+    <string name="pl_d_later">Later</string>
+    <string name="pl_d_nodate">No date</string>
+    <string name="pl_q_do">Do now</string>
+    <string name="pl_q_do_hint">Important and urgent</string>
+    <string name="pl_q_plan">Schedule</string>
+    <string name="pl_q_plan_hint">Important, not urgent. Real progress lives here.</string>
+    <string name="pl_q_quick">Quick or delegate</string>
+    <string name="pl_q_quick_hint">Urgent, less important</string>
+    <string name="pl_q_later">Later</string>
+    <string name="pl_q_later_hint">Neither. Maybe let it go.</string>
+    <string name="pl_q_more">+%d more</string>
+    <string name="pl_q_clear">All clear</string>
+    <string name="pl_q_tip">Tap a quadrant title to see everything in it.</string>
+    <string name="pl_g_unlinked">Not linked to a goal</string>
+    <string name="pl_g_unlinked_hint">Activity should serve a goal. Open a task to link it to one.</string>
+    <string name="pl_g_no_step">Goals without a next step</string>
+    <string name="pl_g_no_step_hint">A goal moves when it has one clear next step.</string>
+    <string name="pl_a_none">No area</string>
+    <string name="pl_quick_hint">15 minutes or less. Small wins build momentum.</string>
+    <string name="pl_almost_hint">The closer the finish line, the stronger the pull. Finish one.</string>
+    <string name="pl_someday_hint">Parked, not forgotten. Pull one in when you are ready.</string>
+    <string name="pl_faded">Faded</string>
+    <string name="pl_faded_hint">These faded after a while untouched. Bring back what still matters.</string>
+    <string name="pl_restore">Restore</string>
+    <string name="pl_restored">Back on your plan</string>
+    <string name="pl_sort">Sort</string>
+    <string name="pl_sort_title">Sort by</string>
+    <string name="pl_ai_sort">Ask AI to sort by…</string>
+    <string name="pl_ai_hint">Any criterion, like fun</string>
+    <string name="pl_ai_go">Sort</string>
+    <string name="pl_ai_sorting">Asking AI to sort by %s…</string>
+    <string name="pl_ai_sorted">Sorted by AI: %s</string>
+    <string name="pl_sorted_by">Sorted by %s</string>
+    <string name="pl_clear_sort">Back to smart order</string>
+    <string name="fo_title">Focus</string>
+    <string name="fo_ready">Ready when you are</string>
+    <string name="fo_running">Focusing</string>
+    <string name="fo_paused">Paused</string>
+    <string name="fo_break">Break</string>
+    <string name="fo_start">Start</string>
+    <string name="fo_pause">Pause</string>
+    <string name="fo_resume">Resume</string>
+    <string name="fo_stop">Stop</string>
+    <string name="fo_plus5">+5 min</string>
+    <string name="fo_length">Length</string>
+    <string name="fo_spent">%s focused on this so far</string>
+    <string name="fo_ends">Ends at %s</string>
+    <string name="fo_tip">One thing at a time. Phone face down.</string>
+    <string name="fo_done_q">Is it done?</string>
+    <string name="fo_session_done">%s of real focus. Well done.</string>
+    <string name="fo_mark_done">Mark done</string>
+    <string name="fo_keep">Keep going</string>
+    <string name="fo_break5">Take a 5-minute break</string>
+    <string name="fo_break_body">Stand up, breathe, look far away.</string>
+    <string name="fo_skip_break">Skip break</string>
+    <string name="fo_break_over">Break is over. Ready for another round?</string>
+    <string name="fo_stop_q">Stop this session?</string>
+    <string name="fo_stop_save">Stop and save %s</string>
+    <string name="fo_continue">Keep focusing</string>
+    <string name="fo_saved">%s added to this task</string>
+    <string name="fo_why">Why</string>
+    <string name="rv_week">Your last 7 days</string>
+    <string name="rv_tasks_done">Tasks done</string>
+    <string name="rv_habit_streaks">Habit streaks</string>
+    <string name="rv_focus">Focus time</string>
+    <string name="rv_goals_moved">Goals moved</string>
+    <string name="rv_best_streaks">Best streaks</string>
+    <string name="rv_chart_desc">Things done per day, last 7 days</string>
+    <string name="rv_start">Start weekly review</string>
+    <string name="rv_due_title">Time for your weekly review</string>
+    <string name="rv_due_body">Ten calm minutes: celebrate, clear, check your goals and choose next week\'s focus.</string>
+    <string name="rv_last_review">Last weekly review: %s</string>
+    <string name="rv_never">Review your week every week. It is where plans meet reality.</string>
+    <string name="rv_wins">Wins</string>
+    <string name="rv_wins_empty">Your wins will gather here as you finish things.</string>
+    <string name="rv_balance">Life balance</string>
+    <string name="rv_balance_hint">Done in the last 7 days, by area</string>
+    <string name="rv_area_line">%1$d done · %2$d goals</string>
+    <string name="rv_habits">Habits</string>
+    <string name="rv_streak_best">Streak %1$d · best %2$d</string>
+    <string name="rv_h_done">Done today</string>
+    <string name="rv_h_due">Due today</string>
+    <string name="rv_h_rest">Rest day</string>
+    <string name="rv_horizon">Your 10, 5, 3 and 1 year goals</string>
+    <string name="rv_horizon_empty">Jim Rohn asked for goals at 1, 3, 5 and 10 years. Start with one.</string>
+    <string name="rv_add_goal">Add a goal</string>
+    <string name="rv_flow_title">Weekly review</string>
+    <string name="rv_step">Step %1$d of %2$d</string>
+    <string name="rv_next">Next</string>
+    <string name="rv_prev">Back</string>
+    <string name="rv_finish">Finish</string>
+    <string name="rv_s1_title">Celebrate your wins</string>
+    <string name="rv_s1_none">A quiet week still counts. Let\'s set up the next one together.</string>
+    <string name="rv_s1_tip">Progress you can see is the strongest motivation there is.</string>
+    <string name="rv_s2_title">Clear what carried over</string>
+    <string name="rv_s2_btn">Decide on them</string>
+    <string name="rv_s2_none">Nothing carried over. A clean slate.</string>
+    <string name="rv_s3_title">Check each goal</string>
+    <string name="rv_s3_body">Does it still matter? Keep it, adjust it or let it go.</string>
+    <string name="rv_keep">Keep</string>
+    <string name="rv_adjust">Adjust</string>
+    <string name="rv_drop">Let go</string>
+    <string name="rv_goal_dropped">Goal let go. That is a decision too.</string>
+    <string name="rv_still">No movement in %d days</string>
+    <string name="rv_s3_none">No open goals yet. Add one to give the week a direction.</string>
+    <string name="rv_s4_title">Choose next week\'s focus</string>
+    <string name="rv_s4_body">Pick up to 3 goals. Fewer goals, more progress.</string>
+    <string name="rv_s4_count">%1$d of %2$d chosen</string>
+    <string name="rv_s4_max">Three is plenty. Unpick one first.</string>
+    <string name="rv_s5_title">Reflect</string>
+    <string name="rv_s5_body">A few honest lines. They are saved to your Journal.</string>
+    <string name="rv_q1">What went well?</string>
+    <string name="rv_q2">What will I do differently?</string>
+    <string name="rv_q3">Who am I becoming?</string>
+    <string name="rv_journal_title">Weekly review, %s</string>
+    <string name="rv_saved_journal">Saved to your Journal</string>
+    <string name="rv_s6_title">Week reviewed</string>
+    <string name="rv_s6_body">This is the habit that makes all the others work. See you next week.</string>
+    <string name="rv_s6_focus">Next week\'s focus</string>
+    <plurals name="pl_open">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d open</item>
+    </plurals>
+    <plurals name="rv_wins_n">
+        <item quantity="one">%d win in 7 days</item>
+        <item quantity="other">%d wins in 7 days</item>
+    </plurals>
+    <plurals name="rv_s1_body">
+        <item quantity="one">You finished %d thing in the last 7 days. Take a moment to notice it.</item>
+        <item quantity="other">You finished %d things in the last 7 days. Take a moment to notice them.</item>
+    </plurals>
+    <plurals name="rv_s2_body">
+        <item quantity="one">%d task slipped past its date. Decide once, without guilt.</item>
+        <item quantity="other">%d tasks slipped past their date. Decide once, without guilt.</item>
+    </plurals>
+    <string-array name="pl_sort_names">
+        <item>Smart</item>
+        <item>Importance</item>
+        <item>Due date</item>
+        <item>Quickest first</item>
+        <item>Longest first</item>
+        <item>Easiest first</item>
+        <item>Hardest first</item>
+        <item>Most progress</item>
+        <item>Farthest horizon</item>
+        <item>Nearest horizon</item>
+        <item>Newest</item>
+        <item>Oldest</item>
+        <item>Life area</item>
+        <item>My order</item>
+    </string-array>
+    <string-array name="pl_ai_suggest">
+        <item>difficulty</item>
+        <item>importance</item>
+        <item>time needed</item>
+        <item>horizon</item>
+        <item>return on effort</item>
+        <item>prestige</item>
+        <item>fun</item>
+        <item>learning</item>
+        <item>impact on others</item>
+    </string-array>
+</resources>
