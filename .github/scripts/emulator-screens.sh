@@ -76,8 +76,14 @@ if [ "$api" -ge 23 ]; then
 fi
 
 log "Installing $apk"
-install_out=$(adb install -r "$apk" 2>&1)
-echo "$install_out"
+# Old images can drop the package manager for a moment after boot; retry a few times.
+for attempt in 1 2 3 4 5 6; do
+  install_out=$(adb install -r "$apk" 2>&1)
+  echo "$install_out"
+  if grep -q "Success" <<<"$install_out"; then break; fi
+  log "Install attempt ${attempt} failed, retrying"
+  sleep 15
+done
 if ! grep -q "Success" <<<"$install_out"; then
   log "::error::Install failed on API ${api}"
   exit 1
