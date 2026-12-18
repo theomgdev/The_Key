@@ -33,8 +33,8 @@ import java.util.List;
 
 /**
  * One goal, whole: how far along it is, why it matters, who it makes you, what may get in the way
- * (WOOP), and the steps. The editor replaces the item object on save, so the page looks the goal
- * up by id on every build instead of holding on to the original.
+ * (WOOP), and the steps. The page looks the goal up by id on every build, so an undo or an import
+ * that brings back a different object still shows the live one.
  */
 public final class GoalScreen extends Screen {
     private final long id;

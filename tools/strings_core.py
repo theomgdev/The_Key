@@ -140,6 +140,7 @@ S = {
 "dropped_ok": ("Let go. That's a decision too.", "Bırakıldı. Bu da bir karar."),
 }
 PL = {
+"streak_a11y": ({"one": "Streak: %d", "other": "Streak: %d in a row"}, {"one": "Seri: %d", "other": "Seri: üst üste %d"}),
 "fresh_start_explain": ({"one": "%1$d thing is waiting from earlier days. Pick what to do with it, with no guilt.", "other": "%1$d things are waiting from earlier days. Pick what to do with them, with no guilt."},
     {"one": "Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.", "other": "Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok."}),
 "steps_left": ({"one": "%1$d of %2$d step left", "other": "%1$d of %2$d steps left"},

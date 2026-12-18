@@ -139,6 +139,10 @@
     <string name="first_step_prefix">First 5 minutes: %1$s</string>
     <string name="two_minute_tip">Just start. Five minutes counts.</string>
     <string name="dropped_ok">Let go. That\'s a decision too.</string>
+    <plurals name="streak_a11y">
+        <item quantity="one">Streak: %d</item>
+        <item quantity="other">Streak: %d in a row</item>
+    </plurals>
     <plurals name="fresh_start_explain">
         <item quantity="one">%1$d thing is waiting from earlier days. Pick what to do with it, with no guilt.</item>
         <item quantity="other">%1$d things are waiting from earlier days. Pick what to do with them, with no guilt.</item>

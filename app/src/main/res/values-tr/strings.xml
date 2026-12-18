@@ -138,6 +138,10 @@
     <string name="first_step_prefix">İlk 5 dakika: %1$s</string>
     <string name="two_minute_tip">Sadece başla. Beş dakika da sayılır.</string>
     <string name="dropped_ok">Bırakıldı. Bu da bir karar.</string>
+    <plurals name="streak_a11y">
+        <item quantity="one">Seri: %d</item>
+        <item quantity="other">Seri: üst üste %d</item>
+    </plurals>
     <plurals name="fresh_start_explain">
         <item quantity="one">Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.</item>
         <item quantity="other">Önceki günlerden %1$d iş bekliyor. Ne yapacağını seç, suçluluk yok.</item>

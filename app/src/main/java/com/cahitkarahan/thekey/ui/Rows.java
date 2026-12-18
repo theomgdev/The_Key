@@ -43,11 +43,11 @@ public final class Rows {
                 U.bg(check, g);
             }
             U.pad(check, 5);
-            check.setContentDescription(U.s(done ? R.string.mark_open : R.string.mark_done));
             FrameLayout hit = new FrameLayout(U.ctx);
+            hit.setContentDescription(U.s(done ? R.string.mark_open : R.string.mark_done) + ": " + it.title);
             hit.addView(check, U.flp(U.dp(24), U.dp(24), Gravity.CENTER));
             U.tap(hit, 22, new Runnable() { @Override public void run() { a.toggleDone(it, check); } });
-            row.addView(hit, U.lp(U.dp(44), U.dp(44)));
+            row.addView(hit, U.lp(U.dp(48), U.dp(48)));
         } else if (it.kind == Item.GOAL) {
             Ring r = new Ring(U.ctx, Areas.color(it.area) != 0 ? Areas.color(it.area) : T.accent).stroke(3);
             r.set((float) st.progress(it));
@@ -91,7 +91,12 @@ public final class Rows {
         row.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) { U.haptic(v); menu(a, it); return true; }
         });
-        row.setContentDescription(it.title);
+        // TalkBack reads the row as one item, so say what the eye sees: title, Key, date, streak.
+        StringBuilder cd = new StringBuilder(it.title);
+        if (it.key) cd.append(". ").append(U.s(R.string.key_task));
+        if (meta.length() > 0) cd.append(". ").append(meta);
+        if (streak > 1 && Prefs.streaks()) cd.append(". ").append(U.plural(R.plurals.streak_a11y, streak));
+        row.setContentDescription(cd);
         return row;
     }
 

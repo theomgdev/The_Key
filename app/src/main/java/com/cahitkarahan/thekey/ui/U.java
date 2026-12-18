@@ -240,15 +240,15 @@ public final class U {
         return i;
     }
 
-    /** Round icon button with a 44dp touch target. */
+    /** Round icon button with a 48dp touch target (Android's accessibility minimum). */
     public static ImageView iconBtn(String path, int color, String desc, Runnable r) {
         ImageView i = new ImageView(ctx);
         i.setImageDrawable(Icons.get(path, color));
-        int p = dp(11);
+        int p = dp(13);
         i.setPadding(p, p, p, p);
         i.setContentDescription(desc);
-        i.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
-        tap(i, 22, r);
+        i.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
+        tap(i, 24, r);
         return i;
     }
 
@@ -257,7 +257,7 @@ public final class U {
         TextView b = tv(text, T.BODY, kind == 0 ? T.onAccent : kind == 1 ? T.text : T.accent);
         b.setTypeface(medium);
         b.setGravity(Gravity.CENTER);
-        b.setMinHeight(dp(44));
+        b.setMinHeight(dp(48));
         b.setPadding(dp(18), dp(10), dp(18), dp(10));
         if (kind == 0) bg(b, round(T.accent, 22, 0));
         else if (kind == 1) bg(b, round(T.surface2, 22, T.line));
