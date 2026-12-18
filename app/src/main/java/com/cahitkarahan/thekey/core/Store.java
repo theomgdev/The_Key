@@ -1,0 +1,494 @@
+package com.cahitkarahan.thekey.core;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * All data of the app, in memory, persisted as one small JSON file.
+ * Writes are atomic (temp file + rename) and the last 7 daily backups are kept.
+ * Pure Java: no Android types, so it is unit tested on the JVM.
+ */
+public final class Store {
+    public static final int VERSION = 2;
+    public final List<Item> items = new ArrayList<Item>();
+    /** Compass lists: [{k:key, n:name (custom only), e:emoji}]. */
+    public JSONArray lists = new JSONArray();
+    /** Small key/value bag for things that belong with the data (review dates, wins...). */
+    public JSONObject meta = new JSONObject();
+    private long nextId = 1;
+    private File dir;
+    public interface Listener { void onStoreChanged(); }
+    private final List<Listener> listeners = new ArrayList<Listener>();
+    public int version;
+
+    public Store(File dir) { this.dir = dir; }
+
+    // ---- persistence -----------------------------------------------------------
+    public File file() { return new File(dir, "thekey.json"); }
+
+    /** @return true if a data file existed. */
+    public boolean load() {
+        File f = file();
+        if (!f.exists()) {
+            File tmp = new File(dir, "thekey.json.tmp");
+            if (tmp.exists()) f = tmp; else return false;
+        }
+        try {
+            fromJson(new JSONObject(read(f)));
+            return true;
+        } catch (Exception e) {
+            // Corrupt file: fall back to the newest backup instead of losing everything.
+            File[] b = backups();
+            for (int i = b.length - 1; i >= 0; i--) {
+                try { fromJson(new JSONObject(read(b[i]))); return true; } catch (Exception ignored) {}
+            }
+            return false;
+        }
+    }
+
+    public synchronized void fromJson(JSONObject o) {
+        items.clear();
+        version = o.optInt("v", VERSION);
+        JSONArray a = o.optJSONArray("items");
+        long max = 0;
+        if (a != null) for (int i = 0; i < a.length(); i++) {
+            JSONObject x = a.optJSONObject(i);
+            if (x == null) continue;
+            Item it = Item.fromJson(x);
+            if (it.id == 0) it.id = ++max + 1000000;
+            max = Math.max(max, it.id);
+            items.add(it);
+        }
+        nextId = max + 1;
+        JSONArray l = o.optJSONArray("lists");
+        lists = l != null ? l : new JSONArray();
+        JSONObject m = o.optJSONObject("meta");
+        meta = m != null ? m : new JSONObject();
+    }
+
+    public synchronized JSONObject toJson() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("v", VERSION);
+            o.put("app", "thekey");
+            o.put("saved", Dates.now());
+            JSONArray a = new JSONArray();
+            for (Item i : items) a.put(i.toJson());
+            o.put("items", a);
+            o.put("lists", lists);
+            o.put("meta", meta);
+        } catch (Exception ignored) {
+        }
+        return o;
+    }
+
+    /** Atomic save. Safe to call from a background thread. */
+    public void save() throws Exception {
+        String json = toJson().toString();
+        dir.mkdirs();
+        File tmp = new File(dir, "thekey.json.tmp");
+        FileOutputStream out = new FileOutputStream(tmp);
+        try {
+            out.write(json.getBytes("UTF-8"));
+            out.flush();
+            out.getFD().sync();
+        } finally {
+            out.close();
+        }
+        File f = file();
+        if (!tmp.renameTo(f)) {
+            f.delete();
+            if (!tmp.renameTo(f)) throw new Exception("rename failed");
+        }
+        backupDaily(json);
+    }
+
+    private void backupDaily(String json) {
+        try {
+            File bd = new File(dir, "backups");
+            bd.mkdirs();
+            File b = new File(bd, "thekey-" + Dates.ymd(Dates.now()) + ".json");
+            if (!b.exists()) {
+                FileOutputStream out = new FileOutputStream(b);
+                try { out.write(json.getBytes("UTF-8")); } finally { out.close(); }
+            }
+            File[] all = backups();
+            for (int i = 0; i < all.length - 7; i++) all[i].delete();
+        } catch (Exception ignored) {
+        }
+    }
+
+    public File[] backups() {
+        File[] b = new File(dir, "backups").listFiles();
+        if (b == null) return new File[0];
+        Arrays.sort(b);
+        return b;
+    }
+
+    public static String read(File f) throws Exception { return read(new FileInputStream(f)); }
+
+    public static String read(InputStream in) throws Exception {
+        try {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            return bo.toString("UTF-8");
+        } finally {
+            in.close();
+        }
+    }
+
+    // ---- listeners ----------------------------------------------------------------
+    public void listen(Listener l) { if (!listeners.contains(l)) listeners.add(l); }
+    public void unlisten(Listener l) { listeners.remove(l); }
+    public void changed() { for (Listener l : new ArrayList<Listener>(listeners)) l.onStoreChanged(); }
+
+    // ---- queries ----------------------------------------------------------------
+    public Item get(long id) {
+        for (Item i : items) if (i.id == id) return i;
+        return null;
+    }
+
+    public List<Item> children(long id) {
+        List<Item> out = new ArrayList<Item>();
+        for (Item i : items) if (i.parent == id && i.status != Item.FADED) out.add(i);
+        Collections.sort(out, new java.util.Comparator<Item>() {
+            public int compare(Item a, Item b) {
+                // open first; closed ones (done, dropped) by order. Returning 0 for done vs dropped
+                // broke the comparator contract and could crash TimSort on long lists.
+                boolean ao = a.status == Item.OPEN, bo = b.status == Item.OPEN;
+                if (ao != bo) return ao ? -1 : 1;
+                return Double.compare(a.order, b.order);
+            }
+        });
+        return out;
+    }
+
+    /** The goal an item serves (walks up parents). */
+    public Item goalOf(Item it) {
+        Item p = it == null ? null : get(it.parent);
+        int guard = 0;
+        while (p != null && guard++ < 20) {
+            if (p.kind == Item.GOAL) return p;
+            p = get(p.parent);
+        }
+        return null;
+    }
+
+    public final Score.GoalLookup lookup = new Score.GoalLookup() {
+        public Item goalOf(Item it) { return Store.this.goalOf(it); }
+    };
+
+    /** Goal progress: measurable target if set, else share of finished steps. */
+    public double progress(Item g) {
+        if (g.target > 0) return g.progress();
+        if (g.status == Item.DONE) return 1;
+        List<Item> c = children(g.id);
+        int n = 0, d = 0;
+        for (Item i : c) {
+            if (i.status == Item.DROPPED) continue;
+            n++;
+            if (i.status == Item.DONE) d++;
+        }
+        return n == 0 ? 0 : d / (double) n;
+    }
+
+    public List<Item> of(int kind, boolean openOnly) {
+        List<Item> out = new ArrayList<Item>();
+        for (Item i : items) if (i.kind == kind && (!openOnly || i.status == Item.OPEN)) out.add(i);
+        return out;
+    }
+
+    /** Open, actionable tasks (not goals, not notes). */
+    public List<Item> openTasks() {
+        List<Item> out = new ArrayList<Item>();
+        for (Item i : items) if (i.kind == Item.TASK && i.status == Item.OPEN) out.add(i);
+        return out;
+    }
+
+    /** What belongs to today: overdue, due today, planned for today, key task. */
+    public boolean isToday(Item i) {
+        if (i.status != Item.OPEN || i.kind == Item.NOTE || i.kind == Item.GOAL) return false;
+        if (i.kind == Item.HABIT) return Repeat.on(i.repeat, Dates.today(), i.created) || i.key;
+        if (i.key) return true;
+        if (i.horizon == Item.H_TODAY) return true;
+        return i.due > 0 && Dates.startOfDay(i.due) <= Dates.today();
+    }
+
+    public List<Item> today() {
+        List<Item> out = new ArrayList<Item>();
+        for (Item i : items) if (isToday(i)) out.add(i);
+        Score.sort(out, Score.SMART, false, lookup);
+        return out;
+    }
+
+    public List<Item> doneOn(long day) {
+        List<Item> out = new ArrayList<Item>();
+        long a = Dates.startOfDay(day), b = Dates.addDays(a, 1);
+        for (Item i : items) {
+            if (i.kind == Item.HABIT && i.lastDone >= a && i.lastDone < b) out.add(i);
+            else if (i.status == Item.DONE && i.completed >= a && i.completed < b) out.add(i);
+        }
+        return out;
+    }
+
+    public int doneBetween(long from, long to) {
+        int n = 0;
+        for (Item i : items) if (i.status == Item.DONE && i.completed >= from && i.completed < to) n++;
+        return n;
+    }
+
+    public Item keyTask() {
+        for (Item i : items) if (i.key && i.status == Item.OPEN && i.kind != Item.GOAL && i.kind != Item.NOTE) return i;
+        return null;
+    }
+
+    public boolean doneToday(Item h) { return h.lastDone >= Dates.today(); }
+
+    // ---- mutations -------------------------------------------------------------------
+    public synchronized Item add(Item i) {
+        long now = Dates.now();
+        if (i.id == 0) i.id = nextId++;
+        else nextId = Math.max(nextId, i.id + 1);
+        if (i.created == 0) i.created = now;
+        i.updated = now;
+        i.touched = now;
+        if (i.order == 0) i.order = now / 1000.0;
+        if (i.key) clearKeyExcept(i);
+        items.add(i);
+        return i;
+    }
+
+    public void touch(Item i) {
+        i.updated = Dates.now();
+        i.touched = i.updated;
+        if (i.key) clearKeyExcept(i);
+    }
+
+    private void clearKeyExcept(Item k) {
+        // Only one Key task per day. Goals and compass notes keep their own highlight.
+        if (k.kind != Item.TASK && k.kind != Item.HABIT) return;
+        for (Item i : items) if (i != k && i.key && (i.kind == Item.TASK || i.kind == Item.HABIT)) i.key = false;
+    }
+
+    /** Toggle completion. Habits count per day with a forgiving streak ("never miss twice"). */
+    public synchronized void complete(Item i, boolean done) {
+        long now = Dates.now();
+        if (i.kind == Item.HABIT) {
+            long today = Dates.today();
+            if (done && i.lastDone < today) {
+                // remember the state before today so an accidental tap can be undone exactly
+                meta(i, "prevStreak", i.streak);
+                meta(i, "prevMisses", i.misses);
+                meta(i, "prevBest", i.best);
+                int missed = i.lastDone == 0 ? 0 : Repeat.countBetween(i.repeat, Dates.addDays(i.lastDone, 1), today, i.created);
+                if (i.lastDone == 0) i.streak = 1;
+                else if (missed == 0) i.streak++;
+                else if (missed == 1 && i.misses == 0) { i.streak++; i.misses = 1; } // one grace day
+                else { i.streak = 1; i.misses = 0; }
+                if (i.streak % 7 == 0) i.misses = 0; // a clean week earns the grace back
+                i.best = Math.max(i.best, i.streak);
+                meta(i, "prevDone", i.lastDone);
+                i.lastDone = now;
+            } else if (!done && i.lastDone >= today) {
+                if (meta.has("prevStreak" + i.id)) {
+                    i.streak = (int) metaLong(i, "prevStreak");
+                    i.misses = (int) metaLong(i, "prevMisses");
+                    i.best = (int) metaLong(i, "prevBest");
+                } else {
+                    i.streak = Math.max(0, i.streak - 1); // data saved by an older version
+                }
+                i.lastDone = metaLong(i, "prevDone");
+            }
+        } else {
+            i.status = done ? Item.DONE : Item.OPEN;
+            i.completed = done ? now : 0;
+            if (done && i.target > 0 && i.current < i.target && i.kind != Item.GOAL) i.current = i.target;
+            if (done) i.key = i.kind == Item.GOAL && i.key;
+        }
+        touch(i);
+    }
+
+    private void meta(Item i, String k, long v) {
+        try { meta.put(k + i.id, v); } catch (Exception ignored) {}
+    }
+
+    private long metaLong(Item i, String k) { return meta.optLong(k + i.id); }
+
+    /** Remove an item and everything under it. Returns the removed items (for undo). */
+    public synchronized List<Item> remove(Item root) {
+        List<Item> gone = new ArrayList<Item>();
+        collect(root, gone);
+        items.removeAll(gone);
+        return gone;
+    }
+
+    private void collect(Item it, List<Item> out) {
+        out.add(it);
+        for (Item c : new ArrayList<Item>(items)) if (c.parent == it.id && !out.contains(c)) collect(c, out);
+    }
+
+    public synchronized void restore(List<Item> gone) {
+        for (Item i : gone) if (get(i.id) == null) items.add(i);
+    }
+
+    /** Postpone to a day; counts postponements so the app can ask what is in the way. */
+    public void postpone(Item i, long day) {
+        i.due = i.dueTime ? Dates.atTime(day, Dates.hour(i.due), Dates.minute(i.due)) : Dates.startOfDay(day);
+        if (i.horizon == Item.H_TODAY) i.horizon = Item.H_NONE;
+        i.postponed++;
+        touch(i);
+    }
+
+    /**
+     * Loss-aversion mode (opt-in). Untouched open tasks fade after N days.
+     * vanish=false moves them to the "faded" graveyard; vanish=true deletes them for good.
+     * @return how many faded
+     */
+    public synchronized int applyFading(int globalDays, boolean vanish) {
+        long now = Dates.now();
+        int n = 0;
+        for (Item i : new ArrayList<Item>(items)) {
+            if (i.status != Item.OPEN || i.kind != Item.TASK || i.key) continue;
+            int days = i.fadeDays > 0 ? i.fadeDays : globalDays;
+            if (days <= 0) continue;
+            long last = Math.max(i.touched, i.created);
+            if (now - last > days * Dates.DAY) {
+                n++;
+                if (vanish) items.remove(i);
+                else { i.status = Item.FADED; i.completed = now; }
+            }
+        }
+        return n;
+    }
+
+    /** 0..1 how faded an item looks (for the UI), 0 = fresh. */
+    public static double fade(Item i, int globalDays) {
+        int days = i.fadeDays > 0 ? i.fadeDays : globalDays;
+        if (days <= 0 || i.status != Item.OPEN || i.kind != Item.TASK || i.key) return 0;
+        double age = (Dates.now() - Math.max(i.touched, i.created)) / (double) Dates.DAY;
+        return Math.max(0, Math.min(1, (age - days * 0.5) / (days * 0.5)));
+    }
+
+    // ---- compass lists ----------------------------------------------------------
+    public void ensureList(String key, String name, String emoji) {
+        for (int i = 0; i < lists.length(); i++) {
+            JSONObject o = lists.optJSONObject(i);
+            if (o != null && key.equals(o.optString("k"))) return;
+        }
+        try {
+            JSONObject o = new JSONObject();
+            o.put("k", key);
+            if (name != null && name.length() > 0) o.put("n", name);
+            o.put("e", emoji);
+            lists.put(o);
+        } catch (Exception ignored) {
+        }
+    }
+
+    public List<Item> listItems(String key) {
+        List<Item> out = new ArrayList<Item>();
+        for (Item i : items) if (i.kind == Item.NOTE && key.equals(i.list)) out.add(i);
+        Collections.sort(out, new java.util.Comparator<Item>() {
+            public int compare(Item a, Item b) {
+                if (a.key != b.key) return a.key ? -1 : 1;
+                return Double.compare(a.order, b.order);
+            }
+        });
+        return out;
+    }
+
+    // ---- legacy (The Key 1.x) ----------------------------------------------------
+    /**
+     * Import lists of The Key 1.x: JSON files named "<emoji> <name>_<FLAGS>_<n>.json"
+     * where FLAGS contain A(checkable) T(time) R(reason) B(be/who) P(priority highlight).
+     */
+    public int importLegacy(File legacyDir) {
+        File[] fs = legacyDir == null ? null : legacyDir.listFiles();
+        if (fs == null) return 0;
+        Arrays.sort(fs);
+        int n = 0;
+        for (File f : fs) {
+            String name = f.getName();
+            if (!name.endsWith(".json") || name.startsWith("thekey")) continue;
+            try {
+                n += importLegacyList(name.substring(0, name.length() - 5), new JSONArray(read(f)));
+            } catch (Exception ignored) {
+            }
+        }
+        return n;
+    }
+
+    public int importLegacyList(String base, JSONArray arr) {
+        String[] parts = base.split("_");
+        String title = parts[0].trim();
+        boolean goals = Arrays.asList(parts).contains("T");
+        String lower = title.toLowerCase();
+        if (lower.contains("help") || lower.contains("yardım")) return 0; // obsolete help list
+        String emoji = "";
+        int sp = title.indexOf(' ');
+        if (sp > 0 && sp <= 4) { emoji = title.substring(0, sp); title = title.substring(sp + 1); }
+        String key;
+        if (lower.contains("turn-on") || lower.contains("heyecan")) key = "turnons";
+        else if (lower.contains("turn-off") || lower.contains("söndür") || lower.contains("bitir")) key = "turnoffs";
+        else if (lower.contains("rule") || lower.contains("kural")) key = "rules";
+        else key = "l" + Math.abs(title.hashCode());
+        if (!goals) ensureList(key, key.startsWith("l") ? title : "", emoji.length() > 0 ? emoji : "📌");
+        int n = 0;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            Item it = new Item();
+            it.title = o.optString("text", "").trim();
+            if (it.title.length() == 0) continue;
+            it.created = parseIso(o.optString("date", ""));
+            if (goals) {
+                it.kind = Item.GOAL;
+                it.why = o.optString("reason", "");
+                it.who = o.optString("who", "");
+                String t = o.optString("time", "1");
+                it.horizon = t.startsWith("10") ? Item.H_10Y : t.startsWith("5") ? Item.H_5Y : t.startsWith("3") ? Item.H_3Y : Item.H_1Y;
+                if (o.optBoolean("isChecked")) { it.status = Item.DONE; it.completed = it.created; }
+            } else {
+                it.kind = Item.NOTE;
+                it.list = key;
+            }
+            it.key = o.optBoolean("isHighlighted") && !goals;
+            it.order = i + 1; // 0 means "unset" to add(), which would push the first entry to the end
+            add(it);
+            if (it.created == 0) it.created = Dates.now();
+            n++;
+        }
+        return n;
+    }
+
+    /** Legacy dates look like 2023-06-20T21:54:05Z; the Z means UTC, not local time. */
+    static long parseIso(String s) {
+        long t = Dates.parseYmd(s);
+        if (t == 0 || s == null) return t;
+        s = s.trim();
+        if (s.length() >= 17 && s.endsWith("Z")) {
+            try {
+                java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+                c.clear();
+                c.set(Integer.parseInt(s.substring(0, 4)), Integer.parseInt(s.substring(5, 7)) - 1, Integer.parseInt(s.substring(8, 10)),
+                        Integer.parseInt(s.substring(11, 13)), Integer.parseInt(s.substring(14, 16)),
+                        s.length() >= 20 && s.charAt(16) == ':' ? Integer.parseInt(s.substring(17, 19)) : 0);
+                return c.getTimeInMillis();
+            } catch (Exception ignored) {
+            }
+        }
+        return t;
+    }
+}

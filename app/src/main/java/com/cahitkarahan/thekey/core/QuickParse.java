@@ -1,0 +1,188 @@
+package com.cahitkarahan.thekey.core;
+
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Natural language quick add, English and Turkish.
+ * "call mom tomorrow 6pm #family !2 ~15m every monday" -> title "call mom", due tomorrow 18:00, ...
+ * Recognised words are removed from the title; everything else stays as typed.
+ */
+public final class QuickParse {
+    private QuickParse() {}
+
+    public static final class Result {
+        public String title = "";
+        public long due;
+        public boolean dueTime;
+        public int importance, minutes;
+        public String area = "", repeat = "";
+        public boolean key;
+        public java.util.List<String> tags = new java.util.ArrayList<String>();
+
+        public void applyTo(Item i) {
+            i.title = title;
+            if (due != 0) { i.due = due; i.dueTime = dueTime; }
+            if (importance != 0) i.importance = importance;
+            if (minutes != 0) i.minutes = minutes;
+            if (area.length() > 0) i.area = area;
+            if (repeat.length() > 0) { i.repeat = repeat; if (i.kind == Item.TASK) i.kind = Item.HABIT; }
+            if (key) i.key = true;
+            for (String t : tags) if (!i.hasTag(t)) i.tags.add(t);
+        }
+    }
+
+    private static final String[] DAYS_EN = {"sunday|sun", "monday|mon", "tuesday|tue|tues", "wednesday|wed", "thursday|thu|thur|thurs", "friday|fri", "saturday|sat"};
+    private static final String[] DAYS_TR = {"pazar", "pazartesi|pzt", "salı|sali", "çarşamba|carsamba|çrş", "perşembe|persembe|prş", "cuma", "cumartesi|cmt"};
+
+    private static String s;
+    private static Result r;
+
+    public static synchronized Result parse(String input) {
+        r = new Result();
+        s = " " + (input == null ? "" : input.trim()) + " ";
+        // --- repeat ---
+        if (cut("(?:every|her)\\s+(\\d{1,3})\\s*(?:days?|günde|gunde|gün|gun)")) r.repeat = "n:" + g1;
+        else if (cut("every\\s+day|daily|her\\s+gün|her\\s+gun|hergün|günlük|gunluk")) r.repeat = "d";
+        else if (cut("weekdays|every\\s+weekday|hafta\\s+içi|hafta\\s+ici|haftaiçi")) r.repeat = "wd";
+        else if (cut("weekly|every\\s+week|her\\s+hafta|haftalık|haftalik")) r.repeat = "w:" + Repeat.iso(Dates.now());
+        else if (cut("monthly|every\\s+month|her\\s+ay|aylık|aylik")) r.repeat = "m:" + Dates.cal(Dates.now()).get(java.util.Calendar.DAY_OF_MONTH);
+        else if (cut("yearly|every\\s+year|her\\s+yıl|her\\s+yil|yıllık|yillik")) r.repeat = "y";
+        else {
+            for (int d = 0; d < 7; d++) {
+                if (cut("(?:every|her)\\s+(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")")) {
+                    int iso = d == 0 ? 7 : d;
+                    r.repeat = "w:" + iso;
+                    r.due = Dates.nextWeekday(d + 1, true);
+                    break;
+                }
+            }
+        }
+        // --- importance ---
+        if (cut("!([1-3])")) r.importance = 2 + Integer.parseInt(g1);
+        else if (cut("!!!")) r.importance = 5;
+        else if (cut("!!")) r.importance = 4;
+        else if (cut("!")) r.importance = 3;
+        // --- duration ---
+        if (cut("~(\\d+(?:[.,]\\d+)?)\\s*(h|hr|hrs|hours?|sa|saat)")) r.minutes = (int) Math.round(num(g1) * 60);
+        else if (cut("~(\\d+)\\s*(m|min|mins|minutes?|dk|dakika)?")) r.minutes = Integer.parseInt(g1);
+        // --- key task ---
+        if (cut("\\*|🔑")) r.key = true;
+        // --- tags / area ---
+        Matcher m = Pattern.compile("\\s#([\\p{L}\\p{N}_-]+)").matcher(s);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String w = m.group(1);
+            String a = Areas.fromWord(w);
+            if (a.length() > 0 && r.area.length() == 0) r.area = a;
+            else r.tags.add(w);
+            m.appendReplacement(sb, " ");
+        }
+        m.appendTail(sb);
+        s = sb.toString();
+        // --- date ---
+        long day = 0;
+        if (cut("today|bugün|bugun")) day = Dates.today();
+        else if (cut("tonight|this\\s+evening|bu\\s+akşam|bu\\s+aksam|bu\\s+gece")) { day = Dates.today(); defaultHour = 20; }
+        else if (cut("day\\s+after\\s+tomorrow|öbür\\s+gün|obur\\s+gun|ertesi\\s+gün")) day = Dates.addDays(Dates.today(), 2);
+        else if (cut("tomorrow|tmrw?|yarın|yarin")) day = Dates.addDays(Dates.today(), 1);
+        else if (cut("next\\s+week|haftaya|gelecek\\s+hafta|önümüzdeki\\s+hafta")) day = Dates.addDays(Dates.weekStart(Dates.now()), 7);
+        else if (cut("this\\s+weekend|weekend|hafta\\s+sonu|haftasonu")) day = Dates.nextWeekday(7, true);
+        else if (cut("next\\s+month|gelecek\\s+ay")) day = Dates.addMonths(Dates.today(), 1);
+        else if (cut("next\\s+year|seneye|gelecek\\s+yıl|gelecek\\s+yil")) day = Dates.addMonths(Dates.today(), 12);
+        else if (cut("in\\s+(\\d{1,3})\\s+days?")) day = Dates.addDays(Dates.today(), Integer.parseInt(g1));
+        else if (cut("(\\d{1,3})\\s+(?:gün|gun)\\s+sonra")) day = Dates.addDays(Dates.today(), Integer.parseInt(g1));
+        else if (cut("in\\s+(\\d{1,2})\\s+weeks?")) day = Dates.addDays(Dates.today(), 7 * Integer.parseInt(g1));
+        else if (cut("(\\d{1,2})\\s+hafta\\s+sonra")) day = Dates.addDays(Dates.today(), 7 * Integer.parseInt(g1));
+        else if (cut("(\\d{4}-\\d{2}-\\d{2})")) day = Dates.parseYmd(g1);
+        else if (find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && (day = dm(g1, g2, g3)) != 0) drop();
+        else if (r.repeat.length() == 0) {
+            for (int d = 0; d < 7; d++) {
+                if (cut("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")) {
+                    day = Dates.nextWeekday(d + 1, false);
+                    break;
+                }
+            }
+        }
+        // --- time ---
+        int hh = -1, mm = 0;
+        if (cut("(?:at\\s+|@|saat\\s+)?(\\d{1,2}):(\\d{2})\\s*(am|pm)?")) { hh = Integer.parseInt(g1); mm = Integer.parseInt(g2); hh = ampm(hh, g3); }
+        else if (cut("(?:at\\s+|@)?(\\d{1,2})\\s*(am|pm)")) { hh = ampm(Integer.parseInt(g1), g2); }
+        else if (cut("(?:at\\s+|@|saat\\s+)(\\d{1,2})(?:'?[dt]e|'?[dt]a)?")) { hh = Integer.parseInt(g1); }
+        else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
+        else if (cut("(?:sabah)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); }
+        if (hh > 23 || mm > 59) hh = -1;
+        if (hh < 0 && defaultHour > 0 && day != 0) hh = defaultHour;
+        defaultHour = 0;
+        if (hh >= 0) {
+            if (day == 0) {
+                day = Dates.today();
+                if (Dates.atTime(day, hh, mm) < Dates.now()) day = Dates.addDays(day, 1);
+            }
+            r.due = Dates.atTime(day, hh, mm);
+            r.dueTime = true;
+        } else if (day != 0) {
+            r.due = day;
+        }
+        if (r.repeat.length() > 0 && r.due == 0) r.due = Dates.today();
+        r.title = s.replaceAll("\\s+", " ").trim();
+        if (r.title.length() == 0 && input != null) r.title = input.trim();
+        return r;
+    }
+
+    private static int defaultHour;
+    private static String g1, g2, g3;
+
+    private static int mStart, mEnd;
+
+    /** Find a whole-word match (case-insensitive), store groups, remove it. */
+    private static boolean cut(String regex) {
+        if (!find(regex)) return false;
+        drop();
+        return true;
+    }
+
+    /** Find a whole-word match (case-insensitive) and store its groups, without removing it. */
+    private static boolean find(String regex) {
+        Matcher m = Pattern.compile("(?<=\\s)(?:" + regex + ")(?=[\\s,.;]|$)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(s);
+        if (!m.find()) return false;
+        g1 = m.groupCount() >= 1 ? m.group(1) : null;
+        g2 = m.groupCount() >= 2 ? m.group(2) : null;
+        g3 = m.groupCount() >= 3 ? m.group(3) : null;
+        mStart = m.start();
+        mEnd = m.end();
+        return true;
+    }
+
+    /** Remove the last {@link #find} match from the text. */
+    private static void drop() { s = s.substring(0, mStart) + " " + s.substring(mEnd); }
+
+    private static int ampm(int h, String ap) {
+        if (ap == null) return h;
+        ap = ap.toLowerCase(Locale.ROOT);
+        if (ap.equals("pm") && h < 12) return h + 12;
+        if (ap.equals("am") && h == 12) return 0;
+        return h;
+    }
+
+    private static double num(String x) {
+        try { return Double.parseDouble(x.replace(',', '.')); } catch (Exception e) { return 0; }
+    }
+
+    private static long dm(String d, String m, String y) {
+        try {
+            int dd = Integer.parseInt(d), mo = Integer.parseInt(m);
+            if (dd < 1 || dd > 31 || mo < 1 || mo > 12) return 0;
+            java.util.Calendar c = Dates.cal(Dates.today());
+            int yr = c.get(java.util.Calendar.YEAR);
+            if (y != null) { yr = Integer.parseInt(y); if (yr < 100) yr += 2000; }
+            c.set(yr, mo - 1, dd);
+            long t = Dates.startOfDay(c.getTimeInMillis());
+            if (y == null && t < Dates.today()) t = Dates.addMonths(t, 12);
+            return t;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+}
