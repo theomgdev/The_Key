@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pl_view_smart">Akıllı</string>
+    <string name="pl_view_day">Güne göre</string>
+    <string name="pl_view_matrix">Matris</string>
+    <string name="pl_view_goal">Hedefe göre</string>
+    <string name="pl_view_area">Alana göre</string>
+    <string name="pl_view_quick">Hızlı kazanımlar</string>
+    <string name="pl_view_almost">Bitmek üzere</string>
+    <string name="pl_view_someday">Bir gün</string>
+    <string name="pl_views">Görünümler</string>
+    <string name="pl_search">Ara</string>
+    <string name="pl_search_hint">Başlık, not ya da etiket ara</string>
+    <string name="pl_search_clear">Aramayı temizle</string>
+    <string name="pl_no_match">“%s” ile eşleşen bir şey yok.</string>
+    <string name="pl_empty">Planın boş. İstediğin bir şeye doğru küçük bir adım ekle.</string>
+    <string name="pl_add_task">Görev ekle</string>
+    <string name="pl_view_empty">Şimdilik burada bir şey yok.</string>
+    <string name="pl_show_more">%d tane daha göster</string>
+    <string name="pl_show_less">Daha az göster</string>
+    <string name="pl_smart_top">Buradan başla</string>
+    <string name="pl_smart_rest">Gerisi</string>
+    <string name="pl_why">Neden: %s</string>
+    <string name="pl_r_key">günün anahtarı</string>
+    <string name="pl_r_overdue">gecikti</string>
+    <string name="pl_r_today">bugün bitmeli</string>
+    <string name="pl_r_soon">yakında</string>
+    <string name="pl_r_important">önemli</string>
+    <string name="pl_r_goal">bir hedefe hizmet ediyor</string>
+    <string name="pl_r_quick">hızlı kazanım</string>
+    <string name="pl_r_almost">az kaldı</string>
+    <string name="pl_r_stuck">çok ertelendi</string>
+    <string name="pl_r_energy">enerjine uygun</string>
+    <string name="pl_r_planned">bugüne planlandı</string>
+    <string name="pl_energy_now">Enerjin şu an</string>
+    <string name="pl_en_low">Düşük</string>
+    <string name="pl_en_med">Orta</string>
+    <string name="pl_en_high">Yüksek</string>
+    <string name="pl_d_overdue">Gecikenler</string>
+    <string name="pl_d_week">Bu hafta</string>
+    <string name="pl_d_later">Daha sonra</string>
+    <string name="pl_d_nodate">Tarihsiz</string>
+    <string name="pl_q_do">Hemen yap</string>
+    <string name="pl_q_do_hint">Önemli ve acil</string>
+    <string name="pl_q_plan">Planla</string>
+    <string name="pl_q_plan_hint">Önemli ama acil değil. Asıl ilerleme burada.</string>
+    <string name="pl_q_quick">Çabuk bitir ya da devret</string>
+    <string name="pl_q_quick_hint">Acil ama daha az önemli</string>
+    <string name="pl_q_later">Sonra</string>
+    <string name="pl_q_later_hint">İkisi de değil. Belki bırakabilirsin.</string>
+    <string name="pl_q_more">+%d tane daha</string>
+    <string name="pl_q_clear">Boş</string>
+    <string name="pl_q_tip">İçindekilerin hepsini görmek için bir kutunun başlığına dokun.</string>
+    <string name="pl_g_unlinked">Bir hedefe bağlı değil</string>
+    <string name="pl_g_unlinked_hint">Her iş bir hedefe hizmet etmeli. Bağlamak için bir görevi aç.</string>
+    <string name="pl_g_no_step">Sıradaki adımı olmayan hedefler</string>
+    <string name="pl_g_no_step_hint">Bir hedef, net bir sonraki adımı olunca ilerler.</string>
+    <string name="pl_a_none">Alansız</string>
+    <string name="pl_quick_hint">15 dakika ya da daha az. Küçük kazanımlar ivme yaratır.</string>
+    <string name="pl_almost_hint">Bitiş çizgisi yaklaştıkça çekim artar. Birini bitir.</string>
+    <string name="pl_someday_hint">Rafta ama unutulmadı. Hazır olduğunda birini öne al.</string>
+    <string name="pl_faded">Solanlar</string>
+    <string name="pl_faded_hint">Bir süre dokunulmayınca soldular. Hâlâ önemli olanı geri getir.</string>
+    <string name="pl_restore">Geri getir</string>
+    <string name="pl_restored">Planına geri döndü</string>
+    <string name="pl_sort">Sırala</string>
+    <string name="pl_sort_title">Sıralama ölçütü</string>
+    <string name="pl_ai_sort">Yapay zekâ şuna göre sıralasın…</string>
+    <string name="pl_ai_hint">Herhangi bir ölçüt, örneğin keyif</string>
+    <string name="pl_ai_go">Sırala</string>
+    <string name="pl_ai_sorting">Yapay zekâ %s ölçütüne göre sıralıyor…</string>
+    <string name="pl_ai_sorted">Yapay zekâ sıraladı: %s</string>
+    <string name="pl_sorted_by">Sıralama: %s</string>
+    <string name="pl_clear_sort">Akıllı sıraya dön</string>
+    <string name="fo_title">Odak</string>
+    <string name="fo_ready">Hazır olduğunda başla</string>
+    <string name="fo_running">Odaktasın</string>
+    <string name="fo_paused">Duraklatıldı</string>
+    <string name="fo_break">Mola</string>
+    <string name="fo_start">Başla</string>
+    <string name="fo_pause">Duraklat</string>
+    <string name="fo_resume">Sürdür</string>
+    <string name="fo_stop">Bitir</string>
+    <string name="fo_plus5">+5 dk</string>
+    <string name="fo_length">Süre</string>
+    <string name="fo_spent">Şimdiye kadar buna %s odaklandın</string>
+    <string name="fo_ends">Bitiş: %s</string>
+    <string name="fo_tip">Bir seferde tek iş. Telefon ters dursun.</string>
+    <string name="fo_done_q">Bitti mi?</string>
+    <string name="fo_session_done">%s gerçek odak. Harika iş.</string>
+    <string name="fo_mark_done">Bitti olarak işaretle</string>
+    <string name="fo_keep">Bir tur daha</string>
+    <string name="fo_break5">5 dakika mola ver</string>
+    <string name="fo_break_body">Kalk, nefes al, uzaklara bak.</string>
+    <string name="fo_skip_break">Molayı atla</string>
+    <string name="fo_break_over">Mola bitti. Bir tur daha?</string>
+    <string name="fo_stop_q">Bu oturum bitsin mi?</string>
+    <string name="fo_stop_save">Bitir ve %s kaydet</string>
+    <string name="fo_continue">Odaklanmaya devam</string>
+    <string name="fo_saved">Bu işe %s eklendi</string>
+    <string name="fo_why">Neden</string>
+    <string name="rv_week">Son 7 günün</string>
+    <string name="rv_tasks_done">Biten görev</string>
+    <string name="rv_habit_streaks">Süren seri</string>
+    <string name="rv_focus">Odak süresi</string>
+    <string name="rv_goals_moved">İlerleyen hedef</string>
+    <string name="rv_best_streaks">En uzun seriler</string>
+    <string name="rv_chart_desc">Son 7 günde günlük bitenler</string>
+    <string name="rv_start">Haftalık değerlendirmeyi başlat</string>
+    <string name="rv_due_title">Haftalık değerlendirme zamanı</string>
+    <string name="rv_due_body">On sakin dakika: kutla, temizle, hedeflerine bak ve gelecek haftanın odağını seç.</string>
+    <string name="rv_last_review">Son haftalık değerlendirme: %s</string>
+    <string name="rv_never">Her hafta haftanı değerlendir. Planlar gerçekle orada buluşur.</string>
+    <string name="rv_wins">Kazanımlar</string>
+    <string name="rv_wins_empty">Bir şeyleri bitirdikçe kazanımların burada toplanır.</string>
+    <string name="rv_balance">Yaşam dengesi</string>
+    <string name="rv_balance_hint">Son 7 günde bitenler, alana göre</string>
+    <string name="rv_area_line">%1$d bitti · %2$d hedef</string>
+    <string name="rv_habits">Alışkanlıklar</string>
+    <string name="rv_streak_best">Seri %1$d · en iyi %2$d</string>
+    <string name="rv_h_done">Bugün tamam</string>
+    <string name="rv_h_due">Bugün sırada</string>
+    <string name="rv_h_rest">Dinlenme günü</string>
+    <string name="rv_horizon">10, 5, 3 ve 1 yıllık hedeflerin</string>
+    <string name="rv_horizon_empty">Jim Rohn 1, 3, 5 ve 10 yıllık hedefler koymayı önerirdi. Biriyle başla.</string>
+    <string name="rv_add_goal">Hedef ekle</string>
+    <string name="rv_flow_title">Haftalık değerlendirme</string>
+    <string name="rv_step">Adım %1$d / %2$d</string>
+    <string name="rv_next">İleri</string>
+    <string name="rv_prev">Geri</string>
+    <string name="rv_finish">Bitir</string>
+    <string name="rv_s1_title">Kazanımlarını kutla</string>
+    <string name="rv_s1_none">Sakin bir hafta da sayılır. Gelecek haftayı birlikte kuralım.</string>
+    <string name="rv_s1_tip">Görebildiğin ilerleme, en güçlü motivasyondur.</string>
+    <string name="rv_s2_title">Sarkanları temizle</string>
+    <string name="rv_s2_btn">Karar ver</string>
+    <string name="rv_s2_none">Sarkan bir şey yok. Tertemiz bir sayfa.</string>
+    <string name="rv_s3_title">Her hedefe bak</string>
+    <string name="rv_s3_body">Hâlâ önemli mi? Koru, düzenle ya da bırak.</string>
+    <string name="rv_keep">Koru</string>
+    <string name="rv_adjust">Düzenle</string>
+    <string name="rv_drop">Bırak</string>
+    <string name="rv_goal_dropped">Hedef bırakıldı. Bu da bir karar.</string>
+    <string name="rv_still">%d gündür hareket yok</string>
+    <string name="rv_s3_none">Henüz açık hedef yok. Haftaya yön vermek için bir tane ekle.</string>
+    <string name="rv_s4_title">Gelecek haftanın odağını seç</string>
+    <string name="rv_s4_body">En fazla 3 hedef seç. Az hedef, çok ilerleme.</string>
+    <string name="rv_s4_count">Seçilen: %1$d / %2$d</string>
+    <string name="rv_s4_max">Üç tane yeter. Önce birini çıkar.</string>
+    <string name="rv_s5_title">Düşün</string>
+    <string name="rv_s5_body">Birkaç dürüst satır. Günlüğüne kaydedilir.</string>
+    <string name="rv_q1">Ne iyi gitti?</string>
+    <string name="rv_q2">Neyi farklı yapacağım?</string>
+    <string name="rv_q3">Nasıl biri oluyorum?</string>
+    <string name="rv_journal_title">Haftalık değerlendirme, %s</string>
+    <string name="rv_saved_journal">Günlüğüne kaydedildi</string>
+    <string name="rv_s6_title">Hafta değerlendirildi</string>
+    <string name="rv_s6_body">Diğer bütün alışkanlıkları işleten alışkanlık bu. Haftaya görüşürüz.</string>
+    <string name="rv_s6_focus">Gelecek haftanın odağı</string>
+    <plurals name="pl_open">
+        <item quantity="one">%d açık</item>
+        <item quantity="other">%d açık</item>
+    </plurals>
+    <plurals name="rv_wins_n">
+        <item quantity="one">7 günde %d kazanım</item>
+        <item quantity="other">7 günde %d kazanım</item>
+    </plurals>
+    <plurals name="rv_s1_body">
+        <item quantity="one">Son 7 günde %d şey bitirdin. Bunu fark etmek için bir an dur.</item>
+        <item quantity="other">Son 7 günde %d şey bitirdin. Bunları fark etmek için bir an dur.</item>
+    </plurals>
+    <plurals name="rv_s2_body">
+        <item quantity="one">%d görev tarihini geçti. Suçluluk duymadan bir kez karar ver.</item>
+        <item quantity="other">%d görev tarihini geçti. Suçluluk duymadan bir kez karar ver.</item>
+    </plurals>
+    <string-array name="pl_sort_names">
+        <item>Akıllı</item>
+        <item>Önem</item>
+        <item>Bitiş tarihi</item>
+        <item>En kısa önce</item>
+        <item>En uzun önce</item>
+        <item>En kolay önce</item>
+        <item>En zor önce</item>
+        <item>En çok ilerleyen</item>
+        <item>En uzak ufuk</item>
+        <item>En yakın ufuk</item>
+        <item>En yeni</item>
+        <item>En eski</item>
+        <item>Yaşam alanı</item>
+        <item>Kendi sıram</item>
+    </string-array>
+    <string-array name="pl_ai_suggest">
+        <item>zorluk</item>
+        <item>önem</item>
+        <item>gereken süre</item>
+        <item>ufuk</item>
+        <item>emeğe değerlik</item>
+        <item>prestij</item>
+        <item>keyif</item>
+        <item>öğrenme</item>
+        <item>başkalarına etkisi</item>
+    </string-array>
+</resources>
