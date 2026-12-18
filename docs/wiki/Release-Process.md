@@ -38,7 +38,16 @@ The workflow decodes the keystore into the runner's temporary directory, builds,
 
 > ⚠️ Keep an offline backup of the keystore and passwords. If the key is lost, existing users cannot update and must reinstall.
 
-To create the secret from a keystore:
+The quickest way is the helper script. It creates the key on your own computer, outside the repository, and uploads the four secrets with the GitHub CLI:
+
+```bash
+bash tools/make-release-key.sh            # Git Bash on Windows, macOS or Linux
+gh workflow run release.yml               # publish the first signed release
+```
+
+It needs `keytool` (any JDK, or the one inside Android Studio) and `gh` signed in with admin rights. The key and its password stay in `~/.thekey-signing`; back that folder up offline.
+
+To upload an existing keystore by hand instead:
 
 ```bash
 base64 -w0 thekey-release.jks > keystore.b64   # macOS: base64 -i thekey-release.jks -o keystore.b64
