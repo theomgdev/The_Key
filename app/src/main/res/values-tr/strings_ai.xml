@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_settings">Yapay zekâ ayarları</string>
+    <string name="ai_check_settings">Ayarlara bak</string>
+    <string name="ai_retry">Tekrar dene</string>
+    <string name="ai_stop">Durdur</string>
+    <string name="ai_apply">Uygula</string>
+    <string name="ai_dismiss">Vazgeç</string>
+    <string name="ai_need_title">Önce birkaç kelime yaz</string>
+    <string name="ai_setup_first">Her şeye göre sıralamak için yapay zekâyı kur</string>
+    <string name="ai_set_up">Kur</string>
+    <string name="ai_your_provider">seçtiğin yapay zekâ</string>
+    <string name="ai_err_network">Bağlantı yok. İnternetini kontrol edip tekrar dene.</string>
+    <string name="ai_err_timeout">Yapay zekâ çok geç cevap verdi. Tekrar dene.</string>
+    <string name="ai_err_no_key">Önce yapay zekâ ayarlarına bir API anahtarı ekle.</string>
+    <string name="ai_err_no_model">Önce yapay zekâ ayarlarından bir model seç.</string>
+    <string name="ai_err_blocked">Yapay zekâ bu soruya cevap vermedi.</string>
+    <string name="ai_err_unexpected">Yapay zekânın cevabını okuyamadım. Tekrar dene.</string>
+    <string name="ai_err_rejected">İstek reddedildi. Model adını kontrol et.</string>
+    <string name="ai_err_key">API anahtarı kabul edilmedi. Yapay zekâ ayarlarından kontrol et.</string>
+    <string name="ai_err_credit">İstek sınırına takıldın ya da kredin bitti. Biraz sonra tekrar dene.</string>
+    <string name="ai_err_denied">Erişim reddedildi. Anahtarını ve planını kontrol et.</string>
+    <string name="ai_err_not_found">Bulunamadı. Adresi ve model adını kontrol et.</string>
+    <string name="ai_err_busy">Yapay zekâ servisi şu an yoğun. Birazdan tekrar dene.</string>
+    <string name="ai_err_generic">Bir şeyler ters gitti (%1$s). Tekrar dene.</string>
+    <string name="ai_editor_title">Yapay zekâyla şekillendir</string>
+    <string name="ai_make_smart">SMART yap</string>
+    <string name="ai_break_down">Adımlara böl</string>
+    <string name="ai_estimate">Tahmin et</string>
+    <string name="ai_working_smart">Net ve ölçülebilir hâle getiriyorum…</string>
+    <string name="ai_working_steps">İlk küçük adımları buluyorum…</string>
+    <string name="ai_working_estimate">Süreyi, enerjiyi ve önemi tartıyorum…</string>
+    <string name="ai_target">Hedef %1$s %2$s</string>
+    <string name="ai_by">son gün %1$s</string>
+    <string name="ai_why_line">Neden: %1$s</string>
+    <string name="ai_applied_smart">Güncellendi. Kalması için kaydet.</string>
+    <string name="ai_applied_estimate">Tahmin eklendi. Kalması için kaydet.</string>
+    <string name="ai_time">Süre</string>
+    <string name="ai_energy">Enerji</string>
+    <string name="ai_importance">Önem</string>
+    <string name="ai_steps_title">Önerilen adımlar</string>
+    <string name="ai_steps_saves">Adımları eklemek bunu da kaydeder.</string>
+    <string name="ai_add_steps">Seçilenleri ekle</string>
+    <string name="ai_sorting">“%1$s” ölçütüne göre sıralıyorum…</string>
+    <string name="ai_categorizing">Hayat alanlarına ayırıyorum…</string>
+    <string name="ai_now_title">Şimdi ne yapsam?</string>
+    <string name="ai_now_explain">Nasıl hissettiğini ve ne kadar vaktin olduğunu söyle. Senin için tek bir şey seçeyim.</string>
+    <string name="ai_now_energy">Enerjin</string>
+    <string name="ai_now_time">Boş vaktin</string>
+    <string name="ai_energy_low">Düşük</string>
+    <string name="ai_energy_mid">İdare eder</string>
+    <string name="ai_energy_high">Yüksek</string>
+    <string name="ai_now_pick">Benim için seç</string>
+    <string name="ai_now_thinking">Listene bakıyorum…</string>
+    <string name="ai_now_do_this">Şimdi bunu yap</string>
+    <string name="ai_now_focus">Odaklanmaya başla</string>
+    <string name="ai_now_key">Anahtar görev yap</string>
+    <string name="ai_now_key_done">Bugünün anahtar görevi bu</string>
+    <string name="ai_now_another">Başka bir şey</string>
+    <string name="ai_now_empty">Henüz açık bir şey yok. Bir görev ekle, seçmene yardım edeyim.</string>
+    <string name="ai_now_no_more">Seçenekler bu kadar. Belki ilki doğruydu?</string>
+    <string name="ai_settings_title">Yapay zekâ asistanı</string>
+    <string name="ai_settings_sub">İsteğe bağlı. Kendi anahtarınla çalışır.</string>
+    <string name="ai_provider">Sağlayıcı</string>
+    <string name="ai_provider_explain">Kimin cevap vereceğini seç. Ücreti doğrudan onlara ödersin ya da kendi bilgisayarında bir modeli ücretsiz çalıştırırsın.</string>
+    <string name="ai_hint_key">Anahtarı şuradan al: %1$s</string>
+    <string name="ai_hint_local">Anahtar gerekmez. Telefonda localhost yerine bilgisayarının IP adresini yaz.</string>
+    <string name="ai_hint_custom">OpenAI uyumlu her sunucu olur: /v1 ile biten bir adres ve gerekiyorsa bir anahtar.</string>
+    <string name="ai_key">API anahtarı</string>
+    <string name="ai_key_optional">API anahtarı (isteğe bağlı)</string>
+    <string name="ai_key_hint">Anahtarını yapıştır</string>
+    <string name="ai_key_local">Yalnızca bu telefonda saklanır</string>
+    <string name="ai_show_key">Anahtarı göster</string>
+    <string name="ai_hide_key">Anahtarı gizle</string>
+    <string name="ai_key_saved">Anahtar kayıtlı</string>
+    <string name="ai_no_key_needed">Anahtar gerekmez</string>
+    <string name="ai_base_url">Sunucu adresi</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_model_hint">Model adı</string>
+    <string name="ai_load_models">Modelleri getir</string>
+    <string name="ai_loading_models">Model listesini istiyorum…</string>
+    <string name="ai_no_models">Hiç model gelmedi. Model adını yine de elle yazabilirsin.</string>
+    <string name="ai_more_models">ve %1$d tane daha: kullanmak için adını yaz</string>
+    <string name="ai_test">Bağlantıyı dene</string>
+    <string name="ai_testing">Selam veriyorum…</string>
+    <string name="ai_test_ok">Bağlandı. %1$s cevap veriyor.</string>
+    <string name="ai_share_less">Yapay zekâyla daha az paylaş</string>
+    <string name="ai_share_less_sub">Yalnızca başlıkları gönder, nedenlerini ve notlarını asla.</string>
+    <string name="ai_privacy">Verilerin bu telefondan doğrudan %1$s sağlayıcısına gider, başka hiçbir yere değil. The Key\'in sunucusu yok, verilerini hiç görmez.</string>
+    <string name="ai_setup_title">Hedeflerin için bir düşünce ortağı</string>
+    <string name="ai_setup_body">Belirsiz istekleri net planlara çevir, sıradaki küçük adımı bul ve şu an neyin önemli olduğuna karar ver.</string>
+    <string name="ai_setup_can">Neler yapabilir</string>
+    <string name="ai_setup_byok">OpenAI, Anthropic, Google, OpenRouter ve diğerlerinden kendi anahtarını kullan ya da Ollama veya LM Studio ile kendi bilgisayarında ücretsiz bir model çalıştır. The Key\'in geri kalanı yapay zekâ olmadan da çalışır.</string>
+    <string name="ai_start">Sohbete başla</string>
+    <string name="ai_start_hint">Başlamak için yapay zekâyı aç ve bir anahtar ekle.</string>
+    <string name="ai_start_ready">Her şey hazır.</string>
+    <string name="ai_welcome">Bugün nasıl yardımcı olayım?</string>
+    <string name="ai_welcome_body">Hedeflerini ve bugünkü listeni görebiliyorum. Sen onaylamadan hiçbir şey değişmez. Mesajlar %1$s sağlayıcısına gider.</string>
+    <string name="ai_input_hint">Hedeflerinle ilgili her şeyi sor</string>
+    <string name="ai_send">Gönder</string>
+    <string name="ai_thinking">Düşünüyorum…</string>
+    <string name="ai_stopped">Durduruldu</string>
+    <string name="ai_clear">Sohbeti temizle</string>
+    <string name="ai_cleared">Sohbet temizlendi</string>
+    <string name="ai_changes">Önerilen değişiklikler</string>
+    <string name="ai_changes_applied">Değişiklikler uygulandı</string>
+    <string name="ai_apply_selected">Seçilenleri uygula</string>
+    <string name="ai_act_add">Ekle (%1$s): “%2$s”</string>
+    <string name="ai_act_update">Değiştir: “%1$s”</string>
+    <string name="ai_act_move">Taşı: “%1$s”</string>
+    <string name="ai_act_done">Tamamlandı say: “%1$s”</string>
+    <string name="ai_act_delete">Sil: “%1$s”</string>
+    <string name="ai_act_delete_all">Sil: “%1$s” ve %2$d adımı</string>
+    <string name="ai_under">“%1$s” altında</string>
+    <string name="ai_ch_title">yeni adı “%1$s”</string>
+    <string name="ai_ch_due">son gün %1$s</string>
+    <string name="ai_ch_no_date">tarihsiz</string>
+    <string name="ai_ch_importance">önem %1$d/5</string>
+    <string name="ai_ch_energy">enerji: %1$s</string>
+    <string name="ai_ch_no_goal">hedefe bağlı değil</string>
+    <string name="ai_ch_why">yeni neden</string>
+    <string name="ai_ch_no_repeat">tekrar yok</string>
+    <string name="ai_ch_key">anahtar görev yap</string>
+    <string name="ai_ch_not_key">artık anahtar görev değil</string>
+    <plurals name="ai_steps_added">
+        <item quantity="one">%d adım eklendi</item>
+        <item quantity="other">%d adım eklendi</item>
+    </plurals>
+    <plurals name="ai_changes_made">
+        <item quantity="one">%d değişiklik yapıldı</item>
+        <item quantity="other">%d değişiklik yapıldı</item>
+    </plurals>
+    <plurals name="ai_sorted_areas">
+        <item quantity="one">%d öge bir hayat alanına yerleşti</item>
+        <item quantity="other">%d öge hayat alanlarına yerleşti</item>
+    </plurals>
+    <string-array name="ai_examples">
+        <item>Belirsiz bir isteği SMART bir hedefe çevir</item>
+        <item>Büyük bir hedefi minicik ilk adımlara böl</item>
+        <item>Enerjine ve vaktine göre şimdi ne yapacağını seç</item>
+        <item>Görevlerini her şeye göre sırala: etki, keyif, prestij</item>
+        <item>Haftanı gözden geçir ve sonrakini planla</item>
+    </string-array>
+    <string-array name="ai_suggestions">
+        <item>Günümü planla</item>
+        <item>Hedefimi adımlara böl</item>
+        <item>Şimdi ne yapsam?</item>
+        <item>Görevlerimi etkisine göre sırala</item>
+        <item>Haftamı değerlendir</item>
+    </string-array>
+</resources>

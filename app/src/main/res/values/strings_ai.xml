@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ai_settings">AI settings</string>
+    <string name="ai_check_settings">Check settings</string>
+    <string name="ai_retry">Try again</string>
+    <string name="ai_stop">Stop</string>
+    <string name="ai_apply">Apply</string>
+    <string name="ai_dismiss">Dismiss</string>
+    <string name="ai_need_title">Write a few words first</string>
+    <string name="ai_setup_first">Set up AI to sort by anything</string>
+    <string name="ai_set_up">Set up</string>
+    <string name="ai_your_provider">your AI provider</string>
+    <string name="ai_err_network">No connection. Check your internet and try again.</string>
+    <string name="ai_err_timeout">The AI took too long to answer. Try again.</string>
+    <string name="ai_err_no_key">Add an API key in AI settings first.</string>
+    <string name="ai_err_no_model">Choose a model in AI settings first.</string>
+    <string name="ai_err_blocked">The AI declined to answer this one.</string>
+    <string name="ai_err_unexpected">The AI answered in a way I couldn\'t read. Try again.</string>
+    <string name="ai_err_rejected">The request was rejected. Check the model name.</string>
+    <string name="ai_err_key">The API key was rejected. Check it in AI settings.</string>
+    <string name="ai_err_credit">Rate limited or out of credit. Try again later.</string>
+    <string name="ai_err_denied">Access denied. Check your key and plan.</string>
+    <string name="ai_err_not_found">Not found. Check the address and model name.</string>
+    <string name="ai_err_busy">The AI service is busy. Try again in a moment.</string>
+    <string name="ai_err_generic">Something went wrong (%1$s). Try again.</string>
+    <string name="ai_editor_title">Shape it with AI</string>
+    <string name="ai_make_smart">Make it SMART</string>
+    <string name="ai_break_down">Break into steps</string>
+    <string name="ai_estimate">Estimate</string>
+    <string name="ai_working_smart">Making it specific and measurable…</string>
+    <string name="ai_working_steps">Finding the first small steps…</string>
+    <string name="ai_working_estimate">Weighing time, energy and importance…</string>
+    <string name="ai_target">Target %1$s %2$s</string>
+    <string name="ai_by">by %1$s</string>
+    <string name="ai_why_line">Why: %1$s</string>
+    <string name="ai_applied_smart">Updated. Save to keep it.</string>
+    <string name="ai_applied_estimate">Estimate added. Save to keep it.</string>
+    <string name="ai_time">Time</string>
+    <string name="ai_energy">Energy</string>
+    <string name="ai_importance">Importance</string>
+    <string name="ai_steps_title">Suggested steps</string>
+    <string name="ai_steps_saves">Adding steps also saves this item.</string>
+    <string name="ai_add_steps">Add selected</string>
+    <string name="ai_sorting">Sorting by “%1$s”…</string>
+    <string name="ai_categorizing">Sorting into life areas…</string>
+    <string name="ai_now_title">What should I do now?</string>
+    <string name="ai_now_explain">Tell me how you feel and how much time you have. I\'ll pick one thing.</string>
+    <string name="ai_now_energy">Your energy</string>
+    <string name="ai_now_time">Free time</string>
+    <string name="ai_energy_low">Low</string>
+    <string name="ai_energy_mid">Okay</string>
+    <string name="ai_energy_high">High</string>
+    <string name="ai_now_pick">Pick for me</string>
+    <string name="ai_now_thinking">Looking at your list…</string>
+    <string name="ai_now_do_this">Do this now</string>
+    <string name="ai_now_focus">Start focus</string>
+    <string name="ai_now_key">Make it the Key</string>
+    <string name="ai_now_key_done">That\'s today\'s Key task</string>
+    <string name="ai_now_another">Another one</string>
+    <string name="ai_now_empty">Nothing open yet. Add a task and I\'ll help you pick.</string>
+    <string name="ai_now_no_more">That\'s every option. Maybe the first one was right?</string>
+    <string name="ai_settings_title">AI assistant</string>
+    <string name="ai_settings_sub">Optional. Bring your own key.</string>
+    <string name="ai_provider">Provider</string>
+    <string name="ai_provider_explain">Pick who answers. You pay them directly, or run a model on your own computer for free.</string>
+    <string name="ai_hint_key">Get a key at %1$s</string>
+    <string name="ai_hint_local">No key needed. On a phone, use your computer\'s IP address instead of localhost.</string>
+    <string name="ai_hint_custom">Any OpenAI-compatible server: an address ending in /v1 and a key if it needs one.</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_key_optional">API key (optional)</string>
+    <string name="ai_key_hint">Paste your key</string>
+    <string name="ai_key_local">Stored only on this phone</string>
+    <string name="ai_show_key">Show key</string>
+    <string name="ai_hide_key">Hide key</string>
+    <string name="ai_key_saved">Key saved</string>
+    <string name="ai_no_key_needed">No key needed</string>
+    <string name="ai_base_url">Server address</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_model_hint">Model name</string>
+    <string name="ai_load_models">Load models</string>
+    <string name="ai_loading_models">Asking for the model list…</string>
+    <string name="ai_no_models">No models came back. You can still type a model name.</string>
+    <string name="ai_more_models">and %1$d more: type the name to use one</string>
+    <string name="ai_test">Test connection</string>
+    <string name="ai_testing">Saying hello…</string>
+    <string name="ai_test_ok">Connected. %1$s is answering.</string>
+    <string name="ai_share_less">Share less with AI</string>
+    <string name="ai_share_less_sub">Send only titles, never your reasons or notes.</string>
+    <string name="ai_privacy">Your data goes directly from this phone to %1$s and nowhere else. The Key has no server and never sees it.</string>
+    <string name="ai_setup_title">A thinking partner for your goals</string>
+    <string name="ai_setup_body">Turn fuzzy wishes into clear plans, find the next small step, and decide what matters right now.</string>
+    <string name="ai_setup_can">What it can do</string>
+    <string name="ai_setup_byok">Use your own key from OpenAI, Anthropic, Google, OpenRouter and others, or a free model on your own computer with Ollama or LM Studio. Everything else in The Key works without AI.</string>
+    <string name="ai_start">Start chatting</string>
+    <string name="ai_start_hint">Turn AI on and add a key to start.</string>
+    <string name="ai_start_ready">All set.</string>
+    <string name="ai_welcome">How can I help today?</string>
+    <string name="ai_welcome_body">I can see your goals and today\'s list. Nothing changes until you approve it. Messages go to %1$s.</string>
+    <string name="ai_input_hint">Ask anything about your goals</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_thinking">Thinking…</string>
+    <string name="ai_stopped">Stopped</string>
+    <string name="ai_clear">Clear chat</string>
+    <string name="ai_cleared">Chat cleared</string>
+    <string name="ai_changes">Proposed changes</string>
+    <string name="ai_changes_applied">Changes applied</string>
+    <string name="ai_apply_selected">Apply selected</string>
+    <string name="ai_act_add">Add %1$s “%2$s”</string>
+    <string name="ai_act_update">Change “%1$s”</string>
+    <string name="ai_act_move">Move “%1$s”</string>
+    <string name="ai_act_done">Mark “%1$s” done</string>
+    <string name="ai_act_delete">Delete “%1$s”</string>
+    <string name="ai_act_delete_all">Delete “%1$s” and its %2$d steps</string>
+    <string name="ai_under">under “%1$s”</string>
+    <string name="ai_ch_title">rename to “%1$s”</string>
+    <string name="ai_ch_due">due %1$s</string>
+    <string name="ai_ch_no_date">no date</string>
+    <string name="ai_ch_importance">importance %1$d/5</string>
+    <string name="ai_ch_energy">energy: %1$s</string>
+    <string name="ai_ch_no_goal">not linked to a goal</string>
+    <string name="ai_ch_why">new why</string>
+    <string name="ai_ch_no_repeat">no repeat</string>
+    <string name="ai_ch_key">make it the Key</string>
+    <string name="ai_ch_not_key">no longer the Key</string>
+    <plurals name="ai_steps_added">
+        <item quantity="one">Added %d step</item>
+        <item quantity="other">Added %d steps</item>
+    </plurals>
+    <plurals name="ai_changes_made">
+        <item quantity="one">Made %d change</item>
+        <item quantity="other">Made %d changes</item>
+    </plurals>
+    <plurals name="ai_sorted_areas">
+        <item quantity="one">Put %d item in a life area</item>
+        <item quantity="other">Put %d items in life areas</item>
+    </plurals>
+    <string-array name="ai_examples">
+        <item>Turn a vague wish into a SMART goal</item>
+        <item>Break a big goal into tiny first steps</item>
+        <item>Pick what to do now, for your energy and time</item>
+        <item>Sort your tasks by anything: impact, fun, prestige</item>
+        <item>Review your week and plan the next one</item>
+    </string-array>
+    <string-array name="ai_suggestions">
+        <item>Plan my day</item>
+        <item>Turn my goal into steps</item>
+        <item>What should I do now?</item>
+        <item>Sort my tasks by impact</item>
+        <item>Review my week</item>
+    </string-array>
+</resources>

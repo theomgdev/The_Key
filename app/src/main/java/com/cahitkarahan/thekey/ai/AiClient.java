@@ -80,7 +80,9 @@ public final class AiClient {
                 }
                 if (system.length() > 0) body.put("systemInstruction", new JSONObject().put("parts", parts(system.toString())));
                 body.put("contents", arr);
-                JSONObject gen = new JSONObject().put("temperature", c.temperature).put("maxOutputTokens", c.maxTokens);
+                // Gemini 3 and later think by default and the thinking counts against maxOutputTokens.
+                int maxOut = m.matches("^gemini-([3-9]|\\d\\d).*") ? Math.max(c.maxTokens, 8192) : c.maxTokens;
+                JSONObject gen = new JSONObject().put("temperature", c.temperature).put("maxOutputTokens", maxOut);
                 if (wantJson) gen.put("responseMimeType", "application/json");
                 // 2.5 Flash "thinks" by default and the thinking eats maxOutputTokens; off is fine for to-do work.
                 if (m.startsWith("gemini-2.5-flash"))
@@ -97,9 +99,10 @@ public final class AiClient {
                 for (AiMessage m : msgs) arr.put(new JSONObject().put("role", m.role).put("content", m.text));
                 body.put("model", model).put("messages", arr);
                 boolean isOpenAi = "openai".equals(c.providerId);
-                // OpenAI reasoning models (o-series, gpt-5) reject temperature and max_tokens.
-                if (isOpenAi && (model.matches("^o\\d.*") || model.startsWith("gpt-5"))) {
-                    body.put("max_completion_tokens", c.maxTokens);
+                // OpenAI reasoning models (o-series, gpt-5 and later) reject temperature and max_tokens.
+                if (isOpenAi && (model.matches("^o\\d.*") || model.matches("^gpt-([5-9]|\\d\\d).*"))) {
+                    // hidden reasoning tokens count against this limit; leave room for the answer
+                    body.put("max_completion_tokens", Math.max(c.maxTokens, 8000));
                 } else {
                     body.put("temperature", c.temperature).put("max_tokens", c.maxTokens);
                 }
