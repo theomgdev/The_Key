@@ -116,7 +116,11 @@ public final class QuickParse {
         if (hh < 0 && defaultHour > 0 && day != 0) hh = defaultHour;
         defaultHour = 0;
         if (hh >= 0) {
-            if (day == 0) {
+            if (day == 0 && r.due != 0) {
+                // "every monday 6pm": the weekday picked above stays; a time already gone today means next week.
+                day = Dates.startOfDay(r.due);
+                if (Dates.atTime(day, hh, mm) < Dates.now()) day = Dates.addDays(day, 7);
+            } else if (day == 0) {
                 day = Dates.today();
                 if (Dates.atTime(day, hh, mm) < Dates.now()) day = Dates.addDays(day, 1);
             }

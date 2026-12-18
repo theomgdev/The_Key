@@ -78,6 +78,20 @@ public class QuickParseTest extends ClockTestBase {
     }
 
     @Test
+    public void everyWeekdayWithATimeKeepsTheWeekday() throws Exception {
+        QuickParse.Result en = p("gym every monday 6pm");
+        assertEquals("gym", en.title);
+        assertEquals("w:1", en.repeat);
+        assertAt(at(2026, 12, 21, 18, 0), en);
+        QuickParse.Result tr = p("her cuma saat 9 ekip toplantısı");
+        assertEquals("w:5", tr.repeat);
+        assertAt(at(2026, 12, 18, 9, 0), tr);
+        // Wednesday 10:00 now: "every wednesday 9am" already passed today, so it starts next week
+        assertAt(at(2026, 12, 23, 9, 0), p("swim every wednesday 9am"));
+        assertAt(at(2026, 12, 16, 18, 0), p("swim every wednesday 6pm"));
+    }
+
+    @Test
     public void everyDayKeepsNumbersInTitle() throws Exception {
         QuickParse.Result r = p("her gün 20 sayfa oku");
         assertEquals("d", r.repeat);
