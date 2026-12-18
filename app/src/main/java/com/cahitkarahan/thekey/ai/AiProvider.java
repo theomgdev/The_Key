@@ -1,6 +1,11 @@
 package com.cahitkarahan.thekey.ai;
 
-/** Static catalog of AI provider presets. Users can still type any base URL / model. */
+/**
+ * Static catalog of AI provider presets. Users can still type any base URL / model, and
+ * "Load models" asks the provider for its live list. Defaults are small, cheap models
+ * (checked Dec 2026 for OpenAI, Anthropic, Gemini, Groq and xAI; the others use the
+ * provider's own "latest" alias or are unverified).
+ */
 public final class AiProvider {
     public static final String OPENAI = "openai", ANTHROPIC = "anthropic", GEMINI = "gemini";
 
@@ -20,11 +25,11 @@ public final class AiProvider {
     private static final String LOCAL_HINT = " On a phone, replace localhost with your computer's IP address.";
 
     private static final AiProvider[] ALL = {
-        p("openai", "OpenAI", OPENAI, "https://api.openai.com/v1", "gpt-4o-mini",
+        p("openai", "OpenAI", OPENAI, "https://api.openai.com/v1", "gpt-6-luna",
                 "platform.openai.com → API keys"),
-        p("anthropic", "Anthropic (Claude)", ANTHROPIC, "https://api.anthropic.com/v1", "claude-sonnet-4-5",
+        p("anthropic", "Anthropic (Claude)", ANTHROPIC, "https://api.anthropic.com/v1", "claude-haiku-5-5",
                 "console.anthropic.com → API keys"),
-        p("gemini", "Google Gemini", GEMINI, "https://generativelanguage.googleapis.com/v1beta", "gemini-2.5-flash",
+        p("gemini", "Google Gemini", GEMINI, "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
                 "aistudio.google.com → Get API key"),
         p("openrouter", "OpenRouter", OPENAI, "https://openrouter.ai/api/v1", "openrouter/auto",
                 "openrouter.ai → Keys"),
@@ -34,7 +39,7 @@ public final class AiProvider {
                 "console.mistral.ai → API keys"),
         p("deepseek", "DeepSeek", OPENAI, "https://api.deepseek.com/v1", "deepseek-chat",
                 "platform.deepseek.com → API keys"),
-        p("xai", "xAI (Grok)", OPENAI, "https://api.x.ai/v1", "grok-3-mini",
+        p("xai", "xAI (Grok)", OPENAI, "https://api.x.ai/v1", "grok-4.7",
                 "console.x.ai → API keys"),
         p("together", "Together AI", OPENAI, "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo",
                 "api.together.ai → Settings → API keys"),

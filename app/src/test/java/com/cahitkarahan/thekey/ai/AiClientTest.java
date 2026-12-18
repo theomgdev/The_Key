@@ -142,6 +142,8 @@ public class AiClientTest {
         assertTrue(b.has("max_completion_tokens"));
         assertFalse(b.has("max_tokens"));
         assertFalse(b.has("temperature"));
+        AiClient.chat(cfg("openai", null, root + "/v1", "k", "gpt-6-luna"), conv(), false, null, null);
+        assertTrue(new JSONObject(lastBody).has("max_completion_tokens"));
     }
 
     @Test public void compatibleServerNoKeyNoResponseFormat() throws Exception {
@@ -292,7 +294,7 @@ public class AiClientTest {
         assertEquals("2023-06-01", lastHeaders.getFirst("anthropic-version"));
         assertNull(lastHeaders.getFirst("Authorization"));
         JSONObject b = new JSONObject(lastBody);
-        assertEquals("claude-sonnet-4-5", b.getString("model"));
+        assertEquals(AiProvider.byId("anthropic").defaultModel, b.getString("model"));
         assertEquals("Be brief.\n\nAnswer in JSON.", b.getString("system"));
         JSONArray m = b.getJSONArray("messages");
         assertEquals(3, m.length());
@@ -350,7 +352,7 @@ public class AiClientTest {
 
     @Test public void geminiNonStreamRoleMapping() throws Exception {
         chunks = new String[]{"{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"thinking...\",\"thought\":true},{\"text\":\"[1,\"},{\"text\":\"2]\"}]}}]}"};
-        String out = AiClient.chat(cfg("gemini", null, root + "/v1beta", "g-key", null), conv(), true, null, null);
+        String out = AiClient.chat(cfg("gemini", null, root + "/v1beta", "g-key", "gemini-2.5-flash"), conv(), true, null, null);
         assertEquals("[1,2]", out);
         assertEquals("/v1beta/models/gemini-2.5-flash:generateContent", lastPath);
         assertEquals("g-key", lastHeaders.getFirst("x-goog-api-key"));
@@ -376,6 +378,10 @@ public class AiClientTest {
         JSONObject g = new JSONObject(lastBody).getJSONObject("generationConfig");
         assertFalse(g.has("responseMimeType"));
         assertFalse(g.has("thinkingConfig"));
+        // Gemini 3 and later think by default: leave room so the answer is not cut off.
+        AiClient.chat(cfg("gemini", null, root, "k", null), conv(), false, null, null);
+        assertEquals("/models/" + AiProvider.byId("gemini").defaultModel + ":generateContent", lastPath);
+        assertTrue(new JSONObject(lastBody).getJSONObject("generationConfig").getInt("maxOutputTokens") >= 8192);
     }
 
     @Test public void geminiBlocked() throws Exception {
