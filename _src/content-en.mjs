@@ -205,7 +205,7 @@ export default {
       ['Community', [['https://github.com/theomgdev/The_Key/discussions', 'Discussions'], ['https://github.com/theomgdev/The_Key/wiki', 'Wiki'], ['https://github.com/theomgdev/The_Key/issues', 'Report a bug']]],
     ],
     small: 'Independent open-source project. Not affiliated with Jim Rohn or his estate. Android is a trademark of Google LLC.',
-    made: 'Made by <a href="https://theomgdev.github.io/">theomgdev</a>.',
+    made: 'Made by <a href="https://theomgdev.github.io/">Cahit Karahan</a> · <a href="https://theomgdev.github.io/projects/the-key/">How I rebuilt The Key</a>',
   },
   notFound: { title: 'Page not found · The Key', h1: 'This door is locked.', lead: 'The page you’re looking for isn’t here. It may have moved.', back: 'Back to the home page' },
 };

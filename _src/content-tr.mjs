@@ -205,7 +205,7 @@ export default {
       ['Topluluk', [['https://github.com/theomgdev/The_Key/discussions', 'Tartışmalar'], ['https://github.com/theomgdev/The_Key/wiki', 'Wiki'], ['https://github.com/theomgdev/The_Key/issues', 'Hata bildir']]],
     ],
     small: 'Bağımsız, açık kaynak bir proje. Jim Rohn ya da mirasıyla bağı yoktur. Android, Google LLC’nin ticari markasıdır.',
-    made: '<a href="https://theomgdev.github.io/tr/">theomgdev</a> yaptı.',
+    made: '<a href="https://theomgdev.github.io/tr/">Cahit Karahan</a> · <a href="https://theomgdev.github.io/tr/projeler/the-key/">Uygulamanın hikâyesi</a>',
   },
   notFound: { title: 'Sayfa bulunamadı · The Key', h1: 'Bu kapı kilitli.', lead: 'Aradığın sayfa burada değil. Taşınmış olabilir.', back: 'Ana sayfaya dön' },
 };
