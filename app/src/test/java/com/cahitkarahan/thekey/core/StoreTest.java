@@ -533,6 +533,27 @@ public class StoreTest extends ClockTestBase {
     }
 
     @Test
+    public void liveStreakDropsAfterMissedDays() throws Exception {
+        Item h = dailyHabit();
+        doneOn(h, 1);
+        doneOn(h, 2);
+        doneOn(h, 3);
+        setNow(at(2026, 12, 4, 9, 0));
+        assertEquals(3, Store.streakNow(h)); // today is still open
+        setNow(at(2026, 12, 5, 9, 0));
+        assertEquals(3, Store.streakNow(h)); // one miss: the grace day keeps it
+        setNow(at(2026, 12, 6, 9, 0));
+        assertEquals(0, Store.streakNow(h)); // two misses: gone, even though nothing was tapped
+        assertEquals(3, h.streak);
+        doneOn(h, 8);
+        doneOn(h, 10); // grace used
+        setNow(at(2026, 12, 12, 9, 0));
+        assertEquals(0, Store.streakNow(h)); // a second miss right after the grace breaks it
+        Item t = add(Item.TASK, "t");
+        assertEquals(0, Store.streakNow(t));
+    }
+
+    @Test
     public void habitForgivesOneMissButNotTwoInARow() throws Exception {
         Item h = dailyHabit();
         doneOn(h, 1);

@@ -74,8 +74,9 @@ public final class Rows {
         row.addView(mid, U.weight(1));
 
         if (it.key) row.addView(U.icon(Icons.KEY, T.accent, 20));
-        if (habit && it.streak > 1 && Prefs.streaks()) {
-            TextView s = U.badge(it.streak + "", T.coral);
+        int streak = habit ? Store.streakNow(it) : 0;
+        if (streak > 1 && Prefs.streaks()) {
+            TextView s = U.badge(streak + "", T.coral);
             s.setCompoundDrawablePadding(U.dp(2));
             row.addView(s, U.lp(U.WC, U.WC, 6, 0, 0, 0));
         }

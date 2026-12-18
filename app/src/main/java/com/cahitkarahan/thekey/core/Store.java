@@ -284,6 +284,17 @@ public final class Store {
 
     public boolean doneToday(Item h) { return h.lastDone >= Dates.today(); }
 
+    /**
+     * The streak as it stands today. The stored streak only changes on a check-in, so after two
+     * missed days (or one, once the grace day is used) it would still show the old number.
+     */
+    public static int streakNow(Item h) {
+        if (h.kind != Item.HABIT || h.streak < 1 || h.lastDone == 0) return 0;
+        if (!Repeat.is(h.repeat)) return h.streak;
+        int missed = Repeat.countBetween(h.repeat, Dates.addDays(Dates.startOfDay(h.lastDone), 1), Dates.today(), h.created);
+        return missed == 0 || (missed == 1 && h.misses == 0) ? h.streak : 0;
+    }
+
     // ---- mutations -------------------------------------------------------------------
     public synchronized Item add(Item i) {
         long now = Dates.now();

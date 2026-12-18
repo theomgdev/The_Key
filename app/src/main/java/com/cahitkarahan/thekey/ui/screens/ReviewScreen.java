@@ -14,6 +14,8 @@ import com.cahitkarahan.thekey.core.Areas;
 import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Item;
 import com.cahitkarahan.thekey.core.Repeat;
+import com.cahitkarahan.thekey.core.Score;
+import com.cahitkarahan.thekey.core.Store;
 import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.ui.Editor;
 import com.cahitkarahan.thekey.ui.Fmt;
@@ -115,7 +117,7 @@ public final class ReviewScreen extends Screen {
                 U.bg(b, U.round(T.a(T.coral, 30), 12, 0));
                 U.pad(b, 6, 3, 8, 3);
                 b.addView(U.icon(Icons.FIRE, T.coral, 14));
-                TextView t = U.tv(h.streak + "  " + h.title, T.TINY, T.text);
+                TextView t = U.tv(Store.streakNow(h) + "  " + h.title, T.TINY, T.text);
                 t.setTypeface(U.medium);
                 U.ell(t, 1);
                 b.addView(t, U.lp(U.WC, U.WC, 4, 0, 0, 0));
@@ -150,12 +152,7 @@ public final class ReviewScreen extends Screen {
     private List<Item> aliveHabits() {
         List<Item> out = new ArrayList<Item>();
         long today = Dates.today();
-        for (Item h : st.of(Item.HABIT, true)) {
-            if (h.streak < 1 || h.lastDone == 0) continue;
-            int missed = Repeat.is(h.repeat)
-                    ? Repeat.countBetween(h.repeat, Dates.addDays(Dates.startOfDay(h.lastDone), 1), today, h.created) : 0;
-            if (missed == 0 || (missed == 1 && h.misses == 0)) out.add(h);
-        }
+        for (Item h : st.of(Item.HABIT, true)) if (Store.streakNow(h) > 0) out.add(h);
         Collections.sort(out, new Comparator<Item>() {
             public int compare(Item x, Item y) { return y.streak < x.streak ? -1 : y.streak == x.streak ? 0 : 1; }
         });
@@ -300,7 +297,7 @@ public final class ReviewScreen extends Screen {
         List<Item> hs = st.of(Item.HABIT, true);
         if (hs.isEmpty()) return;
         Collections.sort(hs, new Comparator<Item>() {
-            public int compare(Item x, Item y) { return y.streak < x.streak ? -1 : y.streak == x.streak ? 0 : 1; }
+            public int compare(Item x, Item y) { return Score.ci(Store.streakNow(y), Store.streakNow(x)); }
         });
         col.addView(Rows.section(U.s(R.string.rv_habits), null, null));
         LinearLayout card = card();
@@ -317,7 +314,7 @@ public final class ReviewScreen extends Screen {
             TextView t = U.tv(h.title, T.BODY, T.text);
             U.ell(t, 2);
             mid.addView(t);
-            String meta = U.s(R.string.rv_streak_best, h.streak, Math.max(h.best, h.streak));
+            String meta = U.s(R.string.rv_streak_best, Store.streakNow(h), Math.max(h.best, h.streak));
             if (Repeat.is(h.repeat)) meta += "  ·  " + Fmt.repeat(h.repeat);
             TextView m = U.tv(meta, T.SMALL, T.muted);
             U.ell(m, 1);
