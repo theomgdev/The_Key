@@ -133,6 +133,11 @@ public final class Item {
 
     public static Item fromJson(JSONObject o) {
         Item i = new Item();
+        readInto(i, o);
+        return i;
+    }
+
+    private static void readInto(Item i, JSONObject o) {
         i.id = o.optLong("id");
         i.parent = o.optLong("p");
         i.kind = o.optInt("k");
@@ -164,7 +169,6 @@ public final class Item {
         if (Double.isNaN(i.target)) i.target = 0;
         if (Double.isNaN(i.current)) i.current = 0;
         if (Double.isNaN(i.order)) i.order = 0;
-        return i;
     }
 
     static String str(JSONObject o, String k) {
@@ -179,6 +183,18 @@ public final class Item {
             try { c.ai = new JSONObject(c.ai.toString()); } catch (JSONException e) { c.ai = null; }
         }
         return c;
+    }
+
+    /**
+     * Take every field from src (a deep copy, like copy()). Editing in place keeps this object the
+     * one the store, open screens and undo snapshots all point to.
+     */
+    public void set(Item src) {
+        if (src == this) return;
+        Item c = src.copy();
+        tags.clear();
+        readInto(this, c.toJson());
+        ai = c.ai;
     }
 
     /** AI score for a criterion key, or -1 when unknown. */

@@ -554,9 +554,9 @@ public final class Editor {
             a.snack(U.s(R.string.added, Fmt.kind(d.kind).toLowerCase(java.util.Locale.getDefault())), d.kind == Item.GOAL ? U.s(R.string.add_step) : null,
                     d.kind == Item.GOAL ? new Runnable() { @Override public void run() { a.edit(null, d); } } : null);
         } else {
-            int idx = st.items.indexOf(orig);
-            if (idx >= 0) st.items.set(idx, d); else st.add(d);
-            st.touch(d);
+            // Edit in place: screens, the focus timer and undo snapshots keep pointing at the same item.
+            orig.set(d);
+            if (st.items.contains(orig)) st.touch(orig); else st.add(orig);
             sheet.dismiss();
         }
         st.changed();

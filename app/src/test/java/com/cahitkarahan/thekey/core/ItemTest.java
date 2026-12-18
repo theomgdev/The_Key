@@ -186,6 +186,31 @@ public class ItemTest {
     }
 
     @Test
+    public void setCopiesEverythingInPlace() throws Exception {
+        Item a = full();
+        Item target = new Item();
+        target.title = "old";
+        target.tags.add("stale");
+        target.setAi("old", 1, "x");
+        java.util.List<String> tagList = target.tags;
+        target.set(a);
+        assertSame(a, target);
+        assertTrue(tagList == target.tags); // same list object, refilled
+        assertEquals(-1, target.aiScore("old"), 0);
+        target.setAi("smart", 1, "changed");
+        assertEquals(7.5, a.aiScore("smart"), 0); // deep: the source is untouched
+        target.tags.add("more");
+        assertEquals(2, a.tags.size());
+        target.set(target); // no-op
+        assertEquals(3, target.tags.size());
+        Item empty = new Item();
+        target.set(empty);
+        assertNull(target.ai);
+        assertEquals(0, target.tags.size());
+        assertEquals("", target.title);
+    }
+
+    @Test
     public void copyIsDeep() throws Exception {
         Item a = full();
         Item b = a.copy();
