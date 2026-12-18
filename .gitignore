@@ -24,3 +24,5 @@ Thumbs.db
 *.keystore
 keystore.properties
 secrets.properties
+__pycache__/
+*.pyc
