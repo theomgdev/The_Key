@@ -1,6 +1,6 @@
 # Strings for Settings (set_), Onboarding (ob_) and system surfaces: reminders and widget (sys_).
 # Source of truth. Generate with:
-#   python3 /home/claude/wt/genstrings_wt.py tools/strings_settings.py strings_settings <worktree>
+#   python3 tools/genstrings.py
 
 S = {
     # ---- Settings ----

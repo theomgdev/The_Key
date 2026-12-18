@@ -100,7 +100,7 @@ public final class SettingsScreen extends Screen {
                 @Override public void run() {
                     if (Prefs.theme() == mode) return;
                     Prefs.put(Prefs.THEME, mode);
-                    a.restart(0);
+                    a.restart(0, true);
                 }
             }), lp);
         }
@@ -111,7 +111,7 @@ public final class SettingsScreen extends Screen {
                     Prefs.b(Prefs.MATERIAL_YOU, false), new Flip() {
                         @Override public boolean on(boolean v) {
                             Prefs.put(Prefs.MATERIAL_YOU, v);
-                            later(new Runnable() { @Override public void run() { a.restart(0); } });
+                            later(new Runnable() { @Override public void run() { a.restart(0, true); } });
                             return true;
                         }
                     }));
@@ -129,7 +129,7 @@ public final class SettingsScreen extends Screen {
                 if (i == was) return;
                 Prefs.put(Prefs.LANG, langs[i]);
                 if (langs[i].length() == 0) resetLocale();
-                a.restart(0);
+                a.restart(0, true);
             }
         })));
     }

@@ -65,8 +65,11 @@ public final class Editor {
     public static Editor open(MainActivity a, Item it, Item parent, String text) { return new Editor(a, it, parent, text); }
 
     /** Opens the editor for a new goal (used by the Goals page and onboarding). */
-    public static Editor newGoal(MainActivity a, int horizon, String area) {
-        Editor e = new Editor(a, null, null, null);
+    public static Editor newGoal(MainActivity a, int horizon, String area) { return newGoal(a, horizon, area, null); }
+
+    /** New goal, optionally as a sub-goal of another goal. */
+    public static Editor newGoal(MainActivity a, int horizon, String area, Item parent) {
+        Editor e = new Editor(a, null, parent, null);
         e.d.kind = Item.GOAL;
         e.d.horizon = horizon;
         e.d.area = area == null ? "" : area;
@@ -546,7 +549,7 @@ public final class Editor {
         if (d.kind == Item.TASK && d.repeat.length() > 0) d.kind = Item.HABIT;
         if (d.kind == Item.HABIT && d.due != 0 && !d.dueTime) d.due = 0;
         if (orig == null) {
-            st.add(d);
+            if (st.items.contains(d)) st.touch(d); else st.add(d); // AI "break into steps" may have saved it already
             sheet.dismiss();
             a.snack(U.s(R.string.added, Fmt.kind(d.kind).toLowerCase()), d.kind == Item.GOAL ? U.s(R.string.add_step) : null,
                     d.kind == Item.GOAL ? new Runnable() { @Override public void run() { a.edit(null, d); } } : null);

@@ -1,5 +1,5 @@
 # Strings for the Goals, Goal and Compass pages. Source of truth for res/values*/strings_goals.xml.
-# Regenerate: python3 /home/claude/wt/genstrings_wt.py tools/strings_goals.py strings_goals <worktree>
+# Regenerate: python3 tools/genstrings.py goals
 S = {
     # goals list
     "g_tab_title": ("Goals", "Hedefler"),

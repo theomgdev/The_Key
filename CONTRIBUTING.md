@@ -107,7 +107,7 @@ Also keep in mind:
 - Names: `UpperCamelCase` classes, `lowerCamelCase` methods and fields, `UPPER_SNAKE` constants. No Hungarian `m` prefixes.
 - No wildcard imports. No reflection. No `System.out` in app code (use a tiny debug-only logger).
 - Keep classes small and focused; prefer plain objects and static helpers over frameworks.
-- **All user-visible text goes into `strings.xml`.** Never hard-code UI strings in Java.
+- **All user-visible text is a string resource.** Never hard-code UI strings in Java. Strings live in the Python modules in `tools/` (`strings_core.py`, `strings_goals.py`, …) as `(English, Turkish)` pairs; run `python3 tools/genstrings.py` to regenerate the XML in `res/values*/`. Never edit the generated XML by hand.
 - Colours, spacing and radii come from the theme tokens, never literal values in a screen.
 - UI is built in code. Keep view-building code readable: one method per section, comments for non-obvious layout math.
 - Accessibility: every tappable element ≥ 48 dp, has a content description where it has no visible text, and works with TalkBack. Respect the system font size.
@@ -174,13 +174,13 @@ Details: [Wiki → Release Process](https://github.com/theomgdev/The_Key/wiki/Re
 The Key ships in English (default) and Turkish. Adding a language is one of the most valuable contributions.
 
 1. Open a [Translation issue](https://github.com/theomgdev/The_Key/issues/new?template=translation.yml) so nobody duplicates work.
-2. Copy `app/src/main/res/values/strings.xml` to `app/src/main/res/values-<code>/strings.xml`, where `<code>` is the [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) language code (`de`, `es`, `pt-rBR` for Brazilian Portuguese, …).
+2. The English and Turkish strings are generated from `tools/strings_*.py`. For a new language, translate the generated English files instead: copy every `app/src/main/res/values/strings*.xml` file to `app/src/main/res/values-<code>/`, where `<code>` is the [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) language code (`de`, `es`, `pt-rBR` for Brazilian Portuguese, …), and delete the "Generated" comment at the top.
 3. Translate the **values**, never the `name` attributes. Remove entries marked `translatable="false"`.
 4. Keep placeholders exactly: `%1$s`, `%2$d`, `\n`. Escape apostrophes as `\'`.
 5. Plurals: use `<plurals>` with the categories your language needs (`one`, `few`, `many`, `other`, …).
 6. Tone: second person, short, warm, never preachy. Prefer the informal "you" if your language has one (as the Turkish translation does with *sen*).
-7. Quick-add keywords (like "tomorrow", "next week") are translatable resources too. Translate them, or say in the PR that you did not; the natural-language parser only understands languages whose keywords exist.
-8. Check your work with the debug hooks (`--es tk_lang <code>` if the code is supported) or by switching the phone's language.
+7. Add the language code to `app/src/main/res/xml/locales_config.xml` and to the language picker in `SettingsScreen`.
+8. Quick-add words ("tomorrow", "next week", "every monday") are understood by `core/QuickParse.java`, which knows English and Turkish today. Adding your language's words there (with tests in `QuickParseTest`) is a welcome separate PR.
 9. Open a PR titled `i18n(<code>): add <Language> translation`.
 
 Partial translations are welcome; missing strings fall back to English.

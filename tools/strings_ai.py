@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Strings for the optional AI features (area key: ai). Source of truth for res/values*/strings_ai.xml:
-#   python3 /home/claude/wt/genstrings_wt.py tools/strings_ai.py strings_ai <worktree>
+#   python3 tools/genstrings.py
 # ai_title lives in the shared strings.xml.
 
 S = {

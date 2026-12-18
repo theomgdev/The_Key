@@ -1,5 +1,5 @@
 # Strings for the Plan, Focus and Review pages. Source of truth: regenerate with
-#   python3 /home/claude/wt/genstrings_wt.py tools/strings_plan.py strings_plan <worktree>
+#   python3 tools/genstrings.py
 # Prefixes: pl_ plan, fo_ focus, rv_ review.
 
 S = {
@@ -187,6 +187,7 @@ S = {
     "rv_q2": ("What will I do differently?", "Neyi farklı yapacağım?"),
     "rv_q3": ("Who am I becoming?", "Nasıl biri oluyorum?"),
     "rv_journal_title": ("Weekly review, %s", "Haftalık değerlendirme, %s"),
+    "rv_journal_list": ("Journal", "Günlük"),
     "rv_saved_journal": ("Saved to your Journal", "Günlüğüne kaydedildi"),
     "rv_s6_title": ("Week reviewed", "Hafta değerlendirildi"),
     "rv_s6_body": ("This is the habit that makes all the others work. See you next week.",

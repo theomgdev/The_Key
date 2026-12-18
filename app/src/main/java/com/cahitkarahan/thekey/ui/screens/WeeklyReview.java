@@ -330,7 +330,7 @@ public final class WeeklyReview extends Screen {
             b.append(U.s(QUESTIONS[k])).append('\n').append(ans);
         }
         if (b.length() == 0) return;
-        st.ensureList(JOURNAL, "", "📓");
+        st.ensureList(JOURNAL, U.s(R.string.rv_journal_list), "📓");
         Item n = new Item();
         n.kind = Item.NOTE;
         n.list = JOURNAL;

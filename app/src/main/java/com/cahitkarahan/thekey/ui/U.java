@@ -217,6 +217,7 @@ public final class U {
     }
 
     public static void haptic(View v) {
+        if (!com.cahitkarahan.thekey.sys.Prefs.b(com.cahitkarahan.thekey.sys.Prefs.HAPTICS, true)) return;
         try { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); } catch (Throwable ignored) { }
     }
 

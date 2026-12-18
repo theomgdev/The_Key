@@ -40,7 +40,7 @@ public final class Alarms extends BroadcastReceiver {
     static final String A_ITEM = PKG + "REMIND", A_MORNING = PKG + "MORNING", A_EVENING = PKG + "EVENING",
             A_DONE = PKG + "REMIND_DONE", A_TOMORROW = PKG + "REMIND_TOMORROW";
     /** Opens the Plan tab (MainActivity already handles this action). */
-    public static final String A_PLAN = PKG + "PLAN";
+    public static final String A_PLAN = PKG + "PLAN_TOMORROW";
     static final String CHANNEL = "reminders";
     /** Notification ids of the two daily notes; item notifications use ids derived from the item id. */
     private static final int N_MORNING = 1, N_EVENING = 2;

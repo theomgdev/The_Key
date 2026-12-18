@@ -27,6 +27,7 @@ import com.cahitkarahan.thekey.sys.Alarms;
 import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.sys.Widget;
 import com.cahitkarahan.thekey.ui.Burst;
+import com.cahitkarahan.thekey.ui.Coach;
 import com.cahitkarahan.thekey.ui.Editor;
 import com.cahitkarahan.thekey.ui.Icons;
 import com.cahitkarahan.thekey.ui.Screen;
@@ -86,6 +87,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         int start = b != null ? b.getInt("tab", 0) : 0;
         showTab(start);
         if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
+        else if (getIntent().getBooleanExtra("settings", false)) { getIntent().removeExtra("settings"); push(new SettingsScreen()); }
         if (BuildConfig.DEBUG) debugScreen(getIntent());
         handleIntent(getIntent());
         Alarms.schedule(this);
@@ -358,9 +360,13 @@ public final class MainActivity extends Activity implements Store.Listener {
     }
 
     /** Rebuilds everything after a theme or language change. */
-    public void restart(int toTab) {
+    public void restart(int toTab) { restart(toTab, false); }
+
+    /** Same, and reopens Settings on top when the change came from there. */
+    public void restart(int toTab, boolean settings) {
         Intent i = new Intent(this, MainActivity.class);
         i.putExtra("tab", toTab);
+        i.putExtra("settings", settings);
         i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         finish();
         overridePendingTransition(0, 0);
@@ -398,6 +404,16 @@ public final class MainActivity extends Activity implements Store.Listener {
         return super.onKeyDown(code, e);
     }
 
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        SettingsScreen.onResult(this, req, res, data);
+    }
+
+    // No super call: Activity's version is empty and is API 23 (lint NewApi at minSdk 14).
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        SettingsScreen.onPermission(this, req, perms, results);
+    }
+
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
 
     @Override protected void onResume() {
@@ -425,6 +441,9 @@ public final class MainActivity extends Activity implements Store.Listener {
             edit(null, null);
         } else if ("com.cahitkarahan.thekey.PLAN".equals(i.getAction())) {
             showTab(2);
+        } else if ("com.cahitkarahan.thekey.PLAN_TOMORROW".equals(i.getAction())) {
+            showTab(0);
+            Coach.planTomorrow(this);
         } else if (i.hasExtra("item")) {
             Item it = st.get(i.getLongExtra("item", 0));
             if (it != null) edit(it, null);
