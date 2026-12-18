@@ -42,6 +42,8 @@ public final class Editor {
     private TextView hint;
     private LinearLayout fields;
     private boolean more;
+    /** Standard detail: time, area, a goal's measure and deadline show without tapping More. */
+    private final boolean std;
 
     private Editor(MainActivity a, Item it, Item parent, String text) {
         this.a = a;
@@ -57,7 +59,10 @@ public final class Editor {
                 if (parent.kind == Item.HABIT) d.kind = Item.TASK;
             }
         }
-        more = Prefs.detail() >= 2 || (it != null && (it.why.length() > 0 || it.notes.length() > 0 || it.ifThen.length() > 0));
+        std = Prefs.detail() >= 1;
+        // Expert opens everything; an item that already holds text in a hidden field opens too, so nothing seems lost.
+        more = Prefs.detail() >= 2 || (it != null && (it.why.length() > 0 || it.notes.length() > 0 || it.ifThen.length() > 0
+                || it.who.length() > 0 || it.obstacle.length() > 0 || it.partner.length() > 0));
         sheet = a.sheet();
         build(text);
     }
@@ -218,11 +223,14 @@ public final class Editor {
             @Override public void run() { pickGoal(); }
         }), chipLp());
         fields.addView(scrollRow(r), U.lp(U.MP, U.WC, 0, 8, 0, 0));
-        if (!more) return;
+        if (!more && !std) return;
         minutesRow();
-        importanceRow();
-        energyRow();
+        if (more) {
+            importanceRow();
+            energyRow();
+        }
         areaRow();
+        if (!more) return;
         text(R.string.f_ifthen, R.string.f_ifthen_hint, 0);
         text(R.string.f_notes, R.string.f_notes_hint, 1);
         if (Prefs.fade()) fadeRow();
@@ -238,9 +246,10 @@ public final class Editor {
             @Override public void run() { pickTime(); }
         }), chipLp());
         fields.addView(scrollRow(r), U.lp(U.MP, U.WC, 0, 8, 0, 0));
-        if (!more) return;
+        if (!more && !std) return;
         minutesRow();
         areaRow();
+        if (!more) return;
         text(R.string.f_ifthen, R.string.f_ifthen_habit_hint, 0);
         text(R.string.f_identity, R.string.f_identity_hint, 4);
         text(R.string.f_notes, R.string.f_notes_hint, 1);
@@ -250,10 +259,11 @@ public final class Editor {
         horizonRow();
         areaRow();
         text(R.string.f_why, R.string.f_why_hint, 2);
-        if (!more) return;
-        text(R.string.f_who, R.string.f_who_hint, 4);
+        if (!more && !std) return;
         measureRow();
         whenRow();
+        if (!more) return;
+        text(R.string.f_who, R.string.f_who_hint, 4);
         text(R.string.f_obstacle, R.string.f_obstacle_hint, 3);
         text(R.string.f_ifthen, R.string.f_ifthen_goal_hint, 0);
         importanceRow();

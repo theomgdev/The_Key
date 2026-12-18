@@ -115,7 +115,8 @@ public final class PlanScreen extends Screen {
         if (searchOn) searchBar(col);
         viewChips(col);
         sortChip(col);
-        if (V_SMART.equals(view()) && query.length() == 0 && !sortedByUser()) energyRow(col);
+        // The energy filter is an Expert tool; it stays visible while one is set so it can be cleared.
+        if (V_SMART.equals(view()) && query.length() == 0 && !sortedByUser() && (Prefs.detail() >= 2 || Score.userEnergy != 0)) energyRow(col);
         content = U.v();
         col.addView(content, U.lp(U.MP, U.WC));
         fill();

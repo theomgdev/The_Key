@@ -26,9 +26,9 @@
     <string name="set_detail_0">Simple</string>
     <string name="set_detail_1">Standard</string>
     <string name="set_detail_2">Expert</string>
-    <string name="set_detail_d0">Just the essentials: title, day and your Key task.</string>
-    <string name="set_detail_d1">Adds the why, horizons, time estimates and life areas.</string>
-    <string name="set_detail_d2">Everything: if-then plans, obstacles, scores, energy and sorting.</string>
+    <string name="set_detail_d0">Just the essentials: a title, a day and your Key. The rest waits behind More.</string>
+    <string name="set_detail_d1">Also shows time estimates and life areas, and a goal\'s measure and deadline, right away.</string>
+    <string name="set_detail_d2">Everything open: if-then plans, obstacles, importance, energy, notes and the energy filter on Plan.</string>
     <string name="set_haptics">Haptics</string>
     <string name="set_haptics_d">A light tap under your finger when you check things off.</string>
     <string name="set_sec_psy">Psychology</string>

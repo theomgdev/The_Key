@@ -26,9 +26,9 @@
     <string name="set_detail_0">Sade</string>
     <string name="set_detail_1">Standart</string>
     <string name="set_detail_2">Uzman</string>
-    <string name="set_detail_d0">Yalnızca temel şeyler: başlık, gün ve Anahtar görevin.</string>
-    <string name="set_detail_d1">Neden, ufuk, süre tahmini ve hayat alanları da görünür.</string>
-    <string name="set_detail_d2">Her şey: eğer-o zaman planları, engeller, puanlar, enerji ve sıralama.</string>
+    <string name="set_detail_d0">Yalnızca temel şeyler: başlık, gün ve Anahtarın. Gerisi Daha fazlası altında bekler.</string>
+    <string name="set_detail_d1">Süre tahminini ve hayat alanını, hedefin ölçüsünü ve son tarihini de hemen gösterir.</string>
+    <string name="set_detail_d2">Her şey açık: eğer-o zaman planları, engeller, önem, enerji, notlar ve Plan\'daki enerji süzgeci.</string>
     <string name="set_haptics">Titreşim</string>
     <string name="set_haptics_d">Bir şeyi bitirdiğinde parmağının altında hafif bir dokunuş.</string>
     <string name="set_sec_psy">Psikoloji</string>
