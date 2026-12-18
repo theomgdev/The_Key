@@ -166,6 +166,7 @@ You never need to make a release by hand.
 3. It builds with `THEKEY_BUILD_NUMBER` = the workflow run number, so the version becomes `MAJOR.MINOR.<run>` and `versionCode` = `100 + run`.
 4. The APK is signed with the project key (stored in encrypted Actions secrets), verified with `apksigner`, and published as `TheKey-<version>.apk` plus a `.sha256` file on a new tag `v<version>`, with auto-generated notes.
 5. Forks and PRs never have access to the key; their builds are debug-signed and never published.
+6. To merge an app change without shipping it, put `[skip release]` in the commit message.
 
 Details: [Wiki → Release Process](https://github.com/theomgdev/The_Key/wiki/Release-Process).
 

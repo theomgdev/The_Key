@@ -31,6 +31,41 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
+# Wait for the full boot, not just adb. Launching while the launcher is still doing its
+# first-run work is what makes it hang and show "Pixel Launcher isn't responding".
+for _ in $(seq 1 120); do
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
+  sleep 2
+done
+
+# Never show "app isn't responding" or crash dialogs on screen. Slow software rendering
+# makes system apps miss their deadlines; our own ANRs are still caught from logcat below.
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
+adb shell settings put secure anr_show_background 0 >/dev/null 2>&1 || true
+adb shell settings put global show_first_crash_dialog 0 >/dev/null 2>&1 || true
+adb shell settings put secure show_first_crash_dialog_dev_option 0 >/dev/null 2>&1 || true
+
+# Let the home screen finish starting, then stop it: it is not needed for screenshots
+# and a stopped launcher cannot show a dialog. It restarts on its own when Home is pressed.
+launchers="com.google.android.apps.nexuslauncher com.android.launcher3 com.android.launcher com.google.android.launcher"
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+sleep "${LAUNCHER_SETTLE_SECONDS:-20}"
+
+clear_dialogs() {
+  local l
+  for l in $launchers; do adb shell am force-stop "$l" >/dev/null 2>&1 || true; done
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+}
+
+# True while a system "isn't responding" / "has stopped" window has focus.
+dialog_on_screen() {
+  adb shell dumpsys window windows 2>/dev/null | tr -d '\r' \
+    | grep -E "mCurrentFocus|mFocusedWindow" \
+    | grep -qiE "Application Not Responding|Application Error|not responding|has stopped"
+}
+
+clear_dialogs
+
 # Clean status bar on API 23+ (SystemUI demo mode). Harmless if unsupported.
 if [ "$api" -ge 23 ]; then
   adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
@@ -64,6 +99,15 @@ shoot() {
     return
   fi
   sleep "$settle_seconds"
+  clear_dialogs
+  local tries=0
+  while dialog_on_screen && [ "$tries" -lt 5 ]; do
+    log "System dialog on screen before ${name}, closing it"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+    clear_dialogs
+    sleep 1
+    tries=$((tries + 1))
+  done
   if adb shell screencap -p "$remote_png" >/dev/null 2>&1 && adb pull "$remote_png" "$out/${name}.png" >/dev/null 2>&1; then
     log "📸 ${name}.png"
   else

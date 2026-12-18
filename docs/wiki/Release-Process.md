@@ -14,6 +14,19 @@ Releases are **fully automatic** and reproducible from public code.
 
 To start a new minor or major line, change `VERSION` in a pull request.
 
+## Nobody signs by hand
+
+The signing key is set up **once** (see [Signing](#signing)). After that every release is built, signed, verified and published by GitHub Actions with no human step:
+
+| You do | Actions does |
+|---|---|
+| Merge a PR (or push) to `master` that changes the app | Tests, signed build, `apksigner` check, size budget, tag `v2.0.N`, GitHub Release marked *Latest* |
+| Put `[skip release]` in the commit message | Skips that one release (CI still runs) |
+| Change `VERSION` (e.g. `2.1`) | Next release becomes `2.1.N` |
+| Actions → **Release** → *Run workflow* | Publishes the current `master` again as a new patch |
+
+Users on [Obtainium](https://github.com/ImranR98/Obtainium) get each release automatically.
+
 ## What happens on a push to `master`
 
 | Workflow | Trigger | Result |
