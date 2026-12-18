@@ -58,7 +58,7 @@ bash tools/make-release-key.sh            # Git Bash on Windows, macOS or Linux
 gh workflow run release.yml               # publish the first signed release
 ```
 
-It needs `keytool` (any JDK, or the one inside Android Studio) and `gh` signed in with admin rights. The key and its password stay in `~/.thekey-signing`; back that folder up offline.
+It needs a JDK (any JDK 17+, or the one inside Android Studio) and `gh` signed in with admin rights. `keytool` is found on `PATH`, in `JAVA_HOME`, or in the usual JDK and Android Studio folders. The key and its password stay in `~/.thekey-signing`; back that folder up offline. Running it again is safe: an existing key is reused, never replaced, and any failure prints a clear `ERROR:` line.
 
 To upload an existing keystore by hand instead:
 
