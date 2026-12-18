@@ -89,12 +89,15 @@ public final class MainActivity extends Activity implements Store.Listener {
         tabs[2] = new PlanScreen();
         tabs[3] = new CompassScreen();
         tabs[4] = new ReviewScreen();
-        int start = b != null ? b.getInt("tab", 0) : 0;
-        showTab(start);
+        // A restart (theme, language, system change) passes the tab it came from in the intent.
+        int start = b != null ? b.getInt("tab", 0) : getIntent().getIntExtra("tab", 0);
+        showTab(start >= 0 && start < tabs.length ? start : 0);
         if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
         else if (getIntent().getBooleanExtra("settings", false)) { getIntent().removeExtra("settings"); push(new SettingsScreen()); }
         if (BuildConfig.DEBUG) debugScreen(getIntent());
-        handleIntent(getIntent());
+        // After process death the system hands back the original intent: a share or a notification
+        // tap was already handled then, so only a fresh start acts on it.
+        if (b == null) handleIntent(getIntent());
         Alarms.schedule(this);
         if (Build.VERSION.SDK_INT >= 33) registerBack();
     }
