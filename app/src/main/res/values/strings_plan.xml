@@ -69,7 +69,6 @@
     <string name="pl_ai_sort">Ask AI to sort by…</string>
     <string name="pl_ai_hint">Any criterion, like fun</string>
     <string name="pl_ai_go">Sort</string>
-    <string name="pl_ai_sorting">Asking AI to sort by %s…</string>
     <string name="pl_ai_sorted">Sorted by AI: %s</string>
     <string name="pl_sorted_by">Sorted by %s</string>
     <string name="pl_clear_sort">Back to smart order</string>

@@ -885,9 +885,13 @@ public final class PlanScreen extends Screen {
         List<Item> items = pool();
         Score.sort(items, Score.SMART, false, st.lookup);
         if (items.size() > AI_MAX) items = new ArrayList<Item>(items.subList(0, AI_MAX));
-        a.snack(U.s(R.string.pl_ai_sorting, criterion), null, null);
+        final List<Item> scored = items;
         AiUi.sortBy(a, items, criterion, new Runnable() {
             @Override public void run() {
+                // Only switch the page to this order when the AI gave scores (not after an error or no key).
+                boolean any = false;
+                for (Item i : scored) if (i.aiScore(criterion) >= 0) { any = true; break; }
+                if (!any) return;
                 Prefs.put(Prefs.PLAN_AI_SORT, criterion);
                 toTop = true;
                 st.changed(); // saves the AI scores and redraws

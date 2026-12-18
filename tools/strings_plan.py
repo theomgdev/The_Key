@@ -91,7 +91,6 @@ S = {
     "pl_ai_sort": ("Ask AI to sort by…", "Yapay zekâ şuna göre sıralasın…"),
     "pl_ai_hint": ("Any criterion, like fun", "Herhangi bir ölçüt, örneğin keyif"),
     "pl_ai_go": ("Sort", "Sırala"),
-    "pl_ai_sorting": ("Asking AI to sort by %s…", "Yapay zekâ %s ölçütüne göre sıralıyor…"),
     "pl_ai_sorted": ("Sorted by AI: %s", "Yapay zekâ sıraladı: %s"),
     "pl_sorted_by": ("Sorted by %s", "Sıralama: %s"),
     "pl_clear_sort": ("Back to smart order", "Akıllı sıraya dön"),

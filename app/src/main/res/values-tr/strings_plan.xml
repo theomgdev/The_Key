@@ -69,7 +69,6 @@
     <string name="pl_ai_sort">Yapay zekâ şuna göre sıralasın…</string>
     <string name="pl_ai_hint">Herhangi bir ölçüt, örneğin keyif</string>
     <string name="pl_ai_go">Sırala</string>
-    <string name="pl_ai_sorting">Yapay zekâ %s ölçütüne göre sıralıyor…</string>
     <string name="pl_ai_sorted">Yapay zekâ sıraladı: %s</string>
     <string name="pl_sorted_by">Sıralama: %s</string>
     <string name="pl_clear_sort">Akıllı sıraya dön</string>
