@@ -5,6 +5,7 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -63,6 +64,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     private final List<Screen> stack = new ArrayList<Screen>();
     private final List<Sheet> sheets = new ArrayList<Sheet>();
     private int insetTop, insetBottom;
+    private Configuration lastConfig;
     private boolean saveQueued;
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(App.localized(base)); }
@@ -73,6 +75,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (BuildConfig.DEBUG && debugPrefs(getIntent())) return;
         T.apply(this, Prefs.theme(), Prefs.b(Prefs.MATERIAL_YOU, false));
         U.init(this);
+        lastConfig = new Configuration(getResources().getConfiguration());
         U.Anim.on = animationsOn();
         st = App.store(this);
         firstRunImports();
@@ -429,6 +432,40 @@ public final class MainActivity extends Activity implements Store.Listener {
             refresh(current());
         }
     }
+
+    /**
+     * The manifest keeps the activity alive through rotations and system changes so the screen
+     * stack and an open editor survive. Changes that alter colours, text size or density need a
+     * fresh start; a new window size only needs the current screen laid out again.
+     */
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        // Below 4.2 the app language lives in the shared Resources, which a system change resets.
+        if (Build.VERSION.SDK_INT < 17 && Prefs.s(Prefs.LANG, "").length() > 0) App.localized(getBaseContext());
+        Configuration old = lastConfig;
+        lastConfig = new Configuration(c);
+        if (old == null || st == null) return;
+        boolean night = (old.uiMode & Configuration.UI_MODE_NIGHT_MASK) != (c.uiMode & Configuration.UI_MODE_NIGHT_MASK);
+        boolean looks = old.fontScale != c.fontScale || densityChanged(old, c)
+                || (night && Prefs.theme() == T.MODE_SYSTEM)
+                || (Prefs.s(Prefs.LANG, "").length() == 0 && old.locale != null && !old.locale.equals(c.locale));
+        if (looks) {
+            App.save(this);
+            restart(tab, current() instanceof SettingsScreen);
+            return;
+        }
+        if (old.orientation != c.orientation || old.screenWidthDp != c.screenWidthDp || old.screenHeightDp != c.screenHeightDp) {
+            for (Sheet s : sheets) s.fit();
+            render(current(), true);
+        }
+    }
+
+    private static boolean densityChanged(Configuration a, Configuration b) {
+        return Build.VERSION.SDK_INT >= 17 && densityDpi17(a) != densityDpi17(b);
+    }
+
+    @TargetApi(17)
+    private static int densityDpi17(Configuration c) { return c.densityDpi; }
 
     @Override protected void onPause() { super.onPause(); App.save(this); Widget.update(this); }
 

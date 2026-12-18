@@ -4,6 +4,7 @@ import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -39,18 +40,32 @@ public final class Sheet {
         gp.gravity = Gravity.CENTER_HORIZONTAL;
         gp.setMargins(0, U.dp(10), 0, U.dp(4));
         panel.addView(grip, gp);
-        grip.setContentDescription("drag");
         body = U.v();
         U.pad(body, 20, 6, 20, 24);
         scroll = U.scroll(body);
         panel.addView(scroll, U.lp(U.MP, U.WC));
 
-        int screenW = U.ctx.getResources().getDisplayMetrics().widthPixels;
-        int w = Math.min(screenW, U.dp(600));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, U.WC, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width(), U.WC, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         lp.topMargin = U.dp(56);
         root.addView(panel, lp);
         dragToClose();
+    }
+
+    /** Full width on phones, a centred 600dp card on tablets and in landscape. */
+    @SuppressWarnings("deprecation")
+    private static int width() {
+        int screenW = U.ctx instanceof android.app.Activity
+                ? ((android.app.Activity) U.ctx).getWindowManager().getDefaultDisplay().getWidth()
+                : U.ctx.getResources().getDisplayMetrics().widthPixels;
+        return Math.min(screenW, U.dp(600));
+    }
+
+    /** After a rotation or a window resize, fit the open sheet to the new width. */
+    public void fit() {
+        ViewGroup.LayoutParams lp = panel.getLayoutParams();
+        if (lp == null) return;
+        lp.width = width();
+        panel.setLayoutParams(lp);
     }
 
     private android.graphics.drawable.GradientDrawable topRound() {
