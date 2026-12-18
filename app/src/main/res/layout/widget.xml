@@ -1,39 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget. Only views RemoteViews allows on API 14 (LinearLayout, TextView, ImageView). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/w_bg"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:paddingLeft="16dp"
+    android:paddingTop="14dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="12dp">
 
-    <TextView
-        android:id="@+id/w_label"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/widget_name"
-        android:textAllCaps="true"
-        android:textColor="@color/brass"
-        android:textSize="11sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/w_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/sys_w_title"
+            android:textAllCaps="true"
+            android:textColor="@color/brass"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_done"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textColor="@color/w_muted"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/w_key"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:text="@string/key_pick_body"
+        android:minHeight="28dp"
+        android:text="@string/sys_w_pick"
         android:textColor="@color/w_text"
-        android:textSize="16sp" />
+        android:textSize="17sp" />
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="8dp"
+        android:background="@color/brass"
+        android:contentDescription="@null" />
 
     <TextView
         android:id="@+id/w_rest"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
         android:ellipsize="end"
+        android:lineSpacingExtra="3dp"
         android:textColor="@color/w_muted"
         android:textSize="13sp" />
 </LinearLayout>
