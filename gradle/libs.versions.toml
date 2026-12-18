@@ -1,0 +1,11 @@
+[versions]
+agp = "8.13.0"
+junit = "4.13.2"
+json = "20250517"
+
+[libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+json = { group = "org.json", name = "json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
