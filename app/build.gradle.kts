@@ -78,6 +78,7 @@ android {
         error += listOf("NewApi", "InlinedApi")
         disable += listOf("GradleDependency", "OldTargetApi", "MinSdkTooLow", "ExpiredTargetSdkVersion", "SetTextI18n")
         sarifReport = true
+        textReport = true
         htmlReport = true
     }
 

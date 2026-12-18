@@ -1,5 +1,6 @@
 package com.cahitkarahan.thekey;
 
+import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
@@ -378,7 +379,8 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     // ---- lifecycle ----
 
-    @Override @SuppressWarnings("deprecation")
+    // Below Android 13 back arrives here; from 13 on registerBack() handles it (no AndroidX by design).
+    @Override @SuppressWarnings("deprecation") @SuppressLint("GestureBackNavigation")
     public void onBackPressed() { if (!handleBack()) super.onBackPressed(); }
 
     /** Closes the top sheet, pops a page or returns to Today. False when there is nothing left to close. */

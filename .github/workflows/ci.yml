@@ -60,6 +60,14 @@ jobs:
       - name: Android lint
         run: ./gradlew lintDebug --stacktrace
 
+      - name: Show lint findings
+        if: always()
+        run: |
+          f=app/build/reports/lint-results-debug.txt
+          if [ -f "$f" ]; then
+            grep -E ': (Error|Warning): ' "$f" | sed -E 's#^.*/app/src/#app/src/#' | sort | uniq | head -n 200
+          fi
+
       - name: Build debug and release APKs
         run: ./gradlew assembleDebug assembleRelease --stacktrace
 
