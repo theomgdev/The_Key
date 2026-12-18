@@ -64,7 +64,8 @@ public final class Alarms extends BroadcastReceiver {
             Item it = st.get(id);
             if (it != null && it.status == Item.OPEN) {
                 if (act.equals(A_DONE)) st.complete(it, true);
-                else st.postpone(it, Dates.addDays(Dates.today(), 1));
+                // A habit comes back on its own schedule; "Tomorrow" just clears today's nudge.
+                else if (it.kind != Item.HABIT) st.postpone(it, Dates.addDays(Dates.today(), 1));
                 st.changed();
                 App.save(c);
             }
