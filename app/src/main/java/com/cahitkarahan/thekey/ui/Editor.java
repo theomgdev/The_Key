@@ -551,7 +551,7 @@ public final class Editor {
         if (orig == null) {
             if (st.items.contains(d)) st.touch(d); else st.add(d); // AI "break into steps" may have saved it already
             sheet.dismiss();
-            a.snack(U.s(R.string.added, Fmt.kind(d.kind).toLowerCase()), d.kind == Item.GOAL ? U.s(R.string.add_step) : null,
+            a.snack(U.s(R.string.added, Fmt.kind(d.kind).toLowerCase(java.util.Locale.getDefault())), d.kind == Item.GOAL ? U.s(R.string.add_step) : null,
                     d.kind == Item.GOAL ? new Runnable() { @Override public void run() { a.edit(null, d); } } : null);
         } else {
             int idx = st.items.indexOf(orig);

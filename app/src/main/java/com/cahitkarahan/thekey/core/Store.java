@@ -434,7 +434,7 @@ public final class Store {
         String[] parts = base.split("_");
         String title = parts[0].trim();
         boolean goals = Arrays.asList(parts).contains("T");
-        String lower = title.toLowerCase();
+        String lower = title.toLowerCase(java.util.Locale.getDefault());
         if (lower.contains("help") || lower.contains("yardım")) return 0; // obsolete help list
         String emoji = "";
         int sp = title.indexOf(' ');

@@ -468,7 +468,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         try {
             float s = Build.VERSION.SDK_INT >= 17
                     ? Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-                    : Settings.System.getFloat(getContentResolver(), Settings.System.ANIMATOR_DURATION_SCALE, 1f);
+                    : Settings.System.getFloat(getContentResolver(), "animator_duration_scale", 1f);
             return s > 0f;
         } catch (Throwable t) { return true; }
     }

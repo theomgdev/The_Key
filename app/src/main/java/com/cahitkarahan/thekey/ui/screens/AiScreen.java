@@ -399,7 +399,7 @@ public final class AiScreen extends Screen {
             AiFeatures.applyFields(n, f, st, null);
             if (n.title.length() == 0) return null;
             if (x.ref.length() > 0) refs.put(x.ref, n.title);
-            StringBuilder b = new StringBuilder(U.s(R.string.ai_act_add, Fmt.kind(n.kind).toLowerCase(), n.title));
+            StringBuilder b = new StringBuilder(U.s(R.string.ai_act_add, Fmt.kind(n.kind).toLowerCase(java.util.Locale.getDefault()), n.title));
             List<String> extra = new ArrayList<String>();
             if (n.due > 0) extra.add(Fmt.day(n.due));
             else if (n.horizon > 0) extra.add(Fmt.horizon(n.horizon));

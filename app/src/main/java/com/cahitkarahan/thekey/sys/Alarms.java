@@ -349,6 +349,6 @@ public final class Alarms extends BroadcastReceiver {
     @SuppressWarnings("deprecation")
     private static void lollipop(Context c, Notification.Builder b) {
         b.setColor(c.getResources().getColor(R.color.brass));
-        b.setCategory(Notification.CATEGORY_REMINDER);
+        b.setCategory("reminder"); // Notification.CATEGORY_REMINDER, a constant only from API 23
     }
 }

@@ -816,6 +816,7 @@ public final class SettingsScreen extends Screen {
                 }));
     }
 
+    @android.annotation.SuppressLint("ApplySharedPref") // must be on disk before the restart
     private void eraseAll() {
         st.fromJson(new JSONObject());
         Alarms.schedule(a); // with no items left this cancels every item alarm it set before
