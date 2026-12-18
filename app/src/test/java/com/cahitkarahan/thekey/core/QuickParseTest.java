@@ -222,6 +222,11 @@ public class QuickParseTest extends ClockTestBase {
         assertEquals(0, r.due);
         assertEquals("version 2.0", p("version 2.0").title);
         assertEquals("score 3.45", p("score 3.45").title);
+        // a number with a unit is not a date
+        assertEquals(0, p("buy 1.5 kg rice").due);
+        assertEquals("buy 1.5 kg rice", p("buy 1.5 kg rice").title);
+        assertEquals(0, p("koş 2.5 km").due);
+        assertEquals(0, p("1.5 saat ders çalış").due);
     }
 
     // ---- times ------------------------------------------------------------------------------

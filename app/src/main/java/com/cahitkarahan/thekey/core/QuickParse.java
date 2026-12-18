@@ -96,7 +96,7 @@ public final class QuickParse {
         else if (cut("in\\s+(\\d{1,2})\\s+weeks?")) day = Dates.addDays(Dates.today(), 7 * Integer.parseInt(g1));
         else if (cut("(\\d{1,2})\\s+hafta\\s+sonra")) day = Dates.addDays(Dates.today(), 7 * Integer.parseInt(g1));
         else if (cut("(\\d{4}-\\d{2}-\\d{2})")) day = Dates.parseYmd(g1);
-        else if (find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && (day = dm(g1, g2, g3)) != 0) drop();
+        else if (find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && !decimal() && (day = dm(g1, g2, g3)) != 0) drop();
         else if (r.repeat.length() == 0) {
             for (int d = 0; d < 7; d++) {
                 if (cut("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")) {
@@ -172,6 +172,19 @@ public final class QuickParse {
 
     private static double num(String x) {
         try { return Double.parseDouble(x.replace(',', '.')); } catch (Exception e) { return 0; }
+    }
+
+    private static final Pattern UNIT = Pattern.compile("(?:kg|g|gr|mg|km|m|cm|mm|mi|l|lt|ml|lb|lbs|oz|h|hr|hrs|hours?|min|mins|minutes?|"
+            + "kilo|gram|litre|liter|metre|meter|saat|dakika|dk|sa|adet|tane|kez|kat|x|%)\\b.*", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /**
+     * "1.5 kg" or "2.5 saat" is a number, not the 1st of May: a dotted pair without a year followed by
+     * a unit is a decimal. "5.1", "15.3", "3/5" and "1.5.2027" stay dates.
+     */
+    private static boolean decimal() {
+        String hit = s.substring(mStart, mEnd);
+        if (hit.indexOf('.') < 0 || g3 != null) return false;
+        return UNIT.matcher(s.substring(mEnd).trim()).matches();
     }
 
     private static long dm(String d, String m, String y) {
