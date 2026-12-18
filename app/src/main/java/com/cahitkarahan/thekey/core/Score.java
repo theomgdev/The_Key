@@ -31,7 +31,7 @@ public final class Score {
         s += imp * 1.4;
         if (imp >= 4) r.reasons.add(R_IMPORTANT);
         if (it.key && Store.keyDay(it) == Dates.today()) { s += 8; r.reasons.add(R_KEY); }
-        if (it.due > 0) {
+        if (it.due > 0 && it.kind != Item.HABIT) { // a habit's due is only its time of day
             int d = Dates.daysFromToday(it.due);
             if (d < 0) { s += 6 + Math.min(3, -d * 0.4); r.reasons.add(R_OVERDUE); }
             else if (d == 0) { s += 5.5; r.reasons.add(R_TODAY); }

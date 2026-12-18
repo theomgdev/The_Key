@@ -62,6 +62,22 @@ public class ScoreTest extends ClockTestBase {
     }
 
     @Test
+    public void habitTimeOfDayIsNotOverdue() throws Exception {
+        Item h = item("stretch");
+        h.kind = Item.HABIT;
+        h.repeat = "d";
+        h.due = at(2026, 12, 1, 7, 0); // set two weeks ago: only 07:00 matters
+        h.dueTime = true;
+        assertFalse(Score.smart(h, null).reasons.contains(Score.R_OVERDUE));
+        Item k = item("key tomorrow");
+        k.key = true;
+        k.due = Dates.addDays(today, 1);
+        assertFalse(Score.smart(k, null).reasons.contains(Score.R_KEY)); // tomorrow's Key, not today's
+        k.due = today;
+        assertTrue(Score.smart(k, null).reasons.contains(Score.R_KEY));
+    }
+
+    @Test
     public void dueReasons() throws Exception {
         Item over = item("over"); over.due = Dates.addDays(today, -2);
         Item tod = item("today"); tod.due = at(2026, 12, 16, 23, 0); tod.dueTime = true;

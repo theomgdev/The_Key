@@ -97,8 +97,13 @@ public final class Rows {
 
     static CharSequence meta(MainActivity a, Item it, int flags) {
         StringBuilder b = new StringBuilder();
-        String due = Fmt.due(it);
-        if (due != null && it.status == Item.OPEN) add(b, Dates.daysFromToday(it.due) < 0 ? "⚠ " + due : due);
+        if (it.kind == Item.HABIT) {
+            // A habit's due holds only its time of day; the date part is when it was set.
+            if (it.dueTime && it.due > 0) add(b, Fmt.time(it.due));
+        } else {
+            String due = Fmt.due(it);
+            if (due != null && it.status == Item.OPEN) add(b, Dates.daysFromToday(it.due) < 0 ? "⚠ " + due : due);
+        }
         if (it.kind == Item.HABIT && it.repeat.length() > 0) add(b, Fmt.repeat(it.repeat));
         if (it.minutes > 0) add(b, "~" + Fmt.minutes(it.minutes));
         if ((flags & SHOW_GOAL) != 0) {
@@ -129,7 +134,8 @@ public final class Rows {
         U.ell(head, 2);
         s.add(head, U.lp(U.MP, U.WC, 4, 4, 4, 10));
         final Store st = a.st;
-        if (it.kind == Item.TASK || it.kind == Item.HABIT) {
+        if (it.kind == Item.TASK) {
+            // Moving a day only makes sense for tasks: a habit's day comes from its repeat.
             s.add(action(Icons.SUN, U.s(R.string.do_today), new Runnable() {
                 @Override public void run() { st.postpone(it, Dates.today()); it.postponed = Math.max(0, it.postponed - 1); st.changed(); s.dismiss(); }
             }));
@@ -145,11 +151,13 @@ public final class Rows {
                     if (it.postponed >= 3) Coach.inTheWay(a, it);
                 }
             }));
+        }
+        if (it.kind == Item.TASK || it.kind == Item.HABIT) {
             s.add(action(Icons.KEY, U.s(it.key ? R.string.unmake_key : R.string.make_key), new Runnable() {
                 @Override public void run() {
                     it.key = !it.key;
                     // "Make it the Key" means today's Key; keep the time of day if it had one.
-                    if (it.key && (it.due == 0 || Dates.startOfDay(it.due) > Dates.today())) {
+                    if (it.key && it.kind == Item.TASK && (it.due == 0 || Dates.startOfDay(it.due) > Dates.today())) {
                         it.due = it.due == 0 || !it.dueTime ? Dates.today() : Dates.today() + (it.due - Dates.startOfDay(it.due));
                     }
                     st.touch(it); st.changed(); s.dismiss();

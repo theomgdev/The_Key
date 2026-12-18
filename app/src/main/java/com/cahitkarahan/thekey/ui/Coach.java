@@ -37,7 +37,7 @@ public final class Coach {
             s.add(Rows.action(Icons.KEY, line, new Runnable() {
                 @Override public void run() {
                     it.key = true;
-                    if (it.due == 0 || Dates.startOfDay(it.due) > Dates.today()) it.due = Dates.today();
+                    if (it.kind == Item.TASK && (it.due == 0 || Dates.startOfDay(it.due) > Dates.today())) it.due = Dates.today();
                     st.touch(it); st.changed(); s.dismiss();
                 }
             }));
