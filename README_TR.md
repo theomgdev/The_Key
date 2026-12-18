@@ -58,7 +58,7 @@ Ekran görüntüleri `master` dalındaki her değişiklikte gerçek bir emülat�
 | **Koyu** (Midnight Brass) | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/today-dark-tr.png" width="160" alt="Bugün, koyu"> | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/goals-dark-en.png" width="160" alt="Hedefler, koyu"> | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/matrix-dark-en.png" width="160" alt="Eisenhower matrisi, koyu"> | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/ai-dark-en.png" width="160" alt="Yapay zekâ asistanı, koyu"> |
 | **Açık** (Parchment) | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/today-light-tr.png" width="160" alt="Bugün, açık"> | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/goals-light-en.png" width="160" alt="Hedefler, açık"> | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/matrix-light-en.png" width="160" alt="Eisenhower matrisi, açık"> | <img src="https://raw.githubusercontent.com/theomgdev/The_Key/screenshots/docs/screenshots/ai-light-en.png" width="160" alt="Yapay zekâ asistanı, açık"> |
 
-Her ekran ayrıca Android 4.1'den Android 16'ya (API 16 → 36) kadar çekilir; `screenshots` dalındaki `api<N>/` klasörlerine bakabilirsin. *Bugün* ekranı Türkçe olarak da çekilir; diğer ekranlar şimdilik İngilizce.
+Her ekran ayrıca Android 4.4'ten Android 16'ya (API 19 → 36) kadar çekilir; API 16 (Android 4.1) çalıştırmasında uygulama kurulup gezilir, ama o emülatör ekran görüntülerini boş döndürür. `screenshots` dalındaki `api<N>/` klasörlerine bakabilirsin. *Bugün* ekranı Türkçe olarak da çekilir; diğer ekranlar şimdilik İngilizce.
 
 ## Özellik turu
 
@@ -80,22 +80,22 @@ Her ekran ayrıca Android 4.1'den Android 16'ya (API 16 → 36) kadar çekilir; 
 | Özellik | Ne yapar |
 |---|---|
 | Ufuklar | Ufuklar arasında dengelenmiş 1, 3, 5 ve 10 yıllık hedefler. |
-| Hayat alanları | Sağlık, para, ilişkiler, kariyer, beceriler… kendi listen. |
+| Hayat alanları | Dokuz alan: sağlık, para, ev ve eşya, beceriler, insanlar, gelişim, iş, katkı ve keyif. |
 | Neden | Önce nedenler gelir. Nedeni olmayan hedef bir hevestir. |
 | Kim olacağım | Oraya varmak için olman gereken kişi. |
 | S.M.A.R.T. alanları | Belirli, ölçülebilir, ulaşılabilir, anlamlı, zamana bağlı; ölçülebilir bir ilerleme değeriyle. |
 | WOOP ve eğer-ise planları | Dilek, sonuç, engel, plan; ve "X olduğunda Y yapacağım" uygulama niyetleri. |
 | Haftalık gözden geçirme | Geriye ve ileriye rehberli bir bakış, ayrıca doğal yeni başlangıçlarda "yeni sayfa" hatırlatmaları. |
 
-### Görünümler
+### Görünümler ve sıralama
 
-| Görünüm | Neye göre sıralar |
+| Görünüm | Ne gösterir |
 |---|---|
-| Akıllı öncelik | Şeffaf bir puan (bir işin neden en üstte olduğunu görebilirsin). |
+| Akıllı | Şeffaf bir puan; her iş neden üstte olduğunu söyler. |
+| Güne göre | Önümüzdeki her güne planlananlar. |
 | Eisenhower matrisi | Acil × önemli. |
-| Ufka / alana göre | Görevin nereye çıktığı. |
-| Hızlı kazanımlar | Kısa ama yine de önemli işler. |
-| Bitmeye en yakın | Bitiş çizgisine en yakın hedefler ve projeler. |
+| Hedefe / alana göre | Her görevin nereye çıktığı. |
+| Sıralama | En kısa önce, en çok ilerleyen, en uzak ufuk ya da eklediğin sıra gibi 14 hazır düzen. |
 | Yapay zekâ ile sıralama *(isteğe bağlı)* | Düz cümleyle herhangi bir ölçüt: "en prestijli önce", "getirisi en yüksek", "en kolay önce". |
 
 ### Alışkanlıklar
@@ -116,8 +116,8 @@ Her özellik, arkasında araştırma olan bir ilkeye dayanır ve o araştırman�
 | Uygulama niyetleri, 94 çalışmada d ≈ 0,65 (Gollwitzer ve Sheeran, 2006) | "X olduğunda Y yapacağım" planları |
 | Zihinsel karşıtlık + plan (WOOP), küçük-orta etki (Wang ve ark., 2021) | Hedeflerde WOOP alanları |
 | İlerlemeyi izlemek, kayda geçirildiğinde en iyi sonucu verir (Harkin ve ark., 2016) | Ölçülebilir hedef ilerlemesi |
-| Hedef eğimi etkisi (Kivetz ve ark., 2006) | "Bitmeye en yakın" görünümü, adım ilerlemesi |
-| Yeni başlangıç etkisi (Dai, Milkman ve Riis, 2014) | Pazartesi, ay başı, doğum günü hatırlatmaları |
+| Hedef eğimi etkisi (Kivetz ve ark., 2006) | "En çok ilerleyen" sıralaması, adım ilerlemesi |
+| Yeni başlangıç etkisi (Dai, Milkman ve Riis, 2014) | Pazartesi ve ay başı hatırlatmaları |
 | Alışkanlık ortalama ~66 günde oturur; bir kaçırma onu bozmaz (Lally ve ark., 2010) | Affedici seriler |
 | Kendini affetmek sonraki ertelemeyi azaltır (Wohl ve ark., 2010) | Bir aksamadan sonra utandırma yok |
 
@@ -125,7 +125,7 @@ Kaynaklar, kanıt gücü ve etik sınırlarla birlikte tam metin (İngilizce): *
 
 ## İsteğe bağlı yapay zekâ (kendi anahtarını getir)
 
-Yapay zekâ **varsayılan olarak kapalıdır** ve uygulama onsuz da eksiksizdir. Açtığında anahtarın yalnızca cihazında saklanır ve istekler **telefonundan doğrudan seçtiğin sağlayıcıya** gider. Yapay zekânın görevlerinde önerdiği her değişiklik, uygulanmadan önce onayına sunulur.
+Yapay zekâ **varsayılan olarak kapalıdır** ve uygulama onsuz da eksiksizdir. Açtığında anahtarın yalnızca cihazında saklanır ve istekler **telefonundan doğrudan seçtiğin sağlayıcıya** gider. Sen dokunmadan hiçbir şey değişmez: sohbette önerilen değişiklikler onayını bekler, tek dokunuşluk yardımcılar (görevleri hayat alanlarına yerleştirmek gibi) Geri al ile gelir.
 
 | Sağlayıcı | Tür | Anahtar nereden alınır |
 |---|---|---|

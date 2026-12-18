@@ -4,12 +4,14 @@
 
 The app follows one design rule: **calm for newcomers, deep for planners**. Everything below the basics is one tap away and never in the way.
 
+*Settings → Detail level* decides how much the editor shows at first: **Simple** (title, day, Key), **Standard** (also time, life area, and a goal's measure and deadline) or **Expert** (everything, plus the energy filter on Plan). Whatever is hidden stays one tap away under *More*.
+
 ## Today
 
 | Feature | Details |
 |---|---|
 | **The Key task** | The one task that would make today a success. Shown at the top with a subtle brass glow. |
-| Focus list | A short list (three to five by default) of what you plan to do today. |
+| Focus list | A short list (five by default; 3, 5, 7 or 10 in Settings) of what you plan to do today. |
 | Due & overdue | Shown calmly. Overdue items offer *reschedule*, *shrink* or *let go*, never a red wall. |
 | Key turn | A brief celebration when you complete a task. Can be turned off. |
 | Done today | A quiet list of what you finished, for the end-of-day feeling of progress. |
@@ -30,27 +32,27 @@ The app follows one design rule: **calm for newcomers, deep for planners**. Ever
 | Feature | Details |
 |---|---|
 | Horizons | 1, 3, 5 and 10 years. |
-| Life areas | Your own list (health, money, relationships, career, skills, …). |
+| Life areas | Nine areas: health, money, home & things, skills, people, growth, work, giving and joy. |
 | Why | The reasons behind the goal. Shown next to related tasks. |
 | Who I become | The person you grow into by pursuing it. |
 | S.M.A.R.T. | Specific, Measurable, Achievable, Relevant, Time-bound fields. |
-| Measurable progress | A number with a target (e.g. 3 / 12 books) and a history. |
-| WOOP | Wish, Outcome, Obstacle, Plan, as a short guided flow. |
+| Measurable progress | A number with a target (e.g. 3 / 12 books). |
+| WOOP | Wish, Outcome, Obstacle, Plan, shown together on the goal page. |
 
 ## Habits
 
-Daily or weekly habits with **forgiving streaks**: one missed day pauses the streak instead of zeroing it ("never miss twice"). Rest days can be planned. Progress is shown over the roughly two months that habits typically need to become automatic.
+Habits repeat every day, on weekdays, every few days, weekly, monthly or yearly, with **forgiving streaks**: one missed day pauses the streak instead of zeroing it ("never miss twice"). Every seven in a row earns the grace day back.
 
 ## Views
 
 | View | What it shows |
 |---|---|
-| Smart priority | A transparent score combining importance, goal link, due date, effort and age. Tap a task to see *why* it ranks where it does. |
+| Smart | A transparent score combining importance, goal link, due date, effort and age. Each task shows *why* it ranks where it does. |
+| By day | What is planned for each coming day. |
 | Eisenhower matrix | Urgent × important quadrants. |
-| By horizon | Tasks grouped by the goal horizon they serve. |
+| By goal | Tasks grouped under the goal they serve. |
 | By area | Tasks grouped by life area. |
-| Quick wins | Short tasks that still matter. |
-| Closest to done | Goals and projects nearest completion. |
+| Sort | 14 built-in orders: importance, due date, quickest or longest first, easiest or hardest first, most progress, farthest or nearest horizon, newest, oldest, life area, or the order you added them. |
 | AI sort *(optional)* | Sort by any criterion in plain words. |
 
 ## Compass
@@ -59,7 +61,7 @@ Three personal lists carried over from the original app: **Turn-ons** (what ligh
 
 ## Review
 
-A weekly guided review: wins first, then what is stuck, then the plan for next week. Fresh-start prompts appear at natural new beginnings (Mondays, the first of the month, your birthday if you add it, after a break).
+A weekly guided review: wins first, then what is stuck, then the plan for next week. Fresh-start prompts appear at natural new beginnings: Mondays and the first of the month.
 
 ## Focus timer
 
@@ -76,9 +78,9 @@ Off by default. With your own key (or a local model) the assistant can:
 - make a task or goal S.M.A.R.T.;
 - break it into steps and estimate durations;
 - prioritise or sort by **any** criterion you describe ("most prestige first", "highest return", "easiest first");
-- suggest areas and categories;
+- put tasks into life areas (applied at once, with Undo);
 - add, edit, complete or delete tasks through chat (every change is shown for approval first);
-- summarise your week for the review;
+- help you review your week in the chat;
 - answer "what should I do now?".
 
 See [AI Setup](AI-Setup).

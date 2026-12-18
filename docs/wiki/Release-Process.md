@@ -20,7 +20,7 @@ To start a new minor or major line, change `VERSION` in a pull request.
 |---|---|---|
 | **CI** (`ci.yml`) | every push and PR | unit tests, lint (SARIF to code scanning), debug + release builds, APK size report, 300 KB budget check, artifacts |
 | **Release** (`release.yml`) | push to `master` touching `app/**`, `gradle/**`, `*.gradle.kts`, `VERSION`; or manual | signed APK, `apksigner` verification, tag `v<version>`, GitHub Release with `TheKey-<version>.apk`, `.sha256` and notes, marked *Latest* |
-| **Emulator** (`emulator.yml`) | same paths, or manual | smoke test + screenshots on API 16 → 36, crash check, screenshots pushed to the `screenshots` branch |
+| **Emulator** (`emulator.yml`) | same paths, or manual | smoke test + screenshots on API 16 → 36 (API 16 screenshots come out blank on the emulator), crash check, screenshots pushed to the `screenshots` branch |
 | **Wiki Sync** (`wiki-sync.yml`) | push to `master` touching `docs/wiki/**` | publishes this wiki |
 
 ## Signing

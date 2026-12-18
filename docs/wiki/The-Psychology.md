@@ -14,7 +14,7 @@ The full document, with every principle, its evidence rating, how the app applie
 | Planning fallacy | 🟢 Strong | Estimates vs. actuals |
 | Plans quiet unfinished goals | 🟡 Moderate | Capture + next step |
 | WOOP / mental contrasting | 🟡 Moderate (g ≈ 0.34) | WOOP flow |
-| Goal-gradient effect | 🟡 Moderate | Step progress, "closest to done" |
+| Goal-gradient effect | 🟡 Moderate | Step progress, "most progress" sort |
 | Fresh-start effect | 🟡 Moderate | Fresh-start prompts |
 | Habits take time (~66 days avg.) | 🟡 Moderate | Habit progress, no "21 days" myth |
 | Broken streaks demotivate | 🟡 Moderate | Forgiving streaks |
