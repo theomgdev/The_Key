@@ -1,0 +1,5 @@
+# The Key website. Everyone is welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://theomgdev.github.io/The_Key/sitemap.xml

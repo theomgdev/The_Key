@@ -1,0 +1,17 @@
+{
+  "name": "The Key: goals & to-dos for Android",
+  "short_name": "The Key",
+  "description": "Website of The Key, a free, open-source goal & to-do app for Android.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0E1116",
+  "theme_color": "#0E1116",
+  "lang": "en",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
