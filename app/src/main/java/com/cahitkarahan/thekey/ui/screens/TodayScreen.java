@@ -54,9 +54,10 @@ public final class TodayScreen extends Screen {
 
         long today = Dates.today();
         List<Item> all = st.today();
+        Item theKey = st.keyTask();
         List<Item> overdue = new ArrayList<Item>(), focus = new ArrayList<Item>(), habits = new ArrayList<Item>();
         for (Item i : all) {
-            if (i.key) continue;
+            if (i == theKey) continue;
             if (i.kind == Item.HABIT) habits.add(i);
             else if (i.due > 0 && Dates.startOfDay(i.due) < today && i.horizon != Item.H_TODAY) overdue.add(i);
             else focus.add(i);

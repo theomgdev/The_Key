@@ -77,6 +77,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         st = App.store(this);
         firstRunImports();
         if (Prefs.fade()) st.applyFading(Prefs.fadeDays(), Prefs.vanish());
+        st.tidyKeys();
         Score.userEnergy = Prefs.i(Prefs.ENERGY, 0);
         buildShell();
         st.listen(this);
@@ -424,6 +425,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         Prefs.put(Prefs.LAST_OPEN, Dates.now());
         if (last != 0 && Dates.startOfDay(last) != Dates.today()) {
             if (Prefs.fade()) st.applyFading(Prefs.fadeDays(), Prefs.vanish());
+            st.tidyKeys();
             refresh(current());
         }
     }

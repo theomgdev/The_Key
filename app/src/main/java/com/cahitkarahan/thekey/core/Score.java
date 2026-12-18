@@ -30,7 +30,7 @@ public final class Score {
         int imp = it.importance == 0 ? 3 : it.importance;
         s += imp * 1.4;
         if (imp >= 4) r.reasons.add(R_IMPORTANT);
-        if (it.key) { s += 8; r.reasons.add(R_KEY); }
+        if (it.key && Store.keyDay(it) == Dates.today()) { s += 8; r.reasons.add(R_KEY); }
         if (it.due > 0) {
             int d = Dates.daysFromToday(it.due);
             if (d < 0) { s += 6 + Math.min(3, -d * 0.4); r.reasons.add(R_OVERDUE); }

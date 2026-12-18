@@ -252,6 +252,39 @@ public class StoreTest extends ClockTestBase {
     }
 
     @Test
+    public void tomorrowsKeyKeepsTodaysKey() throws Exception {
+        Item a = task("today");
+        a.key = true;
+        st.touch(a);
+        // Plan tomorrow tonight: a Key on a task due tomorrow belongs to tomorrow.
+        Item b = task("tomorrow");
+        b.due = Dates.addDays(today, 1);
+        b.key = true;
+        st.touch(b);
+        assertTrue(a.key);
+        assertTrue(b.key);
+        assertSame(a, st.keyTask());
+        assertTrue(st.isToday(a));
+        assertFalse(st.isToday(b));
+        assertEquals(Dates.addDays(today, 1), Store.keyDay(b));
+        // A second Key for tomorrow replaces the first one, today's stays.
+        Item c = task("tomorrow 2");
+        c.due = Dates.addDays(today, 1) + 9 * Dates.HOUR;
+        c.dueTime = true;
+        c.key = true;
+        st.touch(c);
+        assertFalse(b.key);
+        assertTrue(a.key);
+        // Next morning the planned Key wins over yesterday's unfinished one.
+        Dates.fixedNow = now + Dates.DAY;
+        assertSame(c, st.keyTask());
+        assertEquals(1, st.tidyKeys());
+        assertFalse(a.key);
+        assertTrue(c.key);
+        assertEquals(0, st.tidyKeys());
+    }
+
+    @Test
     public void listeners() throws Exception {
         final int[] calls = {0};
         Store.Listener l = new Store.Listener() { public void onStoreChanged() { calls[0]++; } };

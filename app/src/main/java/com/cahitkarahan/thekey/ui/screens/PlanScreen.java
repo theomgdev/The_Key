@@ -381,7 +381,7 @@ public final class PlanScreen extends Screen {
             return Repeat.next(i.repeat, today, i.created);
         }
         if (i.due > 0) return Dates.startOfDay(i.due);
-        if (i.key || i.horizon == Item.H_TODAY) return today;
+        if (i.key || i.horizon == Item.H_TODAY) return today; // a dated Key already returned its own day above
         return 0;
     }
 

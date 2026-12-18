@@ -221,7 +221,7 @@ public final class Store {
     public boolean isToday(Item i) {
         if (i.status != Item.OPEN || i.kind == Item.NOTE || i.kind == Item.GOAL) return false;
         if (i.kind == Item.HABIT) return Repeat.on(i.repeat, Dates.today(), i.created) || i.key;
-        if (i.key) return true;
+        if (i.key && keyDay(i) == Dates.today()) return true;
         if (i.horizon == Item.H_TODAY) return true;
         return i.due > 0 && Dates.startOfDay(i.due) <= Dates.today();
     }
@@ -249,9 +249,37 @@ public final class Store {
         return n;
     }
 
+    /**
+     * The day a Key belongs to. A Key set tonight on a task due tomorrow is tomorrow's Key;
+     * any other Key (no date, due today, overdue, habits) is today's.
+     */
+    public static long keyDay(Item i) {
+        long today = Dates.today();
+        if (i.kind == Item.HABIT || i.due <= 0) return today;
+        return Math.max(Dates.startOfDay(i.due), today);
+    }
+
+    /** Today's Key. If a day rolled over with two (yesterday's unfinished and tonight's plan), the planned one wins. */
     public Item keyTask() {
-        for (Item i : items) if (i.key && i.status == Item.OPEN && i.kind != Item.GOAL && i.kind != Item.NOTE) return i;
-        return null;
+        long today = Dates.today();
+        Item best = null;
+        for (Item i : items) {
+            if (!i.key || i.status != Item.OPEN || (i.kind != Item.TASK && i.kind != Item.HABIT) || keyDay(i) != today) continue;
+            if (best == null || (i.due > 0 ? Dates.startOfDay(i.due) : 0) > (best.due > 0 ? Dates.startOfDay(best.due) : 0)) best = i;
+        }
+        return best;
+    }
+
+    /** One Key per day: drop the extra Keys that a new day leaves behind. Returns how many were cleared. */
+    public synchronized int tidyKeys() {
+        Item k = keyTask();
+        if (k == null) return 0;
+        int n = 0;
+        long today = Dates.today();
+        for (Item i : items) {
+            if (i != k && i.key && (i.kind == Item.TASK || i.kind == Item.HABIT) && keyDay(i) == today) { i.key = false; n++; }
+        }
+        return n;
     }
 
     public boolean doneToday(Item h) { return h.lastDone >= Dates.today(); }
@@ -277,9 +305,10 @@ public final class Store {
     }
 
     private void clearKeyExcept(Item k) {
-        // Only one Key task per day. Goals and compass notes keep their own highlight.
+        // Only one Key task per day (tonight's plan for tomorrow keeps today's Key). Goals and compass notes keep their own highlight.
         if (k.kind != Item.TASK && k.kind != Item.HABIT) return;
-        for (Item i : items) if (i != k && i.key && (i.kind == Item.TASK || i.kind == Item.HABIT)) i.key = false;
+        long day = keyDay(k);
+        for (Item i : items) if (i != k && i.key && (i.kind == Item.TASK || i.kind == Item.HABIT) && keyDay(i) == day) i.key = false;
     }
 
     /** Toggle completion. Habits count per day with a forgiving streak ("never miss twice"). */

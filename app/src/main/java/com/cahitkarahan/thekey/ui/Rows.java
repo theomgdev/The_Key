@@ -147,7 +147,10 @@ public final class Rows {
             s.add(action(Icons.KEY, U.s(it.key ? R.string.unmake_key : R.string.make_key), new Runnable() {
                 @Override public void run() {
                     it.key = !it.key;
-                    if (it.key && it.due == 0) it.due = Dates.today();
+                    // "Make it the Key" means today's Key; keep the time of day if it had one.
+                    if (it.key && (it.due == 0 || Dates.startOfDay(it.due) > Dates.today())) {
+                        it.due = it.due == 0 || !it.dueTime ? Dates.today() : Dates.today() + (it.due - Dates.startOfDay(it.due));
+                    }
                     st.touch(it); st.changed(); s.dismiss();
                 }
             }));
