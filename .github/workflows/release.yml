@@ -21,6 +21,7 @@ concurrency:
 
 env:
   APK_BUDGET_BYTES: "307200"
+  PACKAGE_NAME: com.cahitkarahan.thekey
 
 jobs:
   release:
@@ -31,6 +32,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write # create the tag and the GitHub release
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
     steps:
       - name: Check for the signing key
         id: signing
@@ -68,12 +73,29 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         id: version
         run: |
+          set -euo pipefail
           base=$(tr -d ' \r\n' < VERSION)
           if ! grep -Eq '^[0-9]+\.[0-9]+$' <<<"$base"; then
             echo "::error::VERSION must look like MAJOR.MINOR, got '$base'"
             exit 1
           fi
-          name="${base}.${GITHUB_RUN_NUMBER}"
+          build="$GITHUB_RUN_NUMBER"
+          # A re-run of a run that already published must not publish a second copy.
+          done_tag=$(git tag -l "v*.${build}")
+          if [ "${GITHUB_RUN_ATTEMPT:-1}" -gt 1 ] && [ -n "$done_tag" ]; then
+            echo "::error::Run ${build} was already released as ${done_tag}. To retry only the Google Play upload, use \"Re-run failed jobs\"."
+            exit 1
+          fi
+          # versionCode = 100 + build must always grow: Google Play rejects a versionCode that is not
+          # higher than every earlier upload, and Android refuses to downgrade. Run numbers restart
+          # if this workflow file is ever renamed, so never go below the highest build already tagged.
+          last=$(git tag -l 'v*' | sed -nE 's/^v[0-9]+\.[0-9]+\.([0-9]+)$/\1/p' | sort -n | tail -n 1)
+          if [ -n "$last" ] && [ "$build" -le "$last" ]; then
+            echo "::warning::Run number ${build} is not above the last released build ${last}; using $((last + 1))."
+            build=$((last + 1))
+          fi
+          code=$((100 + build))
+          name="${base}.${build}"
           tag="v${name}"
           if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
             echo "::error::Tag ${tag} already exists."
@@ -81,11 +103,13 @@ jobs:
           fi
           prev=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
           {
+            echo "build=${build}"
+            echo "code=${code}"
             echo "name=${name}"
             echo "tag=${tag}"
             echo "prev=${prev}"
           } >> "$GITHUB_OUTPUT"
-          echo "Version ${name} (tag ${tag}, previous ${prev:-none})"
+          echo "Version ${name}, versionCode ${code} (tag ${tag}, previous ${prev:-none})"
 
       - name: Decode keystore
         if: steps.signing.outputs.available == 'true'
@@ -96,22 +120,27 @@ jobs:
           chmod 600 "$RUNNER_TEMP/thekey-release.jks"
           echo "THEKEY_KEYSTORE_FILE=$RUNNER_TEMP/thekey-release.jks" >> "$GITHUB_ENV"
 
-      - name: Test and build signed release APK
+      - name: Test and build signed release APK and App Bundle
         if: steps.signing.outputs.available == 'true'
         env:
-          THEKEY_BUILD_NUMBER: ${{ github.run_number }}
+          THEKEY_BUILD_NUMBER: ${{ steps.version.outputs.build }}
           THEKEY_KEYSTORE_PASSWORD: ${{ secrets.THEKEY_KEYSTORE_PASSWORD }}
           THEKEY_KEY_ALIAS: ${{ secrets.THEKEY_KEY_ALIAS }}
           THEKEY_KEY_PASSWORD: ${{ secrets.THEKEY_KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
+        # One Gradle run, so the APK, the bundle and mapping.txt come from the same R8 pass.
+        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease --stacktrace
 
-      - name: Verify signature
+      - name: Verify APK signature and version
         if: steps.signing.outputs.available == 'true'
         id: verify
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+          NAME: ${{ steps.version.outputs.name }}
         run: |
+          set -euo pipefail
           apk=$(find app/build/outputs/apk/release -name '*.apk' | sort | head -n 1)
           if [ -z "$apk" ] || [[ "$apk" == *unsigned* ]]; then
-            echo "::error::Release APK is unsigned: $apk"
+            echo "::error::Release APK is missing or unsigned: ${apk:-none}"
             exit 1
           fi
           build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
@@ -120,7 +149,59 @@ jobs:
             echo "::error::Release APK is signed with the debug key. Check the signing secrets."
             exit 1
           fi
-          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          cert=$(sed -nE 's/^Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]+)$/\1/p' "$RUNNER_TEMP/apksigner.txt" | head -n 1 | tr 'A-F' 'a-f')
+          if [ -z "$cert" ]; then
+            echo "::error::Could not read the APK signing certificate."
+            exit 1
+          fi
+          badging=$("$build_tools/aapt2" dump badging "$apk" | sed -n 1p)
+          echo "$badging"
+          if ! grep -qF "name='${PACKAGE_NAME}' versionCode='${CODE}' versionName='${NAME}'" <<<"$badging"; then
+            echo "::error::APK has the wrong package or version (expected ${PACKAGE_NAME} ${NAME}, versionCode ${CODE})."
+            exit 1
+          fi
+          {
+            echo "apk=$apk"
+            echo "cert=$cert"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Verify App Bundle signature
+        if: steps.signing.outputs.available == 'true'
+        id: verify_aab
+        env:
+          APK_CERT: ${{ steps.verify.outputs.cert }}
+        run: |
+          set -euo pipefail
+          aab=$(find app/build/outputs/bundle/release -name '*.aab' | sort | head -n 1)
+          if [ -z "$aab" ]; then
+            echo "::error::No release App Bundle was built."
+            exit 1
+          fi
+          if ! jarsigner -verify -verbose -certs "$aab" > "$RUNNER_TEMP/jarsigner.txt" 2>&1; then
+            tail -n 40 "$RUNNER_TEMP/jarsigner.txt"
+            echo "::error::jarsigner could not verify the App Bundle."
+            exit 1
+          fi
+          tail -n 20 "$RUNNER_TEMP/jarsigner.txt"
+          # jarsigner exits 0 for an unsigned jar too, so look for its verdict.
+          if ! grep -q "^jar verified\." "$RUNNER_TEMP/jarsigner.txt"; then
+            echo "::error::The App Bundle is not signed."
+            exit 1
+          fi
+          keytool -printcert -jarfile "$aab" | tee "$RUNNER_TEMP/aab-cert.txt"
+          if grep -q "CN=Android Debug" "$RUNNER_TEMP/aab-cert.txt"; then
+            echo "::error::The App Bundle is signed with the debug key. Check the signing secrets."
+            exit 1
+          fi
+          # Google Play only accepts bundles signed with the registered upload key, which is the
+          # release key that also signs the APK. A mismatch here means a broken signing config.
+          aab_cert=$(sed -nE 's/^[[:space:]]*SHA256: ([0-9A-Fa-f:]+)[[:space:]]*$/\1/p' "$RUNNER_TEMP/aab-cert.txt" | head -n 1 | tr -d ':' | tr 'A-F' 'a-f')
+          if [ -z "$aab_cert" ] || [ "$aab_cert" != "$APK_CERT" ]; then
+            echo "::error::App Bundle certificate (${aab_cert:-none}) differs from the APK certificate (${APK_CERT})."
+            exit 1
+          fi
+          echo "App Bundle signed with the release key (certificate SHA-256 ${aab_cert})."
+          echo "aab=$aab" >> "$GITHUB_OUTPUT"
 
       - name: Size budget
         if: steps.signing.outputs.available == 'true'
@@ -133,14 +214,30 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         env:
           APK: ${{ steps.verify.outputs.apk }}
+          AAB: ${{ steps.verify_aab.outputs.aab }}
+          CERT: ${{ steps.verify.outputs.cert }}
           NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
           PREV: ${{ steps.version.outputs.prev }}
         run: |
-          mkdir -p dist
+          set -euo pipefail
+          mkdir -p dist play
           file="TheKey-${NAME}.apk"
+          bundle="TheKey-${NAME}.aab"
           cp "$APK" "dist/${file}"
-          (cd dist && sha256sum "${file}" > "${file}.sha256")
+          cp "$AAB" "dist/${bundle}"
+          (cd dist && sha256sum "${file}" > "${file}.sha256" && sha256sum "${bundle}" > "${bundle}.sha256")
           sha=$(cut -d' ' -f1 "dist/${file}.sha256")
+          mapping=app/build/outputs/mapping/release/mapping.txt
+          if [ -f "$mapping" ]; then
+            cp "$mapping" "dist/TheKey-${NAME}-mapping.txt"
+            cp "$mapping" play/mapping.txt
+          else
+            echo "::warning::No R8 mapping.txt was produced."
+          fi
+          cp "$AAB" play/app-release.aab
+          n=$(bash .github/scripts/play-whatsnew.sh "$CODE" play/whatsnew)
+          echo "Google Play release notes for ${n} language(s)."
           if [ -n "$PREV" ]; then range="${PREV}..HEAD"; else range="HEAD"; fi
           {
             echo "## The Key ${NAME}"
@@ -149,28 +246,134 @@ jobs:
             echo
             echo "**Install:** download \`${file}\` below and open it on your phone. Stay updated with [Obtainium](https://github.com/ImranR98/Obtainium) by adding this repository."
             echo
-            echo "**SHA-256:** \`${sha}\`"
+            echo "**SHA-256:** \`${sha}\` · **Signing certificate SHA-256:** \`${CERT}\`"
+            echo
+            echo "<sub>\`${bundle}\` is the Android App Bundle for Google Play (versionCode ${CODE}); phones cannot install it directly. \`TheKey-${NAME}-mapping.txt\` turns obfuscated crash stack traces back into readable ones.</sub>"
             echo
             echo "### Commits"
             echo
-            git log "$range" --no-merges --pretty='- %s (%h)' | head -n 200
+            git log "$range" --no-merges -n 200 --pretty='- %s (%h)'
             echo
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Keep the bundle for the Play upload
+        if: steps.signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-bundle
+          path: play/
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Create GitHub release
         if: steps.signing.outputs.available == 'true'
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ steps.version.outputs.name }}
           TAG: ${{ steps.version.outputs.tag }}
           PREV: ${{ steps.version.outputs.prev }}
         run: |
+          set -euo pipefail
           args=(--target "$GITHUB_SHA" --title "The Key ${NAME}" --notes "$(cat "$RUNNER_TEMP/notes.md")" --generate-notes --latest)
           if [ -n "$PREV" ]; then args+=(--notes-start-tag "$PREV"); fi
           gh release create "$TAG" dist/* "${args[@]}"
+          echo "published=true" >> "$GITHUB_OUTPUT"
           echo "🚀 Published [${TAG}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/thekey-release.jks"
+
+  # Optional: only runs its upload when the PLAY_SERVICE_ACCOUNT_JSON secret exists.
+  # The GitHub release above is already public, so a Play failure never takes it back.
+  play:
+    name: Upload to Google Play
+    needs: release
+    if: ${{ needs.release.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check for Play credentials
+        id: creds
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Google Play upload skipped::PLAY_SERVICE_ACCOUNT_JSON is not set. The GitHub release is published; see the Release Process wiki page to turn on Play uploads."
+            echo "⏭️ Google Play upload skipped: \`PLAY_SERVICE_ACCOUNT_JSON\` is not set." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Check the shape without ever printing the content.
+          if ! jq -e 'type == "object" and .type == "service_account" and (.client_email | type == "string") and (.private_key | type == "string")' >/dev/null 2>&1 <<<"$PLAY_JSON"; then
+            echo "::error title=Bad Play credentials::PLAY_SERVICE_ACCOUNT_JSON is not a service account JSON key (expected \"type\": \"service_account\" with client_email and private_key)."
+            exit 1
+          fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
+
+      - name: Choose track and status
+        if: steps.creds.outputs.available == 'true'
+        id: target
+        env:
+          TRACK: ${{ vars.PLAY_TRACK }}
+          STATUS: ${{ vars.PLAY_RELEASE_STATUS }}
+        run: |
+          # "draft" is the only status Play accepts while the app itself is still a draft (never
+          # published). Set the PLAY_RELEASE_STATUS variable to "completed" once it is live.
+          track="${TRACK:-internal}"
+          status="${STATUS:-draft}"
+          case "$status" in
+            draft|completed) ;;
+            *) echo "::error::PLAY_RELEASE_STATUS must be 'draft' or 'completed', got '${status}'."; exit 1 ;;
+          esac
+          if ! grep -Eq '^[A-Za-z0-9:_-]+$' <<<"$track"; then
+            echo "::error::PLAY_TRACK '${track}' is not a valid track name."
+            exit 1
+          fi
+          echo "track=${track}" >> "$GITHUB_OUTPUT"
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "Uploading to track '${track}' as '${status}'."
+
+      - name: Download the bundle
+        if: steps.creds.outputs.available == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: play-bundle
+          path: play
+
+      - name: Find release notes and mapping
+        if: steps.creds.outputs.available == 'true'
+        id: extras
+        run: |
+          if ls play/whatsnew/whatsnew-* >/dev/null 2>&1; then echo "whatsnew=play/whatsnew" >> "$GITHUB_OUTPUT"; fi
+          if [ -f play/mapping.txt ]; then echo "mapping=play/mapping.txt" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload to Google Play
+        if: steps.creds.outputs.available == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: play/app-release.aab
+          releaseName: ${{ needs.release.outputs.name }} (${{ needs.release.outputs.code }})
+          track: ${{ steps.target.outputs.track }}
+          status: ${{ steps.target.outputs.status }}
+          whatsNewDirectory: ${{ steps.extras.outputs.whatsnew }}
+          mappingFile: ${{ steps.extras.outputs.mapping }}
+
+      - name: Summary
+        if: steps.creds.outputs.available == 'true'
+        env:
+          NAME: ${{ needs.release.outputs.name }}
+          CODE: ${{ needs.release.outputs.code }}
+          TRACK: ${{ steps.target.outputs.track }}
+          STATUS: ${{ steps.target.outputs.status }}
+        run: |
+          if [ "$STATUS" = "draft" ]; then
+            next="It is a **draft**: review and roll it out in Play Console → Test and release → ${TRACK}."
+          else
+            next="It is rolled out on the **${TRACK}** track."
+          fi
+          echo "▶️ Uploaded ${NAME} (versionCode ${CODE}) to Google Play. ${next}" >> "$GITHUB_STEP_SUMMARY"
