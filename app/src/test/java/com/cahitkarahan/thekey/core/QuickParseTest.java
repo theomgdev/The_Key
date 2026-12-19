@@ -496,4 +496,18 @@ public class QuickParseTest extends ClockTestBase {
         assertEquals("tomorrow", r.title); // a title is never empty
         assertDay(day(2026, 12, 17), r);
     }
+
+    @Test
+    public void shortDayNamesThatAreWords() throws Exception {
+        QuickParse.Result r = p("buy sun cream");
+        assertEquals("buy sun cream", r.title);
+        assertEquals(0, r.due);
+        assertEquals("SAT prep", p("SAT prep").title);
+        assertEquals(0, p("SAT prep").due);
+        assertDay(day(2026, 12, 19), p("prep on sat"));
+        assertEquals("prep", p("prep on sat").title);
+        assertDay(day(2026, 12, 20), p("brunch next sun"));
+        assertDay(day(2026, 12, 19), p("party saturday"));
+        assertDay(day(2026, 12, 18), p("gym fri"));
+    }
 }

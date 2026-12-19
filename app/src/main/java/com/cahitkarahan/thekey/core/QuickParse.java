@@ -99,7 +99,11 @@ public final class QuickParse {
         else if (find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && !decimal() && (day = dm(g1, g2, g3)) != 0) drop();
         else if (r.repeat.length() == 0) {
             for (int d = 0; d < 7; d++) {
-                if (cut("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")) {
+                // "sun cream", "SAT prep", "wed in June": the short forms that are also words count
+                // as a day only after "on" or "next".
+                if (find("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")
+                        && !s.substring(mStart, mEnd).trim().toLowerCase(Locale.ROOT).matches("sun|sat|wed")) {
+                    drop();
                     day = Dates.nextWeekday(d + 1, false);
                     break;
                 }
