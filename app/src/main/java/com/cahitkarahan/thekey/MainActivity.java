@@ -65,7 +65,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     private final List<Sheet> sheets = new ArrayList<Sheet>();
     private int insetTop, insetBottom;
     private Configuration lastConfig;
-    private boolean saveQueued, restartPending;
+    private boolean saveQueued, restartPending, shown;
     /** Rolls the pages over to the new day when midnight passes with the app open. */
     private final Runnable midnight = new Runnable() {
         @Override public void run() { Prefs.put(Prefs.LAST_OPEN, Dates.now()); newDay(); nextMidnight(); }
@@ -215,7 +215,8 @@ public final class MainActivity extends Activity implements Store.Listener {
     @SuppressWarnings("deprecation")
     private void bars(Window w) {
         w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        w.setStatusBarColor(0);
+        // Dark status icons exist only from 6.0; before that a light page gets a scrim so the white ones stay readable.
+        w.setStatusBarColor(!T.dark && Build.VERSION.SDK_INT < 23 ? 0x66000000 : 0);
         w.setNavigationBarColor(Build.VERSION.SDK_INT >= 26 || T.dark ? 0 : 0x66000000);
     }
 
@@ -227,6 +228,8 @@ public final class MainActivity extends Activity implements Store.Listener {
                 insetTop = in.getSystemWindowInsetTop();
                 insetBottom = in.getSystemWindowInsetBottom();
                 col.setPadding(in.getSystemWindowInsetLeft(), insetTop, in.getSystemWindowInsetRight(), 0);
+                // Sheets and messages keep clear of a side navigation bar or a camera cutout in landscape.
+                overlay.setPadding(in.getSystemWindowInsetLeft(), 0, in.getSystemWindowInsetRight(), 0);
                 boolean ime = insetBottom > U.dp(120);
                 nav.setPadding(U.dp(4), U.dp(4), U.dp(4), U.dp(4) + (ime ? 0 : insetBottom));
                 padPage();
@@ -249,25 +252,27 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     public void showTab(int i) {
         if (current() != null) current().onHide();
+        // A tapped tab keeps TalkBack's focus and is read out; leaving a pushed page removes what had focus.
+        boolean say = !stack.isEmpty();
         stack.clear();
         tab = i;
         paintNav();
-        show(tabs[i]);
+        show(tabs[i], say);
     }
 
     public void push(Screen s) {
         current().onHide();
         stack.add(s);
-        show(s);
+        show(s, true);
     }
 
     public void pop() {
         if (stack.isEmpty()) return;
         stack.remove(stack.size() - 1).onHide();
-        show(current());
+        show(current(), true);
     }
 
-    private void show(Screen s) {
+    private void show(Screen s, boolean say) {
         s.a = this;
         s.st = st;
         boolean isTab = stack.isEmpty();
@@ -277,6 +282,9 @@ public final class MainActivity extends Activity implements Store.Listener {
         padPage();
         render(s, false);
         s.onShow();
+        // A new page replaces the old views, so TalkBack would be left on nothing: say where we are.
+        if (say && shown) U.say(titleView, s.title());
+        shown = true;
     }
 
     public void refresh(Screen s) { if (s == current()) render(s, true); }
@@ -341,7 +349,9 @@ public final class MainActivity extends Activity implements Store.Listener {
     public void edit(Item it, Item parent) { Editor.open(this, it, parent, null); }
 
     public void snack(String text, String action, Runnable onAction) {
-        Snack.show(overlay, text, action, onAction, nav.getVisibility() == View.VISIBLE ? nav.getHeight() : insetBottom);
+        // Above the bottom bar, or above the keyboard / system bar when one of those is higher.
+        boolean bar = nav.getVisibility() == View.VISIBLE && insetBottom <= U.dp(120);
+        Snack.show(overlay, text, action, onAction, bar ? nav.getHeight() : insetBottom);
     }
 
     public void celebrate(View from) { if (Prefs.celebrate()) Burst.at(overlay, from); }
@@ -404,7 +414,8 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     /** Closes the top sheet, pops a page or returns to Today. False when there is nothing left to close. */
     private boolean handleBack() {
-        if (!sheets.isEmpty()) { sheets.get(sheets.size() - 1).dismiss(); return true; }
+        // Skip a sheet that is already sliding away, so a quick second back press closes the next thing.
+        for (int k = sheets.size() - 1; k >= 0; k--) if (sheets.get(k).isOpen()) { sheets.get(k).dismiss(); return true; }
         if (current().onBack()) return true;
         if (!stack.isEmpty()) { pop(); return true; }
         if (tab != 0) { showTab(0); return true; }

@@ -292,6 +292,12 @@ public final class U {
         return c;
     }
 
+    /** Has TalkBack (or another screen reader) read a short message out, when one is running. */
+    @SuppressWarnings("deprecation")
+    public static void say(View v, CharSequence text) {
+        if (Build.VERSION.SDK_INT >= 16 && text != null) v.announceForAccessibility(text);
+    }
+
     public static void hideKeyboard(View v) {
         try {
             InputMethodManager im = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
