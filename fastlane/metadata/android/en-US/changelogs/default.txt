@@ -1,0 +1,1 @@
+Small fixes and improvements. Every change is listed in the release notes on GitHub: https://github.com/theomgdev/The_Key/releases

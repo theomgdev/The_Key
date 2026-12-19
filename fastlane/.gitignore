@@ -1,0 +1,3 @@
+# Store images are fetched by .github/scripts/fetch-store-assets.sh from the
+# screenshots and web branches; keep binaries out of master.
+metadata/android/*/images/
