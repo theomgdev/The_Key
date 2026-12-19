@@ -183,7 +183,7 @@ cd The_Key
 ./gradlew assembleRelease        # sürüm APK'sı (anahtar vermezsen debug imzasıyla)
 ```
 
-Gerekenler: JDK 17 veya 21 ve platform 36 kurulu Android SDK. Tam rehber: **[Wiki → Building from Source](https://github.com/theomgdev/The_Key/wiki/Building-from-Source)** ve [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Gerekenler: JDK 17 veya 21 ve platform 36 kurulu Android SDK. Tam rehber: **[Wiki → Building from Source](https://github.com/theomgdev/The_Key/wiki/Building-from-Source)** , [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/UML.md](docs/UML.md) ve son [QA raporu](docs/qa/QA-2026-12-19.md).
 
 ## Katkı
 

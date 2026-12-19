@@ -183,7 +183,7 @@ cd The_Key
 ./gradlew assembleRelease        # release APK (debug-signed unless you provide a key)
 ```
 
-Requirements: JDK 17 or 21 and the Android SDK with platform 36. Full guide: **[Wiki → Building from Source](https://github.com/theomgdev/The_Key/wiki/Building-from-Source)** and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Requirements: JDK 17 or 21 and the Android SDK with platform 36. Full guide: **[Wiki → Building from Source](https://github.com/theomgdev/The_Key/wiki/Building-from-Source)**, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/UML.md](docs/UML.md) and the latest [QA report](docs/qa/QA-2026-12-19.md).
 
 ## Contributing
 
