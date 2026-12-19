@@ -65,9 +65,15 @@ public final class Store {
             JSONObject x = a.optJSONObject(i);
             if (x == null) continue;
             Item it = Item.fromJson(x);
-            if (it.id == 0) it.id = ++max + 1000000;
             max = Math.max(max, it.id);
             items.add(it);
+        }
+        // Items without an id, or sharing one (a merged or hand-edited file), get a fresh id each:
+        // two items with one id would edit, complete and delete each other.
+        java.util.HashSet<Long> seen = new java.util.HashSet<Long>();
+        for (Item it : items) {
+            if (it.id <= 0 || !seen.add(it.id)) { it.id = ++max; seen.add(it.id); }
+            if (it.parent == it.id) it.parent = 0; // its own parent would hide it from every list
         }
         nextId = max + 1;
         JSONArray l = o.optJSONArray("lists");

@@ -961,4 +961,28 @@ public class StoreTest extends ClockTestBase {
         assertEquals(0, Store.parseIso(""));
         assertEquals(0, Store.parseIso("junk"));
     }
+
+    @Test
+    public void fromJsonGivesDuplicateIdsFreshOnes() throws Exception {
+        // a merged or hand-edited backup: two items share id 5, one is its own parent
+        st.fromJson(new JSONObject("{\"items\":[{\"id\":5,\"t\":\"a\"},{\"id\":5,\"t\":\"b\"},{\"t\":\"c\"},{\"id\":9,\"p\":9,\"t\":\"self\"},{\"id\":-3,\"t\":\"neg\"}]}"));
+        assertEquals(5, st.items.size());
+        java.util.HashSet<Long> ids = new java.util.HashSet<Long>();
+        for (Item i : st.items) { assertTrue(i.id > 0); assertTrue("unique id", ids.add(i.id)); }
+        assertEquals("a", st.get(5).title); // the first keeps its id
+        assertEquals(0, byTitle("self").parent);
+        Item n = st.add(new Item());
+        assertFalse(ids.contains(n.id));
+        // completing one no longer completes the other
+        st.complete(byTitle("b"), true);
+        assertEquals(Item.OPEN, byTitle("a").status);
+    }
+
+    @Test
+    public void fromJsonIdWithoutOneNeverCollidesWithALaterId() throws Exception {
+        // the old scheme gave the first id-less item max+1+1000000, which a later item could already have
+        st.fromJson(new JSONObject("{\"items\":[{\"t\":\"a\"},{\"id\":1000001,\"t\":\"b\"}]}"));
+        assertNotEquals(st.items.get(0).id, st.items.get(1).id);
+    }
+
 }

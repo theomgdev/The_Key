@@ -254,4 +254,25 @@ public class ItemTest {
         assertTrue(Item.H_TODAY < Item.H_WEEK && Item.H_WEEK < Item.H_MONTH && Item.H_MONTH < Item.H_1Y
                 && Item.H_1Y < Item.H_3Y && Item.H_3Y < Item.H_5Y && Item.H_5Y < Item.H_10Y && Item.H_10Y < Item.H_SOMEDAY);
     }
+
+    @Test
+    public void outOfRangeValuesFromAFileAreReset() throws Exception {
+        Item i = Item.fromJson(new JSONObject("{\"id\":1,\"k\":9,\"s\":-1,\"h\":42,\"e\":7,\"i\":99,\"ef\":-2,\"m\":-5,\"f\":-1,\"sp\":-9}"));
+        assertEquals(Item.TASK, i.kind);
+        assertEquals(Item.OPEN, i.status);
+        assertEquals(Item.H_NONE, i.horizon);
+        assertEquals(0, i.energy);
+        assertEquals(0, i.importance);
+        assertEquals(0, i.effort);
+        assertEquals(0, i.minutes);
+        assertEquals(0, i.fadeDays);
+        assertEquals(0, i.spent);
+        Item ok = Item.fromJson(new JSONObject("{\"id\":1,\"k\":3,\"s\":3,\"h\":8,\"e\":3,\"i\":5,\"ef\":5}"));
+        assertEquals(Item.NOTE, ok.kind);
+        assertEquals(Item.FADED, ok.status);
+        assertEquals(Item.H_SOMEDAY, ok.horizon);
+        assertEquals(3, ok.energy);
+        assertEquals(5, ok.importance);
+        assertEquals(5, ok.effort);
+    }
 }

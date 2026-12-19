@@ -169,7 +169,13 @@ public final class Item {
         if (Double.isNaN(i.target)) i.target = 0;
         if (Double.isNaN(i.current)) i.current = 0;
         if (Double.isNaN(i.order)) i.order = 0;
+        // An imported or hand-edited file may hold values the screens index arrays with.
+        i.kind = in(i.kind, NOTE); i.status = in(i.status, FADED); i.horizon = in(i.horizon, H_SOMEDAY);
+        i.energy = in(i.energy, 3); i.importance = in(i.importance, 5); i.effort = in(i.effort, 5);
+        i.minutes = Math.max(0, i.minutes); i.fadeDays = Math.max(0, i.fadeDays); i.spent = Math.max(0, i.spent);
     }
+
+    private static int in(int v, int max) { return v < 0 || v > max ? 0 : v; }
 
     static String str(JSONObject o, String k) {
         if (!o.has(k) || o.isNull(k)) return "";
