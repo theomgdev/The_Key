@@ -149,7 +149,7 @@ jobs:
             echo "::error::Release APK is signed with the debug key. Check the signing secrets."
             exit 1
           fi
-          cert=$(sed -nE 's/^Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]+)$/\1/p' "$RUNNER_TEMP/apksigner.txt" | head -n 1 | tr 'A-F' 'a-f')
+          cert=$(sed -nE 's/^.*Signer.* certificate SHA-256 digest: ([0-9a-fA-F]+)$/\1/p' "$RUNNER_TEMP/apksigner.txt" | head -n 1 | tr 'A-F' 'a-f')
           if [ -z "$cert" ]; then
             echo "::error::Could not read the APK signing certificate."
             exit 1
