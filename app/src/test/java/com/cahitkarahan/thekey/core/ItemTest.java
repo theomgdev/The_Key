@@ -121,9 +121,9 @@ public class ItemTest {
         assertEquals("", i.notes);
         assertEquals(0, i.target, 0);
         assertNull(i.ai);
-        assertEquals(3, i.tags.size());
+        assertEquals(2, i.tags.size()); // the null is dropped, not kept as the tag "null"
         assertEquals("a", i.tags.get(0));
-        assertEquals("3", i.tags.get(2));
+        assertEquals("3", i.tags.get(1));
         Item e = Item.fromJson(new JSONObject());
         assertEquals(0, e.id);
         assertEquals("", e.title);
@@ -274,5 +274,11 @@ public class ItemTest {
         assertEquals(3, ok.energy);
         assertEquals(5, ok.importance);
         assertEquals(5, ok.effort);
+    }
+
+    @Test
+    public void nullEmptyAndRepeatedTagsAreDropped() throws Exception {
+        Item i = Item.fromJson(new JSONObject("{\"id\":1,\"tags\":[\"a\",null,\"\",\"A\",\" b \"]}"));
+        assertEquals(Arrays.asList("a", "b"), i.tags);
     }
 }
