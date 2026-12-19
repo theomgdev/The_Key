@@ -572,7 +572,16 @@ public final class MainActivity extends Activity implements Store.Listener {
         out.putBoolean("settings", current() instanceof SettingsScreen);
     }
 
-    @Override protected void onDestroy() { if (st != null) st.unlisten(this); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        if (st != null) {
+            st.unlisten(this);
+            // The page on top was never told it went away: a running focus timer kept ticking into the old
+            // views (and kept this activity alive) after a rebuild, and an AI request kept running.
+            Screen cur = current();
+            if (cur != null) cur.onHide();
+        }
+        super.onDestroy();
+    }
 
     private void handleIntent(Intent i) {
         if (i == null) return;
