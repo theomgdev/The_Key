@@ -1208,4 +1208,14 @@ public class StoreTest extends ClockTestBase {
         assertEquals(1, Store.check(null));
         assertEquals(2, Store.check(new JSONObject("{\"app\":\"thekey\",\"v\":" + (Store.VERSION + 1) + ",\"items\":[]}")));
     }
+
+    @Test
+    public void readSkipsAByteOrderMark() throws Exception {
+        task("a");
+        File f = new File(dir, "edited.json");
+        write(f, "\uFEFF" + st.toJson().toString());
+        JSONObject o = new JSONObject(Store.read(f)); // threw "A JSONObject text must begin with '{'"
+        assertEquals(0, Store.check(o));
+        assertEquals("", Store.read(new java.io.ByteArrayInputStream(new byte[0])));
+    }
 }

@@ -175,7 +175,9 @@ public final class Store {
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-            return bo.toString("UTF-8");
+            String t = bo.toString("UTF-8");
+            // A backup saved again by a Windows editor starts with a byte order mark, which JSON rejects.
+            return t.length() > 0 && t.charAt(0) == '\uFEFF' ? t.substring(1) : t;
         } finally {
             in.close();
         }
