@@ -1105,4 +1105,64 @@ public class StoreTest extends ClockTestBase {
         assertEquals(1, h.streak);
     }
 
+    @Test
+    public void importLegacyTwiceDoesNotDuplicate() throws Exception {
+        int first = st.importLegacy(legacyDir());
+        int size = st.items.size(), lists = st.lists.length();
+        assertEquals(0, st.importLegacy(legacyDir()));
+        assertEquals(size, st.items.size());
+        assertEquals(lists, st.lists.length());
+        assertTrue(first > 0);
+        // same text twice inside one list is still imported twice
+        assertEquals(2, st.importLegacyList("Ideas_P_7", new JSONArray("[{\"text\":\"same\"},{\"text\":\"same\"}]")));
+    }
+
+    @Test
+    public void importLegacyKeepsListsThatOnlyMentionHelp() throws Exception {
+        assertEquals(0, st.importLegacyList("ℹ️ Help_P_4", new JSONArray("[{\"text\":\"Tap to add\"}]")));
+        assertEquals(0, st.importLegacyList("Help_P_4", new JSONArray("[{\"text\":\"Tap to add\"}]")));
+        assertEquals(1, st.importLegacyList("🤝 Helping others_P_8", new JSONArray("[{\"text\":\"Visit grandma\"}]")));
+        assertEquals(1, st.importLegacyList("🙏 Yardım edeceklerim_P_9", new JSONArray("[{\"text\":\"Ali\"}]")));
+        assertEquals("Helping others", list(byTitle("Visit grandma").list).getString("n"));
+    }
+
+    @Test
+    public void importLegacyNameWithUnderscores() throws Exception {
+        assertEquals(1, st.importLegacyList("📝 to_do_later_P_6", new JSONArray("[{\"text\":\"Paint\"}]")));
+        assertEquals("to_do_later", list(byTitle("Paint").list).getString("n"));
+        assertEquals(1, st.importLegacyList("🎯 My_Goals_A_T_R_B_P_0", new JSONArray("[{\"text\":\"G\",\"time\":\"5\"}]")));
+        assertEquals(Item.GOAL, byTitle("G").kind);
+    }
+
+    @Test
+    public void importLegacyTurkishUpperCaseNames() throws Exception {
+        java.util.Locale saved = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.ENGLISH);
+            st.importLegacyList("🧊 BENİ BİTİRENLER_P_2", new JSONArray("[{\"text\":\"a\"}]"));
+            st.importLegacyList("📏 KURALLARIM_P_3", new JSONArray("[{\"text\":\"b\"}]"));
+            assertEquals("turnoffs", byTitle("a").list);
+            assertEquals("rules", byTitle("b").list);
+        } finally {
+            java.util.Locale.setDefault(saved);
+        }
+    }
+
+    @Test
+    public void importLegacyStringBooleansAndOddFiles() throws Exception {
+        // Sketchware maps often store booleans and numbers as strings
+        assertEquals(1, st.importLegacyList("🎯 Goals_A_T_R_B_P_0",
+                new JSONArray("[{\"text\":\"G\",\"isChecked\":\"true\",\"time\":10,\"date\":\"not a date\"}]")));
+        Item g = byTitle("G");
+        assertEquals(Item.DONE, g.status);
+        assertEquals(Item.H_10Y, g.horizon);
+        assertEquals(now, g.created);
+        File ld = new File(tmp.getRoot(), "odd");
+        write(new File(ld, "empty_P_1.json"), "");
+        write(new File(ld, "object_P_2.json"), "{\"text\":\"x\"}");
+        write(new File(ld, "numbers_P_3.json"), "[1,2,3]");
+        new File(ld, "folder.json").mkdirs();
+        write(new File(ld, ".json"), "[{\"text\":\"no name\"}]");
+        st.importLegacy(ld); // never throws
+    }
 }

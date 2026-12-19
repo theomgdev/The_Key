@@ -514,21 +514,31 @@ public final class Store {
     }
 
     public int importLegacyList(String base, JSONArray arr) {
+        // "<emoji> <name>_<flags>_<n>": the flags and the number are the trailing parts, so a
+        // name with "_" in it ("to_do") keeps its full name.
         String[] parts = base.split("_");
-        String title = parts[0].trim();
-        boolean goals = Arrays.asList(parts).contains("T");
-        String lower = title.toLowerCase(java.util.Locale.getDefault());
-        if (lower.contains("help") || lower.contains("yardım")) return 0; // obsolete help list
+        int end = parts.length;
+        while (end > 1 && parts[end - 1].matches("[ATRBP]|\\d+")) end--;
+        boolean goals = Arrays.asList(parts).subList(end, parts.length).contains("T");
+        StringBuilder nm = new StringBuilder(parts[0]);
+        for (int k = 1; k < end; k++) nm.append('_').append(parts[k]);
+        String title = nm.toString().trim();
         String emoji = "";
         int sp = title.indexOf(' ');
         if (sp > 0 && sp <= 4) { emoji = title.substring(0, sp); title = title.substring(sp + 1); }
+        // Both lowercases: in a Turkish locale "HELP" is fine but "İ"/"I" differ from English.
+        String lower = title.toLowerCase(java.util.Locale.ROOT) + " " + title.toLowerCase(new java.util.Locale("tr", "TR"));
+        // Only the built-in help list is obsolete; a list of the user's own named "Helping others" is kept.
+        String bare = title.toLowerCase(java.util.Locale.ROOT);
+        boolean helpWord = lower.contains("help") || lower.contains("yardım") || lower.contains("yardim");
+        if (bare.equals("help") || bare.equals("yardım") || bare.equals("yardim") || (helpWord && emoji.startsWith("ℹ"))) return 0;
         String key;
         if (lower.contains("turn-on") || lower.contains("heyecan")) key = "turnons";
         else if (lower.contains("turn-off") || lower.contains("söndür") || lower.contains("bitir")) key = "turnoffs";
         else if (lower.contains("rule") || lower.contains("kural")) key = "rules";
         else key = "l" + Math.abs(title.hashCode());
         if (!goals) ensureList(key, key.startsWith("l") ? title : "", emoji.length() > 0 ? emoji : "📌");
-        int n = 0;
+        int n = 0, before = items.size();
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.optJSONObject(i);
             if (o == null) continue;
@@ -536,6 +546,7 @@ public final class Store {
             it.title = o.optString("text", "").trim();
             if (it.title.length() == 0) continue;
             it.created = parseIso(o.optString("date", ""));
+            if (legacyHas(before, goals ? Item.GOAL : Item.NOTE, key, it.title, it.created)) continue; // imported before
             if (goals) {
                 it.kind = Item.GOAL;
                 it.why = o.optString("reason", "");
@@ -554,6 +565,15 @@ public final class Store {
             n++;
         }
         return n;
+    }
+
+    /** Importing again (Settings, or a second try) must not double every list. */
+    private boolean legacyHas(int upTo, int kind, String list, String title, long created) {
+        for (int k = 0; k < upTo; k++) {
+            Item x = items.get(k);
+            if (x.kind == kind && x.title.equals(title) && (kind == Item.GOAL || list.equals(x.list)) && (created == 0 || x.created == created)) return true;
+        }
+        return false;
     }
 
     /** Legacy dates look like 2023-06-20T21:54:05Z; the Z means UTC, not local time. */
