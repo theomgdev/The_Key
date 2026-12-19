@@ -22,7 +22,12 @@ public final class Sheet {
 
     private Sheet(FrameLayout host) {
         this.host = host;
-        root = new FrameLayout(U.ctx);
+        // While the close animation runs, the sheet swallows every touch so a second tap on a
+        // button (Delete, Replace, a menu action) can't run its action twice.
+        root = new FrameLayout(U.ctx) {
+            @Override public boolean onInterceptTouchEvent(MotionEvent e) { return closing || super.onInterceptTouchEvent(e); }
+            @Override public boolean onTouchEvent(MotionEvent e) { return closing || super.onTouchEvent(e); }
+        };
         View scrim = new View(U.ctx);
         scrim.setBackgroundColor(T.scrim);
         scrim.setContentDescription(U.s(com.cahitkarahan.thekey.R.string.close));

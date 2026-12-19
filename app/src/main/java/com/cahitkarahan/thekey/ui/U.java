@@ -275,6 +275,7 @@ public final class U {
         c.setMinHeight(dp(36));
         c.setPadding(dp(14), dp(7), dp(14), dp(7));
         bg(c, round(on ? T.accent : T.surface2, 18, on ? 0 : T.line));
+        c.setSelected(on); // TalkBack says "selected"; colour alone doesn't tell
         if (r != null) tap(c, 18, r);
         return c;
     }

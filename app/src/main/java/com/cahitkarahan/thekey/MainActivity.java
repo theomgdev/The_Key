@@ -101,12 +101,17 @@ public final class MainActivity extends Activity implements Store.Listener {
         // A restart (theme, language, system change) passes the tab it came from in the intent.
         int start = b != null ? b.getInt("tab", 0) : getIntent().getIntExtra("tab", 0);
         showTab(start >= 0 && start < tabs.length ? start : 0);
+        if (st.recovered != 0) {
+            // Tell the person once; the store object outlives this activity.
+            snack(getString(st.recovered == 1 ? R.string.data_restored : R.string.data_unreadable), null, null);
+            st.recovered = 0;
+        }
         if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
         else if (b != null ? b.getBoolean("settings") : fresh && getIntent().getBooleanExtra("settings", false)) {
             getIntent().removeExtra("settings");
             push(new SettingsScreen());
         }
-        if (BuildConfig.DEBUG) debugScreen(getIntent());
+        if (BuildConfig.DEBUG && b == null) debugScreen(getIntent());
         if (fresh) handleIntent(getIntent());
         Alarms.schedule(this);
         if (Build.VERSION.SDK_INT >= 33) registerBack();
@@ -302,6 +307,8 @@ public final class MainActivity extends Activity implements Store.Listener {
     }
 
     public void push(Screen s) {
+        View v = page.getChildAt(0);
+        current().scrollY = v instanceof ScrollView ? v.getScrollY() : 0; // restored on the way back
         current().onHide();
         stack.add(s);
         show(s, true);
@@ -310,7 +317,12 @@ public final class MainActivity extends Activity implements Store.Listener {
     public void pop() {
         if (stack.isEmpty()) return;
         stack.remove(stack.size() - 1).onHide();
-        show(current(), true);
+        final Screen back = current();
+        show(back, true);
+        final View v = page.getChildAt(0);
+        if (back.scrollY > 0 && v instanceof ScrollView) {
+            v.post(new Runnable() { @Override public void run() { v.scrollTo(0, back.scrollY); } });
+        }
     }
 
     private void show(Screen s, boolean say) {
@@ -415,13 +427,14 @@ public final class MainActivity extends Activity implements Store.Listener {
     /** Toggles an item done with undo and a small celebration. */
     public void toggleDone(final Item it, View from) {
         final boolean done = it.status != Item.DONE && !(it.kind == Item.HABIT && st.doneToday(it));
+        final boolean wasKey = it.key; // complete() clears the flag on tasks
         st.complete(it, done);
         if (done) {
             celebrate(from);
-            String msg = it.key ? getString(R.string.done_key) : it.kind == Item.HABIT && it.streak > 1 && Prefs.streaks()
+            String msg = wasKey ? getString(R.string.done_key) : it.kind == Item.HABIT && it.streak > 1 && Prefs.streaks()
                     ? getString(R.string.done_streak, it.streak) : getString(R.string.done_one);
             snack(msg, getString(R.string.undo), new Runnable() {
-                @Override public void run() { st.complete(it, false); st.changed(); }
+                @Override public void run() { st.complete(it, false); if (wasKey) it.key = true; st.changed(); }
             });
         }
         st.changed();
@@ -529,6 +542,8 @@ public final class MainActivity extends Activity implements Store.Listener {
         Prefs.put(Prefs.LAST_OPEN, Dates.now());
         if (last != 0 && Dates.startOfDay(last) != Dates.today()) newDay();
         nextMidnight();
+        // Notifications may have been allowed in system settings while we were away.
+        if (current() instanceof SettingsScreen) refresh(current());
     }
 
     private void newDay() {
@@ -622,10 +637,11 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     private void firstRunImports() {
         if (Prefs.b(Prefs.LEGACY_DONE, false)) return;
-        Prefs.put(Prefs.LEGACY_DONE, true);
         try {
             java.io.File dir = getExternalFilesDir(null);
-            if (dir != null && st.importLegacy(dir) > 0) { Prefs.put(Prefs.ONBOARDED, true); App.save(this); }
+            if (dir == null) return; // storage not mounted yet: try again on the next start
+            Prefs.put(Prefs.LEGACY_DONE, true);
+            if (st.importLegacy(dir) > 0) { Prefs.put(Prefs.ONBOARDED, true); App.save(this); }
         } catch (Throwable ignored) { }
     }
 

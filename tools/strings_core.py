@@ -1,5 +1,7 @@
 # key: (en, tr)
 S = {
+"data_restored": ("Your data file was damaged. The last good backup was restored.", "Veri dosyan bozulmuştu. Son sağlam yedek geri yüklendi."),
+"data_unreadable": ("Your data could not be read. A copy was kept as thekey.json.bad.", "Verilerin okunamadı. Bir kopyası thekey.json.bad olarak saklandı."),
 "app_name": ("The Key", "The Key"),
 "widget_name": ("Today's Key", "Bugünün Anahtarı"),
 "tab_today": ("Today", "Bugün"),

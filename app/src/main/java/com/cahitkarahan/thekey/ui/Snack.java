@@ -20,6 +20,7 @@ public final class Snack {
         U.elevate(bar, 8);
         bar.setMinimumHeight(U.dp(48));
         TextView t = U.tv(text, T.SMALL, T.dark ? 0xFF14110A : 0xFFF6F1E7);
+        U.ell(t, 3); // a very long title must not grow the bar over the page
         bar.addView(t, U.weight(1));
         final Runnable hide = new Runnable() {
             @Override public void run() {
@@ -39,7 +40,11 @@ public final class Snack {
             b.setMinHeight(U.dp(48));
             b.setMinWidth(U.dp(48));
             U.tap(b, 10, new Runnable() {
-                @Override public void run() { if (onAction != null) onAction.run(); hide.run(); }
+                @Override public void run() {
+                    if (current != bar) return; // already fading out: a second tap must not undo twice
+                    if (onAction != null) onAction.run();
+                    hide.run();
+                }
             });
             bar.addView(b);
         }
