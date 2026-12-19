@@ -3,6 +3,7 @@
 #   python3 tools/genstrings.py
 
 S = {
+"set_import_newer": ("This backup is from a newer version of The Key. Update the app, then import it.", "Bu yedek The Key'in daha yeni bir sürümünden. Önce uygulamayı güncelle, sonra içe aktar."),
     # ---- Settings ----
     "set_title": ("Settings", "Ayarlar"),
     "set_sub": ("Make The Key yours", "The Key'i kendine göre ayarla"),

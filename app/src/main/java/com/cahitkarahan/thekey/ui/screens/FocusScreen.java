@@ -50,6 +50,8 @@ public final class FocusScreen extends Screen {
     private static final String STOP = "M7 7H17V17H7Z";
     /** Per-day focus minutes live in store meta as "fm" + yyyy-mm-dd. */
     private static final String META = "fm";
+    /** The running session, so a process killed in the background does not lose it (see persist()). */
+    private static final String SAVED = "focus_session";
 
     // ---- the one session (survives rebuilds) ----
     private static long sid;
@@ -69,6 +71,7 @@ public final class FocusScreen extends Screen {
 
     /** Resumes the running session for the same item; anything else starts fresh. */
     public static FocusScreen forItem(Item it) {
+        if (sid == 0) restore(); // a fresh process: pick up a session the system cut short
         if (sid != it.id || phase == IDLE || phase == BREAK_OVER) reset(it);
         return new FocusScreen(it);
     }
@@ -82,6 +85,30 @@ public final class FocusScreen extends Screen {
 
     @Override public String title() { return U.s(R.string.fo_title); }
 
+    /**
+     * The statics die with the process, which Android may kill while the app sits in the background
+     * with a timer running. Keep the session in prefs, with the end as wall time (elapsedRealtime
+     * restarts after a reboot), so opening focus on the same item again resumes or finishes it.
+     */
+    private static void persist() {
+        boolean live = phase == RUN || phase == PAUSE || phase == BREAK;
+        Prefs.put(SAVED, live ? sid + "," + phase + "," + (System.currentTimeMillis() + remaining()) + "," + left + "," + total + "," + lenMin : "");
+    }
+
+    private static void restore() {
+        String[] p = Prefs.s(SAVED, "").split(",");
+        if (p.length != 6) return;
+        try {
+            long end = Long.parseLong(p[2]);
+            left = Long.parseLong(p[3]);
+            total = Long.parseLong(p[4]);
+            lenMin = Integer.parseInt(p[5]);
+            endAt = now() + Math.max(0, Math.min(total, end - System.currentTimeMillis()));
+            phase = Integer.parseInt(p[1]);
+            sid = Long.parseLong(p[0]);
+        } catch (NumberFormatException e) { phase = IDLE; sid = 0; }
+    }
+
     private static long now() { return SystemClock.elapsedRealtime(); }
 
     private static long remaining() {
@@ -92,6 +119,7 @@ public final class FocusScreen extends Screen {
 
     @Override public View build() {
         h.removeCallbacks(tick);
+        persist(); // every phase change redraws the page
         LinearLayout col = U.v();
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         U.pad(col, 24, 4, 24, 40);
@@ -140,7 +168,10 @@ public final class FocusScreen extends Screen {
         f.addView(ring, new FrameLayout.LayoutParams(U.MP, U.MP));
         LinearLayout mid = U.v();
         mid.setGravity(Gravity.CENTER);
-        timeView = U.tv(clock(remaining()), size >= 240 ? 56 : 46, T.text);
+        timeView = U.tv(clock(remaining()), 0, T.text);
+        // dp, not sp: at a large font scale "25:00" in sp no longer fits the fixed ring and wraps
+        timeView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, (size >= 240 ? 56 : 46) * (total >= 60 * MIN ? 0.8f : 1f));
+        timeView.setMaxLines(1);
         timeView.setGravity(Gravity.CENTER);
         timeView.setTypeface(Build.VERSION.SDK_INT >= 16 ? Typeface.create("sans-serif-light", Typeface.NORMAL) : U.regular);
         if (Build.VERSION.SDK_INT >= 21) tabular(timeView);
@@ -182,14 +213,16 @@ public final class FocusScreen extends Screen {
         LinearLayout r = U.h();
         r.setGravity(Gravity.CENTER);
         for (final int m : LENGTHS) {
-            r.addView(U.chip(Fmt.minutes(m), m == lenMin, new Runnable() {
+            TextView c = U.chip(Fmt.minutes(m), m == lenMin, new Runnable() {
                 @Override public void run() {
                     lenMin = m;
                     Prefs.put(Prefs.FOCUS_MIN, m);
                     total = left = m * MIN;
                     refresh();
                 }
-            }), U.lp(U.WC, U.WC, 4, 0, 4, 0));
+            });
+            c.setSelected(m == lenMin); // TalkBack says which length is set
+            r.addView(c, U.lp(U.WC, U.WC, 4, 0, 4, 0));
         }
         r.setContentDescription(U.s(R.string.fo_length));
         col.addView(r, U.lp(U.WC, U.WC, 0, 0, 0, 18));
@@ -390,15 +423,20 @@ public final class FocusScreen extends Screen {
     private int focusedMin() { return (int) ((total - remaining()) / MIN); }
 
     private void confirmStop() {
-        final int min = focusedMin();
+        int shown = focusedMin();
         final Sheet s = a.sheet();
         s.add(U.title(U.s(R.string.fo_stop_q), T.H2), U.lp(U.MP, U.WC, 4, 4, 4, 14));
-        s.add(U.button(min >= 1 ? U.s(R.string.fo_stop_save, Fmt.minutes(min)) : U.s(R.string.fo_stop), 0, new Runnable() {
+        s.add(U.button(shown >= 1 ? U.s(R.string.fo_stop_save, Fmt.minutes(shown)) : U.s(R.string.fo_stop), 0, new Runnable() {
             @Override public void run() {
+                if (!s.isOpen()) return; // a double tap would pop the page under this one and save twice
                 s.dismiss();
+                // the timer may have run out (and saved its minutes) while this sheet was up
+                if (phase != RUN && phase != PAUSE) return;
+                int min = focusedMin(); // the timer kept running while the sheet was open
                 h.removeCallbacks(tick);
                 keepOn(false);
                 phase = IDLE;
+                persist();
                 a.pop();
                 if (min >= 1) {
                     addSpent(min);
@@ -455,6 +493,7 @@ public final class FocusScreen extends Screen {
         h.removeCallbacks(tick);
         keepOn(false);
         phase = IDLE;
+        persist();
         return false;
     }
 

@@ -24,9 +24,17 @@ public final class Fmt {
         return DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(day));
     }
 
+    /** Weekday, day and month in the order the locale uses ("Saturday, December 19" in the US, "19 Aralık Cumartesi"). */
     public static String longDate(long t) {
-        return new SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(new Date(t));
+        String f = "EEEE, d MMMM";
+        if (android.os.Build.VERSION.SDK_INT >= 18) {
+            try { f = best(); } catch (Throwable ignored) { }
+        }
+        return new SimpleDateFormat(f, Locale.getDefault()).format(new Date(t));
     }
+
+    @android.annotation.TargetApi(18)
+    private static String best() { return android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"); }
 
     public static String time(long t) {
         return android.text.format.DateFormat.getTimeFormat(U.ctx).format(new Date(t));
@@ -88,7 +96,11 @@ public final class Fmt {
         return r;
     }
 
-    public static String pct(double p) { return Math.round(p * 100) + "%"; }
+    /** Turkish puts the sign first (%50); English after (50%). */
+    public static String pct(double p) {
+        long n = Math.round(p * 100);
+        return "tr".equals(Locale.getDefault().getLanguage()) ? "%" + n : n + "%";
+    }
 
     public static String num(double v) {
         if (v == Math.floor(v) && Math.abs(v) < 1e12) return String.valueOf((long) v);

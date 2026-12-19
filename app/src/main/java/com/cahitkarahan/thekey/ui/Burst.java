@@ -37,7 +37,9 @@ public final class Burst extends View {
         int[] a = new int[2], h = new int[2];
         from.getLocationInWindow(a);
         host.getLocationInWindow(h);
-        final Burst b = new Burst(host.getContext(), a[0] - h[0] + from.getWidth() / 2f, a[1] - h[1] + from.getHeight() / 2f);
+        // The burst is laid out inside the host's padding (insets), so measure from there.
+        final Burst b = new Burst(host.getContext(), a[0] - h[0] - host.getPaddingLeft() + from.getWidth() / 2f,
+                a[1] - h[1] - host.getPaddingTop() + from.getHeight() / 2f);
         host.addView(b, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 

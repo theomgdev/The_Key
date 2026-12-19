@@ -31,14 +31,16 @@ public final class Repeat {
         }
         if (r.startsWith("m:")) {
             Calendar c = Dates.cal(day);
-            int want = parse(r.substring(2), 1);
+            int want = Math.max(1, parse(r.substring(2), 1));
             int max = c.getActualMaximum(Calendar.DAY_OF_MONTH);
             return c.get(Calendar.DAY_OF_MONTH) == Math.min(want, max);
         }
         if (r.equals("y")) {
             if (anchor == 0) return false;
             Calendar a = Dates.cal(anchor), c = Dates.cal(day);
-            return a.get(Calendar.MONTH) == c.get(Calendar.MONTH) && a.get(Calendar.DAY_OF_MONTH) == c.get(Calendar.DAY_OF_MONTH);
+            // Born on Feb 29: Feb 28 in the other years (it never came round, and next() fell back to tomorrow).
+            int want = Math.min(a.get(Calendar.DAY_OF_MONTH), c.getActualMaximum(Calendar.DAY_OF_MONTH));
+            return a.get(Calendar.MONTH) == c.get(Calendar.MONTH) && c.get(Calendar.DAY_OF_MONTH) == want;
         }
         return false;
     }

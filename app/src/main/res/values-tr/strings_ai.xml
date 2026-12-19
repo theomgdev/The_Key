@@ -23,6 +23,11 @@
     <string name="ai_err_denied">Erişim reddedildi. Anahtarını ve planını kontrol et.</string>
     <string name="ai_err_not_found">Bulunamadı. Adresi ve model adını kontrol et.</string>
     <string name="ai_err_busy">Yapay zekâ servisi şu an yoğun. Birazdan tekrar dene.</string>
+    <string name="ai_err_url">Sunucu adresi doğru görünmüyor. https:// ile başlamalı.</string>
+    <string name="ai_err_cut">Cevap bitmeden kesildi. Tekrar dene.</string>
+    <string name="ai_url_invalid">Adresi https:// ile başlat (kendi ağındaki bir sunucu için http://).</string>
+    <string name="ai_url_cleartext">Düz http: anahtarın ve verilerin internette şifresiz gider. Bu sunucu kendi ağında değilse https:// kullan.</string>
+    <string name="ai_old_android">Bu Android sürümü, çevrim içi yapay zekâ servislerinin istediği güvenli bağlantıyı kuramıyor. Kendi ağındaki bir sunucu http:// ile yine çalışır.</string>
     <string name="ai_err_generic">Bir şeyler ters gitti (%1$s). Tekrar dene.</string>
     <string name="ai_editor_title">Yapay zekâyla şekillendir</string>
     <string name="ai_make_smart">SMART yap</string>
@@ -135,8 +140,8 @@
         <item quantity="other">%d değişiklik yapıldı</item>
     </plurals>
     <plurals name="ai_sorted_areas">
-        <item quantity="one">%d öge bir hayat alanına yerleşti</item>
-        <item quantity="other">%d öge hayat alanlarına yerleşti</item>
+        <item quantity="one">%d öğe bir hayat alanına yerleşti</item>
+        <item quantity="other">%d öğe hayat alanlarına yerleşti</item>
     </plurals>
     <string-array name="ai_examples">
         <item>Belirsiz bir isteği SMART bir hedefe çevir</item>

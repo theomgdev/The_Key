@@ -103,10 +103,13 @@ public final class Dates {
             int d = Integer.parseInt(s.substring(8, 10));
             Calendar c = Calendar.getInstance();
             c.clear();
-            c.set(y, m - 1, d, 0, 0, 0);
+            c.set(y, m - 1, 1, 0, 0, 0);
+            // Calendar is lenient: 2026-02-31 would quietly become March 3rd.
+            if (m < 1 || m > 12 || d < 1 || d > c.getActualMaximum(Calendar.DAY_OF_MONTH)) return 0;
+            c.set(Calendar.DAY_OF_MONTH, d);
             if (s.length() >= 16 && (s.charAt(10) == 'T' || s.charAt(10) == ' ')) {
-                c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(s.substring(11, 13)));
-                c.set(Calendar.MINUTE, Integer.parseInt(s.substring(14, 16)));
+                int h = Integer.parseInt(s.substring(11, 13)), mi = Integer.parseInt(s.substring(14, 16));
+                if (h < 24 && mi < 60) { c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, mi); }
             }
             return c.getTimeInMillis();
         } catch (Exception e) {

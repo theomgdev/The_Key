@@ -9,7 +9,7 @@ package com.cahitkarahan.thekey.ai;
  */
 public final class AiException extends Exception {
     public static final int NETWORK = 0, CANCELLED = -1, BAD_RESPONSE = -2, NO_KEY = -3,
-            TIMEOUT = -4, NO_MODEL = -5, BLOCKED = -6;
+            TIMEOUT = -4, NO_MODEL = -5, BLOCKED = -6, BAD_URL = -7, CUT_OFF = -8;
 
     private static final long serialVersionUID = 1L;
 
@@ -38,6 +38,8 @@ public final class AiException extends Exception {
             case TIMEOUT: case 408: case 504: return "The AI service took too long to answer";
             case NO_MODEL: return "Choose a model first";
             case BLOCKED: return "The AI service refused to answer (safety filter)";
+            case BAD_URL: return "Invalid server address";
+            case CUT_OFF: return "The answer was cut off";
             case 400: case 422: return "The request was rejected (check the model name and settings)";
             case 401: return "The API key was rejected";
             case 402: return "Out of credit";

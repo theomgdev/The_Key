@@ -17,6 +17,8 @@ public final class T {
     public static int bg, surface, surface2, line, text, muted, faint, accent, accentDeep, onAccent,
             teal, coral, sky, violet, scrim;
 
+    // "faint" carries real text too (tips, notes, hints), so it stays near 4.5:1 on cards in both themes.
+
     /** Text sizes in sp. */
     public static final float H1 = 26, H2 = 20, H3 = 17, BODY = 15, SMALL = 13, TINY = 11;
 
@@ -26,14 +28,14 @@ public final class T {
         dark = mode == MODE_DARK || mode == MODE_AMOLED || (mode == MODE_SYSTEM && (sysDark || Build.VERSION.SDK_INT < 29));
         if (dark) {
             bg = 0xFF0E1116; surface = 0xFF161B22; surface2 = 0xFF1E242D; line = 0xFF2A313B;
-            text = 0xFFECE7DD; muted = 0xFF9AA3AE; faint = 0xFF5C6570;
+            text = 0xFFECE7DD; muted = 0xFF9AA3AE; faint = 0xFF7B8490;
             accent = 0xFFE0B04A; accentDeep = 0xFFB7862B; onAccent = 0xFF14110A;
             teal = 0xFF3CC6B0; coral = 0xFFF0715F; sky = 0xFF7AA2F7; violet = 0xFFB69CFF;
             scrim = 0xB3000000;
             if (mode == MODE_AMOLED) { bg = 0xFF000000; surface = 0xFF0B0D10; surface2 = 0xFF14181D; line = 0xFF22282F; }
         } else {
             bg = 0xFFF6F1E7; surface = 0xFFFFFDF8; surface2 = 0xFFEFE8DA; line = 0xFFE2D8C6;
-            text = 0xFF1D1B17; muted = 0xFF6D675C; faint = 0xFFA49C8D;
+            text = 0xFF1D1B17; muted = 0xFF6D675C; faint = 0xFF7A7367;
             accent = 0xFFB7862B; accentDeep = 0xFF8E6519; onAccent = 0xFFFFFFFF;
             teal = 0xFF1E9E8A; coral = 0xFFD2553F; sky = 0xFF3F6FD8; violet = 0xFF7A5AE0;
             scrim = 0x80000000;

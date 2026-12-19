@@ -1,0 +1,45 @@
+The Key, tek bir fikir üzerine kurulu sakin bir hedef ve yapılacaklar uygulaması: istediğin hayattan başla, sonra bugünü apaçık yap.
+
+Önce hedefler gelir. 1, 3, 5 ve 10 yıl sonra ne istediğini yaz, her hedefe bir neden ve o yolda olacağın kişiyi ekle, görevlerini de hizmet ettikleri hedeflere bağla. Her günün bir Anahtar görevi vardır: geri kalan her şeyi kolaylaştıran o tek iş. Bugün ekranının en üstünde durur; altında kısa bir odak listesi, geri kalan her şey ise sen isteyene kadar gözden uzak.
+
+Hedef belirleme yöntemi Jim Rohn'un öğretisinden ilham alır; özellikler de davranış araştırmalarının iş bitirme hakkında söylediklerine dayanır.
+
+BUGÜN VE GÖREVLER
+• Anahtar görev ve kısa bir odak listesi (3, 5, 7 ya da 10 madde)
+• Türkçe ya da İngilizce doğal dille hızlı ekleme: "annemi ara yarın 18:00 #aile !2 ~15dk" günü, saati, hayat alanını, önceliği ve süreyi birlikte ayarlar
+• İlerlemesi üst göreve yansıyan adımlar ve alt görevler
+• Her göreve ya da alışkanlığa "… olduğunda … yapacağım" planları
+• Odak zamanlayıcısı, görev başına hatırlatıcılar ve akşamları "yarını bu akşamdan planla" dürtüsü
+• Geciken görevler için kırmızı bir duvar yerine yeniden planla, küçült ya da bırak seçenekleri
+• İsteğe bağlı solan görevler: ihmal edilen görevler yavaş yavaş solar ve göz atıp geri getirebileceğin bir mezarlığa taşınır (varsayılan olarak kapalı)
+• Bugünün Anahtar görevini ve odak listesini gösteren ana ekran widget'ı
+• Herhangi bir uygulamadan metin paylaşarak görev ekleme
+
+HEDEFLER
+• Dokuz hayat alanında 1, 3, 5 ve 10 yıllık ufuklar
+• Neden, Kim olacağım, S.M.A.R.T. alanları ve ölçülebilir ilerleme (ör. 3 / 12 kitap)
+• WOOP: dilek, sonuç, engel, plan
+
+ALIŞKANLIKLAR, GÖRÜNÜMLER VE BAKIŞ
+• Her gün, hafta içi, birkaç günde bir, haftalık, aylık ya da yıllık alışkanlıklar ve affedici seriler: kaçırılan bir gün seriyi sıfırlamaz, yalnızca duraklatır ("iki kez üst üste kaçırma")
+• Puanı şeffaf akıllı sıralama, güne göre görünüm, Eisenhower matrisi, hedefe ve alana göre görünümler ve 14 hazır sıralama
+• Pusula listeleri: Heyecanlandıranlar, Söndürenler, Kurallar ve öğütler
+• Haftalık bakış ve pazartesileri ile ayın ilk günü yeni başlangıç hatırlatmaları
+
+İSTEĞE BAĞLI YAPAY ZEKÂ, KENDİ ANAHTARINLA
+Yapay zekâ varsayılan olarak kapalıdır ve uygulama onsuz da eksiksizdir. Açarsan sağlayıcıyı sen seçersin (OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Together, Perplexity, yerel bir Ollama ya da LM Studio sunucusu veya OpenAI uyumlu herhangi bir API) ve kendi API anahtarını girersin. İstekler telefonundan doğrudan o sağlayıcıya gider; arada bize ait bir sunucu yoktur. Asistan bir görevi S.M.A.R.T. yapabilir, adımlara bölebilir, süresini tahmin edebilir, görevlerini tarif ettiğin herhangi bir ölçüte göre sıralayabilir, görevleri hayat alanlarına yerleştirebilir, haftalık bakışında yardım edebilir ve sohbetle görevleri düzenleyebilir. Sohbette önerilen değişiklikler önce onayına sunulur; tek dokunuşluk yardımcılarda Geri al vardır.
+
+GİZLİ VE MİNİK
+• Hesap yok, reklam yok, analiz yok, izleme yok, çökme raporlama servisi yok
+• Verilerin telefonunda, dönüşümlü yerel yedeklerle JSON olarak durur; istediğin zaman dışa ve içe aktarabilirsin
+• Seçtiğin yapay zekâ sağlayıcısı dışında internet gerekmez
+• Ücretsiz ve açık kaynak (MIT), üçüncü taraf kütüphane yok; uygulamanın tamamı birkaç yüz kilobayt
+• Android 4.0 ve üzerinde çalışır
+• Türkçe ve İngilizce, Ayarlar'dan değiştirilebilir
+• Temalar: Gece Bronzu (koyu), Parşömen (açık), AMOLED siyahı ve Android 12+ cihazlarda Material You renkleri
+
+The Key 1.x'ten mi geliyorsun? Ayarlar → The Key 1.x'ten aktar ile eski hedeflerini ve listelerini getirebilirsin.
+
+Kaynak kod, wiki ve tartışmalar: https://github.com/theomgdev/The_Key
+
+The Key bağımsız bir projedir; Jim Rohn ya da mirasıyla bir bağı yoktur ve onlar tarafından desteklenmez.

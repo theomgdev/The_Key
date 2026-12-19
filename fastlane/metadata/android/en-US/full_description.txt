@@ -1,0 +1,45 @@
+The Key is a calm goal and to-do app built around one idea: start from the life you want, then make today obvious.
+
+Goals come first. Write down what you want in 1, 3, 5 and 10 years, give each goal a reason (why) and the person you'll become by pursuing it, and hang your tasks off the goals they serve. Every day has one Key task: the one thing that makes the rest easier. It sits at the top of Today, with a short focus list underneath and everything else out of sight until you ask for it.
+
+The goal-setting method is inspired by Jim Rohn's teaching, and the features follow what behavioural research says about actually getting things done.
+
+TODAY AND TASKS
+• The Key task and a short focus list (3, 5, 7 or 10 items)
+• Quick add in plain English or Turkish: "call mom tomorrow 6pm #family !2 ~15m" sets the day, time, life area, priority and estimate
+• Steps and sub-tasks with progress that rolls up
+• "When … I will …" plans (implementation intentions) on any task or habit
+• Focus timer, per-task reminders and an evening "plan tomorrow tonight" nudge
+• Overdue tasks offer reschedule, shrink or let go, never a red wall
+• Optional fading tasks: neglected tasks slowly fade into a graveyard you can review and restore (off by default)
+• Home-screen widget with today's Key task and focus list
+• Share text from any app to add it as a task
+
+GOALS
+• Horizons of 1, 3, 5 and 10 years across nine life areas
+• Why, Who I become, S.M.A.R.T. fields and a measurable progress number (e.g. 3 / 12 books)
+• WOOP: wish, outcome, obstacle, plan
+
+HABITS, VIEWS AND REVIEW
+• Habits every day, on weekdays, every few days, weekly, monthly or yearly, with forgiving streaks: one missed day pauses the streak instead of zeroing it ("never miss twice")
+• Smart order with a transparent score, a By day view, the Eisenhower matrix, by goal and by area, plus 14 built-in sort orders
+• Compass lists: Turn-ons, Turn-offs and Rules & advice
+• Weekly review and fresh-start prompts on Mondays and the first of the month
+
+OPTIONAL AI, WITH YOUR OWN KEY
+AI is off by default and the app is complete without it. If you turn it on, you choose the provider (OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Together, Perplexity, a local Ollama or LM Studio server, or any OpenAI-compatible API) and paste your own API key. Requests go straight from your phone to that provider; there is no server of ours in between. The assistant can make a task S.M.A.R.T., break it into steps, estimate it, sort your tasks by any criterion you describe, put tasks into life areas, help with your weekly review, and edit tasks through chat. Changes proposed in the chat are shown for your approval first; one-tap helpers come with Undo.
+
+PRIVATE AND TINY
+• No account, no ads, no analytics, no tracking, no crash-reporting service
+• Your data stays on your phone as JSON with rotating local backups; export and import it any time
+• No internet needed, except for the AI provider you choose
+• Free and open source (MIT), with zero third-party libraries; the whole app is a few hundred kilobytes
+• Runs on Android 4.0 and newer
+• English and Turkish, switchable in Settings
+• Themes: Midnight Brass (dark), Parchment (light), AMOLED black, and Material You colors on Android 12+
+
+Coming from The Key 1.x? Settings → Import from The Key 1.x brings your old goals and lists across.
+
+Source code, wiki and discussions: https://github.com/theomgdev/The_Key
+
+The Key is an independent project and is not affiliated with or endorsed by Jim Rohn or his estate.

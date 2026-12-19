@@ -10,6 +10,9 @@ import com.cahitkarahan.thekey.core.Store;
  * goals and tasks), and rebuilding keeps the code small and the state obviously right.
  */
 public abstract class Screen {
+    /** Scroll position kept while another page is on top of this one. */
+    public int scrollY;
+
     public MainActivity a;
     public Store st;
 

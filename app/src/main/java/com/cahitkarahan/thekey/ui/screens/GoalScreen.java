@@ -39,7 +39,9 @@ import java.util.List;
 public final class GoalScreen extends Screen {
     private final long id;
     private Item g;
-    private boolean showDone, refocus;
+    private boolean showDone, refocus, reorder;
+    /** An upward chevron; kept here so the shared icon set stays untouched. */
+    private static final String UP = "M5 15L12 8L19 15";
     private String draft = "";
     private View ringView;
 
@@ -171,7 +173,7 @@ public final class GoalScreen extends Screen {
 
         if (g.status == Item.OPEN && p >= 1) {
             // everything is done: invite the moment instead of marking it silently
-            c.addView(U.tv(U.s(R.string.g_all_done), T.SMALL, T.teal), U.lp(U.MP, U.WC, 0, 12, 0, 6));
+            c.addView(U.tv(U.s(g.target > 0 ? R.string.g_target_hit : R.string.g_all_done), T.SMALL, T.teal), U.lp(U.MP, U.WC, 0, 12, 0, 6));
             c.addView(U.button(U.s(R.string.g_mark_achieved), 0, new Runnable() { @Override public void run() { achieve(); } }),
                     U.lp(U.MP, U.WC));
         } else if (g.status == Item.OPEN && p >= 0.7) {
@@ -246,9 +248,12 @@ public final class GoalScreen extends Screen {
         s.add(f, U.lp(U.MP, U.WC, 0, 12, 0, 0));
         final Runnable save = new Runnable() {
             @Override public void run() {
+                if (!s.isOpen()) return; // a double tap on Save would log the amount twice
                 double v;
                 try { v = Double.parseDouble(f.getText().toString().trim().replace(',', '.')); }
-                catch (NumberFormatException e) { f.setError(U.s(R.string.g_log_bad)); return; }
+                catch (NumberFormatException e) { v = Double.NaN; }
+                // "NaN", "Infinity" and 1e999 parse too, and would show as NaN% everywhere
+                if (Double.isNaN(v) || Double.isInfinite(v)) { f.setError(U.s(R.string.g_log_bad)); return; }
                 s.dismiss();
                 setCurrent(add[0] ? g.current + v : v);
             }
@@ -267,6 +272,11 @@ public final class GoalScreen extends Screen {
     // ---- why, who, woop ----
 
     private Runnable editGoal() { return new Runnable() { @Override public void run() { a.edit(g, null); } }; }
+
+    /** Who and WOOP live under the editor's "More": open it there, or the tapped field is not on screen. */
+    private Runnable editGoalAll() {
+        return new Runnable() { @Override public void run() { com.cahitkarahan.thekey.ui.Editor.open(a, g, null, null).expanded(); } };
+    }
 
     private static Typeface serifItalic() { return Typeface.create(Typeface.SERIF, Typeface.ITALIC); }
 
@@ -304,7 +314,7 @@ public final class GoalScreen extends Screen {
             w.setTypeface(serifItalic());
             c.addView(w, U.lp(U.MP, U.WC, 0, 8, 0, 0));
         } else c.addView(prompt(U.s(R.string.g_who_prompt)), U.lp(U.MP, U.WC, 0, 8, 0, 0));
-        U.tap(c, 18, editGoal());
+        U.tap(c, 18, editGoalAll());
         col.addView(c, U.lp(U.MP, U.WC, 0, 10, 0, 0));
     }
 
@@ -350,7 +360,7 @@ public final class GoalScreen extends Screen {
                 c.addView(r, U.lp(U.MP, U.WC, 0, 12, 0, 0));
             }
         }
-        U.tap(c, 18, editGoal());
+        U.tap(c, 18, editGoalAll());
         col.addView(c, U.lp(U.MP, U.WC, 0, 10, 0, 0));
     }
 
@@ -399,10 +409,21 @@ public final class GoalScreen extends Screen {
             @Override public void run() { a.edit(null, g); }
         }));
         if (g.status == Item.OPEN) addField(col);
+        if (open.size() < 2) reorder = false;
         if (!open.isEmpty()) {
             LinearLayout list = list();
-            for (Item c : open) list.addView(Rows.item(a, c, 0));
+            for (int k = 0; k < open.size(); k++) list.addView(reorder ? moveRow(open, k) : Rows.item(a, open.get(k), 0));
             col.addView(list, U.lp(U.MP, U.WC, 0, 8, 0, 0));
+            // the first open step is the goal's "next step" everywhere, so its order is the person's to choose
+            if (open.size() >= 2 && g.status == Item.OPEN) {
+                TextView m = U.tv(U.s(reorder ? R.string.g_reorder_done : R.string.g_reorder), T.SMALL, T.accent);
+                m.setTypeface(U.medium);
+                m.setMinHeight(U.dp(44));
+                m.setGravity(Gravity.CENTER_VERTICAL);
+                U.pad(m, 8, 0, 8, 0);
+                U.tap(m, 10, new Runnable() { @Override public void run() { reorder = !reorder; refresh(); } });
+                col.addView(m);
+            }
         } else if (g.status == Item.OPEN) {
             TextView tip = U.tv(U.s(done.isEmpty() ? R.string.g_first_step_tip : R.string.g_next_step_tip), T.SMALL, T.muted);
             U.pad(tip, 6, 10, 6, 0);
@@ -434,6 +455,7 @@ public final class GoalScreen extends Screen {
         e.setBackgroundColor(0);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setText(draft);
+        e.setSelection(draft.length());
         e.setPadding(0, U.dp(12), 0, U.dp(12));
         e.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a1, int b, int c) { }
@@ -462,7 +484,8 @@ public final class GoalScreen extends Screen {
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override public boolean onEditorAction(TextView v, int aid, KeyEvent ev) {
                 if (aid == EditorInfo.IME_ACTION_DONE || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN)) {
-                    add.run();
+                    // Done on an empty field just closes the keyboard; the + button opens the full editor
+                    if (e.getText().toString().trim().length() == 0) U.hideKeyboard(e); else add.run();
                     return true;
                 }
                 return false;
@@ -472,6 +495,35 @@ public final class GoalScreen extends Screen {
         if (refocus) { refocus = false; U.showKeyboard(e); }
         bar.addView(U.iconBtn(Icons.PLUS, T.accent, U.s(R.string.g_add_step), add));
         col.addView(bar, U.lp(U.MP, U.WC, 0, 4, 0, 0));
+    }
+
+    /** A step row with up and down buttons, shown while reordering. */
+    private View moveRow(final List<Item> open, final int k) {
+        Item c = open.get(k);
+        LinearLayout r = U.h();
+        r.addView(Rows.item(a, c, Rows.COMPACT), U.weight(1));
+        View up = U.iconBtn(UP, T.text, U.s(R.string.g_move_up) + ": " + c.title, new Runnable() {
+            @Override public void run() { move(open, k, k - 1); }
+        });
+        View down = U.iconBtn(Icons.DOWN, T.text, U.s(R.string.g_move_down) + ": " + c.title, new Runnable() {
+            @Override public void run() { move(open, k, k + 1); }
+        });
+        if (k == 0) up.setVisibility(View.INVISIBLE);
+        if (k == open.size() - 1) down.setVisibility(View.INVISIBLE);
+        r.addView(up);
+        r.addView(down);
+        return r;
+    }
+
+    /** Moves one open step; the open steps get fresh, distinct orders (imported ones may share one). */
+    private void move(List<Item> open, int from, int to) {
+        if (to < 0 || to >= open.size()) return;
+        List<Item> l = new ArrayList<Item>(open);
+        l.add(to, l.remove(from));
+        double base = Double.MAX_VALUE;
+        for (Item c : l) base = Math.min(base, c.order);
+        for (int k = 0; k < l.size(); k++) { l.get(k).order = base + k * 0.001; st.touch(l.get(k)); }
+        st.changed();
     }
 
     private void subGoals(LinearLayout col) {
@@ -536,26 +588,27 @@ public final class GoalScreen extends Screen {
         s.add(head, U.lp(U.MP, U.WC, 4, 4, 4, 10));
         if (g.status == Item.OPEN) {
             s.add(Rows.action(Icons.STAR, U.s(R.string.g_mark_achieved), new Runnable() {
-                @Override public void run() { s.dismiss(); achieve(); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); achieve(); }
             }));
             s.add(Rows.action(Icons.PLUS, U.s(R.string.g_add_step), new Runnable() {
-                @Override public void run() { s.dismiss(); a.edit(null, g); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); a.edit(null, g); }
             }));
         } else {
             s.add(Rows.action(Icons.UNDO, U.s(R.string.g_reopen), new Runnable() {
-                @Override public void run() { s.dismiss(); reopen(); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); reopen(); }
             }));
         }
         s.add(Rows.action(Icons.SEND, U.s(R.string.g_share), new Runnable() {
-            @Override public void run() { s.dismiss(); share(); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); share(); }
         }));
         if (g.status == Item.OPEN) {
             s.add(Rows.action(Icons.CLOSE, U.s(R.string.g_drop), new Runnable() {
-                @Override public void run() { s.dismiss(); drop(); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); drop(); }
             }));
         }
         s.add(Rows.action(Icons.TRASH, U.s(R.string.g_delete), new Runnable() {
-            @Override public void run() { s.dismiss(); a.delete(g); a.pop(); }
+            // guarded: a second tap would delete again and pop the page under this one too
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); a.delete(g); a.pop(); }
         }));
     }
 
