@@ -736,13 +736,16 @@ public final class SettingsScreen extends Screen {
     static void confirmReplace(final MainActivity a, final JSONObject o, boolean pre) {
         JSONArray items = o.optJSONArray("items");
         String app = o.optString("app", "thekey");
-        if (items == null || !"thekey".equals(app)) { a.snack(U.s(R.string.set_import_bad), null, null); return; }
+        int n = 0;
+        if (items != null) for (int i = 0; i < items.length(); i++) if (items.optJSONObject(i) != null) n++;
+        // Items that aren't objects are skipped on import, so they must not count (or pass) here either.
+        if (items == null || !"thekey".equals(app) || n == 0 && items.length() > 0) { a.snack(U.s(R.string.set_import_bad), null, null); return; }
         long saved = o.optLong("saved", 0);
         String when = saved > 0 ? DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(saved)) : "?";
         if (pre) when += ", " + U.s(R.string.set_restore_pre);
         final Sheet s = a.sheet();
         s.add(U.title(U.s(R.string.set_replace_t), T.H2));
-        s.add(U.tv(U.s(R.string.set_replace_b, when, U.plural(R.plurals.set_items_n, items.length()),
+        s.add(U.tv(U.s(R.string.set_replace_b, when, U.plural(R.plurals.set_items_n, n),
                 U.plural(R.plurals.set_items_n, a.st.items.size())), T.BODY, T.muted), U.lp(U.MP, U.WC, 0, 8, 0, 18));
         s.add(buttons(U.s(R.string.set_cancel), new Runnable() { @Override public void run() { s.dismiss(); } },
                 U.s(R.string.set_replace_ok), T.coral, new Runnable() {
