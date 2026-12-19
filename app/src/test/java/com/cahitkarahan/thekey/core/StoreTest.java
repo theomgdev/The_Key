@@ -962,6 +962,8 @@ public class StoreTest extends ClockTestBase {
         assertEquals(0, Store.parseIso("junk"));
     }
 
+    // ---- QA: data integrity ------------------------------------------------------------------
+
     @Test
     public void fromJsonGivesDuplicateIdsFreshOnes() throws Exception {
         // a merged or hand-edited backup: two items share id 5, one is its own parent
@@ -1105,6 +1107,8 @@ public class StoreTest extends ClockTestBase {
         assertEquals(1, h.streak);
     }
 
+    // ---- QA: legacy import ------------------------------------------------------------------
+
     @Test
     public void importLegacyTwiceDoesNotDuplicate() throws Exception {
         int first = st.importLegacy(legacyDir());
@@ -1164,5 +1168,31 @@ public class StoreTest extends ClockTestBase {
         new File(ld, "folder.json").mkdirs();
         write(new File(ld, ".json"), "[{\"text\":\"no name\"}]");
         st.importLegacy(ld); // never throws
+    }
+
+    @Test
+    public void taskWithActiveStepsDoesNotFade() throws Exception {
+        Item parent = oldTask("renovate", 30);
+        Item step = child(parent, Item.TASK, "paint"); // touched now
+        Item idle = oldTask("idle", 30);
+        Item old = child(idle, Item.TASK, "old step");
+        old.created = old.touched = Dates.addDays(now, -30);
+        assertEquals(2, st.applyFading(7, false)); // idle and its old step
+        assertEquals(Item.OPEN, parent.status);
+        assertEquals(Item.OPEN, step.status);
+        assertEquals(Item.FADED, idle.status);
+    }
+
+    @Test
+    public void vanishedTaskHandsItsLeftoverStepsToTheGoal() throws Exception {
+        Item g = add(Item.GOAL, "g");
+        Item t = child(g, Item.TASK, "t");
+        t.created = t.touched = Dates.addDays(now, -30);
+        Item done = child(t, Item.TASK, "done step");
+        st.complete(done, true);
+        done.touched = done.completed = Dates.addDays(now, -30);
+        assertEquals(1, st.applyFading(7, true));
+        assertNull(st.get(t.id));
+        assertEquals(g.id, done.parent);
     }
 }

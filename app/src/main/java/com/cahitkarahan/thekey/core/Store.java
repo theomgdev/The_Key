@@ -442,14 +442,27 @@ public final class Store {
     public synchronized int applyFading(int globalDays, boolean vanish) {
         long now = Dates.now();
         int n = 0;
+        // A task whose steps are being worked on is alive even if the task itself was not touched.
+        java.util.HashMap<Long, Long> kids = new java.util.HashMap<Long, Long>();
+        for (Item c : items) {
+            if (c.parent == 0) continue;
+            Long t = kids.get(c.parent);
+            long l = Math.max(c.touched, c.completed);
+            if (t == null || l > t) kids.put(c.parent, l);
+        }
         for (Item i : new ArrayList<Item>(items)) {
             if (i.status != Item.OPEN || i.kind != Item.TASK || i.key) continue;
             int days = i.fadeDays > 0 ? i.fadeDays : globalDays;
             if (days <= 0) continue;
-            long last = Math.max(i.touched, i.created);
+            Long k = kids.get(i.id);
+            long last = Math.max(Math.max(i.touched, i.created), k == null ? 0 : k);
             if (now - last > days * Dates.DAY) {
                 n++;
-                if (vanish) items.remove(i);
+                if (vanish) {
+                    items.remove(i);
+                    // its leftover steps (done ones, a Key) move up to the goal instead of pointing nowhere
+                    for (Item c : items) if (c.parent == i.id) c.parent = i.parent;
+                }
                 else { i.status = Item.FADED; i.completed = now; }
             }
         }
