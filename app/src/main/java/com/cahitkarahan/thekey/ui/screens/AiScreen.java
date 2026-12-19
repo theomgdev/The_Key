@@ -630,8 +630,8 @@ public final class AiScreen extends Screen {
         cancel = null;
         if (streaming != null) {
             streaming.text = AiFeatures.visibleText(streaming.raw);
-            if (streaming.text.length() > 0) streaming.state = 3;
-            else history.remove(streaming);            // nothing said yet: drop the empty bubble
+            streaming.state = 3;                       // pieces still queued on the main thread are ignored now
+            if (streaming.text.length() == 0) history.remove(streaming);   // nothing said yet: drop the empty bubble
             streaming = null;
         }
         save();
