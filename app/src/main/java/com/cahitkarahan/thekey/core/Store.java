@@ -180,8 +180,20 @@ public final class Store {
     public void changed() { for (Listener l : new ArrayList<Listener>(listeners)) l.onStoreChanged(); }
 
     // ---- queries ----------------------------------------------------------------
-    public Item get(long id) {
-        for (Item i : items) if (i.id == id) return i;
+    /** id -> position in {@link #items}; checked on every hit because screens edit the list directly. */
+    private final java.util.HashMap<Long, Integer> index = new java.util.HashMap<Long, Integer>();
+
+    public synchronized Item get(long id) {
+        // Goal lookups while sorting call this for every item: a linear scan made 10k items sort slowly.
+        if (id == 0) return null; // "no parent": every item gets an id when added or loaded
+        Integer at = index.get(id);
+        if (at != null && at < items.size() && items.get(at).id == id) return items.get(at);
+        for (int k = 0; k < items.size(); k++) {
+            if (items.get(k).id != id) continue;
+            index.clear();
+            for (int j = items.size() - 1; j >= 0; j--) index.put(items.get(j).id, j); // first one wins, as before
+            return items.get(k);
+        }
         return null;
     }
 

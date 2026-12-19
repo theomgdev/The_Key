@@ -1055,4 +1055,43 @@ public class StoreTest extends ClockTestBase {
         assertEquals(200, other.items.size());
     }
 
+    @Test
+    public void getStaysRightWhenScreensEditTheListDirectly() throws Exception {
+        Item a = task("a"), b = task("b"), c = task("c");
+        assertSame(b, st.get(b.id));
+        st.items.remove(a);              // what the AI undo does
+        assertSame(b, st.get(b.id));
+        assertSame(c, st.get(c.id));
+        assertNull(st.get(a.id));
+        Item b2 = b.copy();
+        st.items.set(st.items.indexOf(b), b2); // what the AI apply does
+        assertSame(b2, st.get(b.id));
+        st.items.add(0, a);
+        assertSame(a, st.get(a.id));
+        assertSame(c, st.get(c.id));
+        assertNull(st.get(0));
+    }
+
+    @Test
+    public void tenThousandItemsStayFast() throws Exception {
+        List<Item> goals = new ArrayList<Item>();
+        for (int k = 0; k < 500; k++) goals.add(add(Item.GOAL, "goal " + k));
+        for (int k = 0; k < 9500; k++) {
+            Item t = new Item();
+            t.title = "task " + k;
+            t.parent = k % 2 == 0 ? goals.get(k % 500).id : 0;
+            t.due = k % 3 == 0 ? Dates.addDays(today, k % 20) : 0;
+            st.add(t);
+        }
+        long t0 = System.nanoTime();
+        List<Item> open = st.openTasks();
+        Score.sort(open, Score.SMART, false, st.lookup);
+        st.save();
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        long ms = (System.nanoTime() - t0) / 1000000;
+        assertEquals(10000, other.items.size());
+        assertTrue("sort + save + load of 10k items took " + ms + " ms", ms < 3000);
+    }
+
 }
