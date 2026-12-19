@@ -100,9 +100,9 @@ public final class QuickParse {
         else if (r.repeat.length() == 0) {
             for (int d = 0; d < 7; d++) {
                 // "sun cream", "SAT prep", "wed in June": the short forms that are also words count
-                // as a day only after "on" or "next".
+                // as a day only after "on" or "next"; "pazara git" is going to the market.
                 if (find("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")
-                        && !s.substring(mStart, mEnd).trim().toLowerCase(Locale.ROOT).matches("sun|sat|wed")) {
+                        && !s.substring(mStart, mEnd).trim().toLowerCase(Locale.ROOT).matches("sun|sat|wed|pazara")) {
                     drop();
                     day = Dates.nextWeekday(d + 1, false);
                     break;
@@ -111,14 +111,19 @@ public final class QuickParse {
         }
         // --- time ---
         int hh = -1, mm = 0;
-        // "25:10" or "9:75" is not a time: leave it in the title instead of dropping it.
-        if (find("(?:at\\s+|@|saat\\s+)?(\\d{1,2}):(\\d{2})\\s*(am|pm)?") && Integer.parseInt(g1) < 24 && Integer.parseInt(g2) < 60) {
-            drop(); hh = Integer.parseInt(g1); mm = Integer.parseInt(g2); hh = ampm(hh, g3);
-        }
+        // Turkish writes 10.30 as well as 10:30 and adds a suffix: 15:30'da, saat 9'da, akşam 8'de.
+        // An impossible time ("25:10") stays in the title instead of being dropped.
+        final String at = "(?:at\\s+|@|saat\\s+)", suf = "(?:['’]?[dt][ae])?";
+        int[] t = clock(at + "(\\d{1,2})[:.](\\d{2})\\s*(am|pm)?" + suf);
+        if (t == null) t = clock("(\\d{1,2}):(\\d{2})\\s*(am|pm)?" + suf);
+        // a bare 14.30 is a time only next to a day ("yarın 14.30"); "pay 12.50", "yarın 12.50 TL" stay numbers
+        String dot = "(\\d{1,2})\\.(\\d{2})\\s*(am|pm)?" + suf;
+        if (t == null && (day != 0 || r.due != 0) && find(dot) && !UNIT.matcher(s.substring(mEnd).trim()).matches()) t = clock(dot);
+        if (t != null) { hh = t[0]; mm = t[1]; }
         else if (cut("(?:at\\s+|@)?(\\d{1,2})\\s*(am|pm)")) { hh = ampm(Integer.parseInt(g1), g2); }
-        else if (cut("(?:at\\s+|@|saat\\s+)(\\d{1,2})(?:'?[dt]e|'?[dt]a)?")) { hh = Integer.parseInt(g1); }
-        else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
-        else if (cut("(?:sabah)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); }
+        else if (cut(at + "(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); }
+        else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
+        else if (cut("(?:sabah)\\s+(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); }
         if (hh > 23 || mm > 59) hh = -1;
         if (hh < 0 && defaultHour > 0 && day != 0) hh = defaultHour;
         defaultHour = 0;
@@ -168,6 +173,15 @@ public final class QuickParse {
 
     /** Remove the last {@link #find} match from the text. */
     private static void drop() { s = s.substring(0, mStart) + " " + s.substring(mEnd); }
+
+    /** A valid hh:mm match, removed from the text, as {hour, minute}; null leaves the text alone. */
+    private static int[] clock(String regex) {
+        if (!find(regex)) return null;
+        int h = ampm(Integer.parseInt(g1), g3), m = Integer.parseInt(g2);
+        if (h > 23 || m > 59) return null;
+        drop();
+        return new int[]{h, m};
+    }
 
     private static int ampm(int h, String ap) {
         if (ap == null) return h;

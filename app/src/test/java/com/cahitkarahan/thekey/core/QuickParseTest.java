@@ -510,4 +510,37 @@ public class QuickParseTest extends ClockTestBase {
         assertDay(day(2026, 12, 19), p("party saturday"));
         assertDay(day(2026, 12, 18), p("gym fri"));
     }
+
+    @Test
+    public void turkishTimesWithDotsAndSuffixes() throws Exception {
+        QuickParse.Result r = p("toplantı saat 10.30");
+        assertEquals("toplantı", r.title); // was 10:00 with ".30" left in the title
+        assertAt(at(2026, 12, 16, 10, 30), r);
+        r = p("toplantı yarın 14.30");
+        assertEquals("toplantı", r.title);
+        assertAt(at(2026, 12, 17, 14, 30), r);
+        assertAt(at(2026, 12, 16, 15, 30), p("doktor 15:30'da"));
+        assertEquals("doktor", p("doktor 15:30'da").title);
+        assertAt(at(2026, 12, 16, 14, 0), p("toplantı saat 14:00’te")); // typographic apostrophe
+        assertAt(at(2026, 12, 16, 20, 0), p("akşam 8'de yemek"));
+        assertEquals("yemek", p("akşam 8'de yemek").title);
+        assertAt(at(2026, 12, 17, 7, 0), p("yarın sabah 7'de koşu"));
+        assertAt(at(2026, 12, 18, 18, 0), p("cuma 18.00 maç"));
+        assertAt(at(2026, 12, 16, 17, 30), p("call at 5.30pm"));
+        assertEquals("call", p("call at 5.30pm").title);
+        // a dotted number without a day, or with a unit, is still a number
+        assertEquals("pay 12.50", p("pay 12.50").title);
+        assertEquals(0, p("pay 12.50").due);
+        r = p("yarın 12.50 TL öde");
+        assertDay(day(2026, 12, 17), r);
+        assertEquals("12.50 TL öde", r.title);
+    }
+
+    @Test
+    public void pazaraIsTheMarket() throws Exception {
+        assertEquals(0, p("pazara git").due);
+        assertEquals("pazara git", p("pazara git").title);
+        assertDay(day(2026, 12, 20), p("pazar kahvaltı"));
+        assertDay(day(2026, 12, 18), p("cumaya bitir"));
+    }
 }
