@@ -79,6 +79,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         setIntent(safe(getIntent()));
         if (BuildConfig.DEBUG && debugPrefs(getIntent())) return;
         T.apply(this, Prefs.theme(), Prefs.b(Prefs.MATERIAL_YOU, false));
+        if (Build.VERSION.SDK_INT >= 31) nightMode31(Prefs.theme());
         U.init(this);
         lastConfig = new Configuration(getResources().getConfiguration());
         U.Anim.on = animationsOn();
@@ -168,6 +169,20 @@ public final class MainActivity extends Activity implements Store.Listener {
         root.addView(overlay, new FrameLayout.LayoutParams(U.MP, U.MP));
         setContentView(root);
         applyInsets(root, col);
+    }
+
+    /**
+     * Tells Android 12+ which theme the app shows, so the launch splash (drawn from the window background
+     * before any code runs) is dark for a dark choice and light for a light one instead of flashing the
+     * system's. A change arrives as a uiMode change, which only rebuilds when the theme follows the system.
+     */
+    @TargetApi(31)
+    private void nightMode31(int mode) {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
+            if (um != null) um.setApplicationNightMode(mode == T.MODE_SYSTEM ? android.app.UiModeManager.MODE_NIGHT_AUTO
+                    : mode == T.MODE_LIGHT ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_YES);
+        } catch (Throwable ignored) { }
     }
 
     private View navItem(final int i, String icon, String label) {
