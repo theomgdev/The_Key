@@ -237,6 +237,18 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (!T.dark && Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         w.getDecorView().setSystemUiVisibility(flags);
         bars(w);
+        if (Build.VERSION.SDK_INT >= 30) appearance30(w);
+    }
+
+    /** 11+: the same dark-or-light bar icons through the current API, which 15+ edge-to-edge goes by. */
+    @TargetApi(30)
+    private void appearance30(Window w) {
+        try {
+            int both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            android.view.WindowInsetsController c = w.getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(T.dark ? 0 : both, both);
+        } catch (Throwable ignored) { }
     }
 
     @TargetApi(21)
