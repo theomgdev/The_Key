@@ -55,7 +55,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     public Store st;
     public FrameLayout overlay;
     private FrameLayout page;
-    private LinearLayout header, nav;
+    private LinearLayout header, nav, col;
     private TextView titleView, subView;
     private LinearLayout actions;
     private ImageView backBtn, fabView;
@@ -119,7 +119,7 @@ public final class MainActivity extends Activity implements Store.Listener {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(T.bg);
-        LinearLayout col = U.v();
+        col = U.v();
         root.addView(col, new FrameLayout.LayoutParams(U.MP, U.MP));
 
         header = U.h();
@@ -334,15 +334,30 @@ public final class MainActivity extends Activity implements Store.Listener {
         final Sheet s = Sheet.show(overlay);
         s.panel.setPadding(0, 0, 0, insetBottom);
         sheets.add(s);
+        modal();
         final Sheet.OnClose prev = s.onClose;
         s.onClose = new Sheet.OnClose() {
             @Override public void closed() {
                 sheets.remove(s);
+                modal();
                 if (prev != null) prev.closed();
                 if (restartPending && sheets.isEmpty()) { restartPending = false; recreate(); }
             }
         };
         return s;
+    }
+
+    /** Only the top sheet is there for TalkBack; the page and any sheet under it are hidden, as they are to the eye. */
+    private void modal() {
+        if (Build.VERSION.SDK_INT < 19) return;
+        int n = sheets.size();
+        hide19(col, n > 0);
+        for (int k = 0; k < n; k++) hide19(sheets.get(k).root, k < n - 1);
+    }
+
+    @TargetApi(19)
+    private static void hide19(View v, boolean hide) {
+        v.setImportantForAccessibility(hide ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
 
     /** Opens the editor for an item (null = new). parent links a new task to a goal. */

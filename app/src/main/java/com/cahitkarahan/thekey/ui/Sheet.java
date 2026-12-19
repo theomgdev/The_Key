@@ -25,6 +25,7 @@ public final class Sheet {
         root = new FrameLayout(U.ctx);
         View scrim = new View(U.ctx);
         scrim.setBackgroundColor(T.scrim);
+        scrim.setContentDescription(U.s(com.cahitkarahan.thekey.R.string.close));
         scrim.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { dismiss(); }
         });
