@@ -1195,4 +1195,17 @@ public class StoreTest extends ClockTestBase {
         assertNull(st.get(t.id));
         assertEquals(g.id, done.parent);
     }
+
+    @Test
+    public void checkTellsBackupsApart() throws Exception {
+        task("a");
+        assertEquals(0, Store.check(st.toJson()));
+        assertEquals(0, Store.check(new JSONObject("{\"app\":\"thekey\",\"items\":[]}")));
+        assertEquals(1, Store.check(new JSONObject("{\"items\":[{\"t\":\"x\"}]}")));      // no app: someone else's
+        assertEquals(1, Store.check(new JSONObject("{\"app\":\"other\",\"items\":[]}")));
+        assertEquals(1, Store.check(new JSONObject("{\"app\":\"thekey\",\"items\":{}}")));
+        assertEquals(1, Store.check(new JSONObject("{\"app\":\"thekey\"}")));
+        assertEquals(1, Store.check(null));
+        assertEquals(2, Store.check(new JSONObject("{\"app\":\"thekey\",\"v\":" + (Store.VERSION + 1) + ",\"items\":[]}")));
+    }
 }

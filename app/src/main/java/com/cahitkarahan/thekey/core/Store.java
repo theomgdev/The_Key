@@ -93,6 +93,13 @@ public final class Store {
         meta = m != null ? m : new JSONObject();
     }
 
+    /** What an import may do with a file: 0 = a backup of ours, 1 = not one, 2 = from a newer app version. */
+    public static int check(JSONObject o) {
+        // Every export since 2.0 carries "app"; a JSON with some "items" array from elsewhere is not ours.
+        if (o == null || o.optJSONArray("items") == null || !"thekey".equals(o.optString("app"))) return 1;
+        return o.optInt("v", VERSION) > VERSION ? 2 : 0; // a newer file would lose fields it has and we don't
+    }
+
     public synchronized JSONObject toJson() {
         JSONObject o = new JSONObject();
         try {
