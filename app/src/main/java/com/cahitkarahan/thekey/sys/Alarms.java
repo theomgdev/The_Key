@@ -38,7 +38,8 @@ import java.util.Set;
 public final class Alarms extends BroadcastReceiver {
     static final String PKG = "com.cahitkarahan.thekey.";
     static final String A_ITEM = PKG + "REMIND", A_MORNING = PKG + "MORNING", A_EVENING = PKG + "EVENING",
-            A_DONE = PKG + "REMIND_DONE", A_TOMORROW = PKG + "REMIND_TOMORROW", A_TICK = PKG + "TICK";
+            A_DONE = PKG + "REMIND_DONE", A_TOMORROW = PKG + "REMIND_TOMORROW", A_TICK = PKG + "TICK",
+            A_MIDNIGHT = PKG + "MIDNIGHT";
     /** Opens the Plan tab (MainActivity already handles this action). */
     public static final String A_PLAN = PKG + "PLAN_TOMORROW";
     static final String CHANNEL = "reminders";
@@ -54,7 +55,7 @@ public final class Alarms extends BroadcastReceiver {
         try { handle(c, i); } catch (Throwable ignored) { }
         String act = i == null ? null : i.getAction();
         // Boot, update, clock, time zone and language changes: the widget's "today" and wording may be stale too.
-        if (act != null && act.startsWith("android.")) Widget.update(c); // also re-arms the alarms
+        if (act != null && (act.startsWith("android.") || act.equals(A_MIDNIGHT))) Widget.update(c); // also re-arms the alarms
         else schedule(c);
     }
 
@@ -123,6 +124,9 @@ public final class Alarms extends BroadcastReceiver {
         // A windowed alarm waits for Doze to end, which can be hours on a phone lying still (the morning note at
         // 8:00 overnight). An allow-while-idle wake-up halfway to the next alarm reschedules everything on time,
         // so the closest one is always upgraded to allow-while-idle in the last 20 minutes. A few wake-ups a day.
+        // The widget's "today" turns over at midnight. A non-waking alarm: with the screen off it simply runs
+        // when the phone next wakes, which is when the widget can be seen again.
+        midnight(am, Dates.addDays(Dates.today(), 1) + Dates.MIN, daily(c, A_MIDNIGHT));
         PendingIntent tick = daily(c, A_TICK);
         if (Build.VERSION.SDK_INT >= 23 && soonest != Long.MAX_VALUE && soonest - t > 20 * Dates.MIN)
             whileIdle(am, t + (soonest - t) / 2, tick);
@@ -180,6 +184,15 @@ public final class Alarms extends BroadcastReceiver {
     @TargetApi(19)
     private static void window(AlarmManager am, long at, PendingIntent pi) {
         am.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * Dates.MIN, pi);
+    }
+
+    private static void midnight(AlarmManager am, long at, PendingIntent pi) {
+        if (Build.VERSION.SDK_INT >= 19) quietWindow(am, at, pi); else am.set(AlarmManager.RTC, at, pi);
+    }
+
+    @TargetApi(19)
+    private static void quietWindow(AlarmManager am, long at, PendingIntent pi) {
+        am.setWindow(AlarmManager.RTC, at, 5 * Dates.MIN, pi);
     }
 
     @TargetApi(23)
