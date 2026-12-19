@@ -213,14 +213,16 @@ public final class FocusScreen extends Screen {
         LinearLayout r = U.h();
         r.setGravity(Gravity.CENTER);
         for (final int m : LENGTHS) {
-            r.addView(U.chip(Fmt.minutes(m), m == lenMin, new Runnable() {
+            TextView c = U.chip(Fmt.minutes(m), m == lenMin, new Runnable() {
                 @Override public void run() {
                     lenMin = m;
                     Prefs.put(Prefs.FOCUS_MIN, m);
                     total = left = m * MIN;
                     refresh();
                 }
-            }), U.lp(U.WC, U.WC, 4, 0, 4, 0));
+            });
+            c.setSelected(m == lenMin); // TalkBack says which length is set
+            r.addView(c, U.lp(U.WC, U.WC, 4, 0, 4, 0));
         }
         r.setContentDescription(U.s(R.string.fo_length));
         col.addView(r, U.lp(U.WC, U.WC, 0, 0, 0, 18));

@@ -231,6 +231,7 @@ public final class GoalsScreen extends Screen {
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(U.dp(40));
         if (on) U.bg(t, U.round(T.surface, 11, T.line));
+        t.setSelected(on); // TalkBack says which grouping is on
         U.tap(t, 11, new Runnable() { @Override public void run() { byArea = area; refresh(); } });
         return t;
     }

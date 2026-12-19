@@ -211,7 +211,7 @@ public final class Editor {
         LinearLayout kr = chipsRow();
         for (int k = 0; k < 4; k++) {
             final int kk = k;
-            kr.addView(U.chip(kinds[k], d.kind == k, new Runnable() {
+            kr.addView(chip(kinds[k], d.kind == k, new Runnable() {
                 @Override public void run() {
                     // a pinned note is not today's Key, and a Key task is not a pinned note
                     if ((d.kind == Item.NOTE) != (kk == Item.NOTE)) d.key = false;
@@ -250,10 +250,10 @@ public final class Editor {
     private void taskFields() {
         whenRow();
         LinearLayout r = chipsRow();
-        r.addView(U.chip("🔑 " + U.s(R.string.key_task), d.key, new Runnable() {
+        r.addView(chip("🔑 " + U.s(R.string.key_task), d.key, new Runnable() {
             @Override public void run() { d.key = !d.key; if (d.key && d.due == 0) d.due = Dates.today(); rebuildFields(); }
         }), chipLp());
-        r.addView(U.chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
+        r.addView(chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
             @Override public void run() { pickGoal(); }
         }), chipLp());
         fields.addView(scrollRow(r), U.lp(U.MP, U.WC, 0, 8, 0, 0));
@@ -273,10 +273,10 @@ public final class Editor {
     private void habitFields() {
         repeatRow();
         LinearLayout r = chipsRow();
-        r.addView(U.chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
+        r.addView(chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
             @Override public void run() { pickGoal(); }
         }), chipLp());
-        r.addView(U.chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
+        r.addView(chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
             @Override public void run() { pickTime(); }
         }), chipLp());
         fields.addView(scrollRow(r), U.lp(U.MP, U.WC, 0, 8, 0, 0));
@@ -322,15 +322,15 @@ public final class Editor {
         for (int i = 0; i < days.length; i++) {
             final long day = days[i];
             boolean on = day == 0 ? d.due == 0 : d.due != 0 && Dates.startOfDay(d.due) == day;
-            r.addView(U.chip(U.s(names[i]), on, new Runnable() {
+            r.addView(chip(U.s(names[i]), on, new Runnable() {
                 @Override public void run() { setDay(day); rebuildFields(); }
             }), chipLp());
         }
         boolean custom = d.due != 0 && !isPreset(d.due, days);
-        r.addView(U.chip(custom ? "📅 " + Fmt.day(d.due) : "📅 " + U.s(R.string.pick_date), custom, new Runnable() {
+        r.addView(chip(custom ? "📅 " + Fmt.day(d.due) : "📅 " + U.s(R.string.pick_date), custom, new Runnable() {
             @Override public void run() { pickDate(); }
         }), chipLp());
-        if (d.due != 0) r.addView(U.chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
+        if (d.due != 0) r.addView(chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
             @Override public void run() { pickTime(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -351,7 +351,7 @@ public final class Editor {
         fields.addView(U.label(U.s(R.string.f_horizon)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
         int[] hs = {Item.H_MONTH, Item.H_1Y, Item.H_3Y, Item.H_5Y, Item.H_10Y, Item.H_SOMEDAY};
-        for (final int h : hs) r.addView(U.chip(Fmt.horizon(h), d.horizon == h, new Runnable() {
+        for (final int h : hs) r.addView(chip(Fmt.horizon(h), d.horizon == h, new Runnable() {
             @Override public void run() { d.horizon = d.horizon == h ? 0 : h; rebuildFields(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -360,7 +360,7 @@ public final class Editor {
     private void areaRow() {
         fields.addView(U.label(U.s(R.string.f_area)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
-        for (final String k : Areas.KEYS) r.addView(U.chip(Fmt.area(k), k.equals(d.area), new Runnable() {
+        for (final String k : Areas.KEYS) r.addView(chip(Fmt.area(k), k.equals(d.area), new Runnable() {
             @Override public void run() { d.area = k.equals(d.area) ? "" : k; rebuildFields(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -373,7 +373,7 @@ public final class Editor {
         int[] names = {R.string.rep_daily, R.string.rep_weekdays, R.string.rep_every_other, R.string.rep_weekly};
         for (int i = 0; i < rules.length; i++) {
             final String rule = rules[i];
-            r.addView(U.chip(U.s(names[i]), d.repeat.equals(rule), new Runnable() {
+            r.addView(chip(U.s(names[i]), d.repeat.equals(rule), new Runnable() {
                 @Override public void run() { d.repeat = rule; rebuildFields(); }
             }), chipLp());
         }
@@ -388,7 +388,7 @@ public final class Editor {
         else if (d.repeat.equals("wd")) { for (int i = 1; i <= 5; i++) on[i] = true; }
         for (int i = 1; i <= 7; i++) {
             final int di = i;
-            TextView c = U.chip(dn[i - 1], on[i], new Runnable() {
+            TextView c = chip(dn[i - 1], on[i], new Runnable() {
                 @Override public void run() {
                     on[di] = !on[di];
                     StringBuilder b = new StringBuilder();
@@ -410,7 +410,7 @@ public final class Editor {
         fields.addView(U.label(U.s(R.string.f_minutes)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
         int[] ms = {5, 15, 30, 60, 120, 240};
-        for (final int m : ms) r.addView(U.chip(Fmt.minutes(m), d.minutes == m, new Runnable() {
+        for (final int m : ms) r.addView(chip(Fmt.minutes(m), d.minutes == m, new Runnable() {
             @Override public void run() { d.minutes = d.minutes == m ? 0 : m; rebuildFields(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -422,7 +422,7 @@ public final class Editor {
         String[] n = U.arr(R.array.importance);
         for (int i = 1; i <= 5; i++) {
             final int v = i;
-            r.addView(U.chip(n[i - 1], d.importance == v, new Runnable() {
+            r.addView(chip(n[i - 1], d.importance == v, new Runnable() {
                 @Override public void run() { d.importance = d.importance == v ? 0 : v; rebuildFields(); }
             }), chipLp());
         }
@@ -435,7 +435,7 @@ public final class Editor {
         String[] n = U.arr(R.array.energy);
         for (int i = 1; i <= 3; i++) {
             final int v = i;
-            r.addView(U.chip(n[i - 1], d.energy == v, new Runnable() {
+            r.addView(chip(n[i - 1], d.energy == v, new Runnable() {
                 @Override public void run() { d.energy = d.energy == v ? 0 : v; rebuildFields(); }
             }), chipLp());
         }
@@ -446,7 +446,7 @@ public final class Editor {
         fields.addView(U.label(U.s(R.string.f_fade)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
         int[] ds = {0, 3, 7, 14, 30};
-        for (final int x : ds) r.addView(U.chip(x == 0 ? U.s(R.string.fade_default, Prefs.fadeDays()) : U.s(R.string.n_days, x),
+        for (final int x : ds) r.addView(chip(x == 0 ? U.s(R.string.fade_default, Prefs.fadeDays()) : U.s(R.string.n_days, x),
                 d.fadeDays == x, new Runnable() {
             @Override public void run() { d.fadeDays = x; rebuildFields(); }
         }), chipLp());
@@ -569,6 +569,13 @@ public final class Editor {
     }
 
     // ---- layout bits ----
+
+    /** A chip that also tells TalkBack whether it is the chosen one (kind, day, area...). */
+    private static TextView chip(String text, boolean on, Runnable r) {
+        TextView c = U.chip(text, on, r);
+        c.setSelected(on);
+        return c;
+    }
 
     private LinearLayout chipsRow() { return U.h(); }
 
