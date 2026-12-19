@@ -200,6 +200,7 @@ public final class U {
         Drawable over = round(hl, radiusDp, 0);
         Drawable pressed = base == null ? over : new android.graphics.drawable.LayerDrawable(new Drawable[]{base, over});
         s.addState(new int[]{android.R.attr.state_pressed}, pressed);
+        s.addState(new int[]{android.R.attr.state_focused}, pressed);
         s.addState(new int[]{}, base == null ? new ColorDrawable(0) : base);
         return s;
     }
@@ -213,6 +214,7 @@ public final class U {
         Drawable cur = v.getBackground();
         bg(v, press(cur, radiusDp));
         v.setClickable(true);
+        v.setFocusable(true); // keyboard and D-pad reach it below Android 8 too (8+ does this by itself)
         v.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { haptic(view); r.run(); }
         });
