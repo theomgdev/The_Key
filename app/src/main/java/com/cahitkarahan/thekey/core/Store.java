@@ -376,10 +376,11 @@ public final class Store {
                 meta(i, "prevBest", i.best);
                 int missed = i.lastDone == 0 ? 0 : Repeat.countBetween(i.repeat, Dates.addDays(i.lastDone, 1), today, i.created);
                 if (i.lastDone == 0) i.streak = 1;
-                else if (missed == 0) i.streak++;
-                else if (missed == 1 && i.misses == 0) { i.streak++; i.misses = 1; } // one grace day
+                else if (missed == 0) {
+                    i.streak++;
+                    if (i.streak % 7 == 0) i.misses = 0; // a clean week earns the grace back
+                } else if (missed == 1 && i.misses == 0) { i.streak++; i.misses = 1; } // one grace day (kept even on day 7)
                 else { i.streak = 1; i.misses = 0; }
-                if (i.streak % 7 == 0) i.misses = 0; // a clean week earns the grace back
                 i.best = Math.max(i.best, i.streak);
                 meta(i, "prevDone", i.lastDone);
                 i.lastDone = now;

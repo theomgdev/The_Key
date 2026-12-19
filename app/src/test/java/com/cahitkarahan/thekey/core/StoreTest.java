@@ -1094,4 +1094,15 @@ public class StoreTest extends ClockTestBase {
         assertTrue("sort + save + load of 10k items took " + ms + " ms", ms < 3000);
     }
 
+    @Test
+    public void habitGraceUsedOnTheSeventhDayIsNotRefundedAtOnce() throws Exception {
+        Item h = dailyHabit();
+        for (int d = 1; d <= 6; d++) doneOn(h, d); // streak 6
+        doneOn(h, 8); // missed the 7th: grace, streak 7
+        assertEquals(7, h.streak);
+        assertEquals("the grace just used stays used", 1, h.misses);
+        doneOn(h, 10); // another single miss right away: no second grace
+        assertEquals(1, h.streak);
+    }
+
 }
