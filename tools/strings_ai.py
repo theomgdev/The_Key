@@ -155,7 +155,7 @@ PL = {
     "ai_changes_made": ({"one": "Made %d change", "other": "Made %d changes"},
                         {"one": "%d değişiklik yapıldı", "other": "%d değişiklik yapıldı"}),
     "ai_sorted_areas": ({"one": "Put %d item in a life area", "other": "Put %d items in life areas"},
-                        {"one": "%d öge bir hayat alanına yerleşti", "other": "%d öge hayat alanlarına yerleşti"}),
+                        {"one": "%d öğe bir hayat alanına yerleşti", "other": "%d öğe hayat alanlarına yerleşti"}),
 }
 
 A = {

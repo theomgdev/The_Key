@@ -140,8 +140,8 @@
         <item quantity="other">%d değişiklik yapıldı</item>
     </plurals>
     <plurals name="ai_sorted_areas">
-        <item quantity="one">%d öge bir hayat alanına yerleşti</item>
-        <item quantity="other">%d öge hayat alanlarına yerleşti</item>
+        <item quantity="one">%d öğe bir hayat alanına yerleşti</item>
+        <item quantity="other">%d öğe hayat alanlarına yerleşti</item>
     </plurals>
     <string-array name="ai_examples">
         <item>Belirsiz bir isteği SMART bir hedefe çevir</item>
