@@ -28,6 +28,8 @@ S = {
     # quick add on Today, when the line does not land on today
     "pl_added_for": ("Added: %2$s · %1$s", "Eklendi: %2$s · %1$s"),
     "pl_added_habit": ("New habit: %1$s", "Yeni alışkanlık: %1$s"),
+    # editor closed without saving
+    "ed_discarded": ("Not saved", "Kaydedilmedi"),
 
     # ---- Plan: smart ----
     "pl_smart_top": ("Start here", "Buradan başla"),

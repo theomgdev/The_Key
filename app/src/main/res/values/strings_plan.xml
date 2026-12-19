@@ -21,6 +21,7 @@
     <string name="pl_show_less">Show less</string>
     <string name="pl_added_for">Added: %2$s · %1$s</string>
     <string name="pl_added_habit">New habit: %1$s</string>
+    <string name="ed_discarded">Not saved</string>
     <string name="pl_smart_top">Start here</string>
     <string name="pl_smart_rest">Everything else</string>
     <string name="pl_why">Why: %s</string>

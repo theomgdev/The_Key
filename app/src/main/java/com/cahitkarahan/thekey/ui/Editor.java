@@ -42,6 +42,8 @@ public final class Editor {
     private TextView hint;
     private LinearLayout fields;
     private boolean more;
+    /** Saved or deleted: closing the sheet then loses nothing. */
+    private boolean handled;
     /** Standard detail: time, area, a goal's measure and deadline show without tapping More. */
     private final boolean std;
 
@@ -64,7 +66,37 @@ public final class Editor {
         more = Prefs.detail() >= 2 || (it != null && (it.why.length() > 0 || it.notes.length() > 0 || it.ifThen.length() > 0
                 || it.who.length() > 0 || it.obstacle.length() > 0 || it.partner.length() > 0));
         sheet = a.sheet();
+        final Sheet.OnClose prev = sheet.onClose;
+        sheet.onClose = new Sheet.OnClose() {
+            @Override public void closed() { if (prev != null) prev.closed(); closedUnsaved(); }
+        };
         build(text);
+    }
+
+    /**
+     * Back, a tap outside or Cancel closed the sheet without saving. A stray back press should
+     * never cost what was typed, so offer the whole draft back for a few seconds.
+     */
+    private void closedUnsaved() {
+        if (handled) return;
+        final String raw = title.getText().toString().trim();
+        boolean lost;
+        if (orig == null) lost = raw.length() > 0 && !st.items.contains(d); // AI "break into steps" may have saved it
+        else {
+            Item now = d.copy();
+            now.title = raw;
+            lost = !now.toJson().toString().equals(orig.toJson().toString());
+        }
+        if (!lost) return;
+        final boolean wasMore = more;
+        a.snack(U.s(R.string.ed_discarded), U.s(R.string.undo), new Runnable() {
+            @Override public void run() {
+                Editor e = new Editor(a, orig, null, raw);
+                e.d.set(d);
+                e.more = wasMore;
+                e.rebuildFields();
+            }
+        });
     }
 
     public static Editor open(MainActivity a, Item it, Item parent, String text) { return new Editor(a, it, parent, text); }
@@ -104,7 +136,7 @@ public final class Editor {
         TextView head = U.title(U.s(orig == null ? R.string.new_item : R.string.edit_item), T.H3);
         top.addView(head, U.weight(1));
         if (orig != null) top.addView(U.iconBtn(Icons.TRASH, T.coral, U.s(R.string.delete), new Runnable() {
-            @Override public void run() { sheet.dismiss(); a.delete(orig); }
+            @Override public void run() { if (!sheet.isOpen()) return; handled = true; sheet.dismiss(); a.delete(orig); }
         }));
         sheet.add(top);
 
@@ -181,6 +213,8 @@ public final class Editor {
             final int kk = k;
             kr.addView(U.chip(kinds[k], d.kind == k, new Runnable() {
                 @Override public void run() {
+                    // a pinned note is not today's Key, and a Key task is not a pinned note
+                    if ((d.kind == Item.NOTE) != (kk == Item.NOTE)) d.key = false;
                     d.kind = kk;
                     if (kk == Item.HABIT && d.repeat.length() == 0) d.repeat = "d";
                     if (kk != Item.HABIT && kk != Item.TASK) d.repeat = "";
@@ -453,7 +487,10 @@ public final class Editor {
     }
 
     private static double parse(EditText e) {
-        try { return Double.parseDouble(e.getText().toString().replace(',', '.').trim()); } catch (Exception x) { return 0; }
+        try {
+            double v = Double.parseDouble(e.getText().toString().replace(',', '.').trim());
+            return Double.isNaN(v) || Double.isInfinite(v) ? 0 : v; // "NaN" and 1e999 parse too
+        } catch (Exception x) { return 0; }
     }
 
     /** Text field bound to a string property. which: 0 ifThen, 1 notes, 2 why, 3 obstacle, 4 who, 5 partner. */
@@ -547,6 +584,7 @@ public final class Editor {
     // ---- save ----
 
     private void save() {
+        if (handled || !sheet.isOpen()) return; // a double tap on Save
         String raw = title.getText().toString().trim();
         if (raw.length() == 0) { title.setError(U.s(R.string.title_needed)); return; }
         if (orig == null) {
@@ -558,6 +596,9 @@ public final class Editor {
         if (d.kind != Item.HABIT && d.kind != Item.TASK) d.repeat = "";
         if (d.kind == Item.TASK && d.repeat.length() > 0) d.kind = Item.HABIT;
         if (d.kind == Item.HABIT && d.due != 0 && !d.dueTime) d.due = 0;
+        // a note lives on a compass list; without one it would be saved where no page shows it
+        if (d.kind == Item.NOTE && d.list.length() == 0) d.list = com.cahitkarahan.thekey.ui.screens.CompassScreen.listFor(st);
+        handled = true;
         if (orig == null) {
             if (st.items.contains(d)) st.touch(d); else st.add(d); // AI "break into steps" may have saved it already
             sheet.dismiss();
