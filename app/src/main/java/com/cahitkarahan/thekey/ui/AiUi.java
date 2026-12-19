@@ -179,6 +179,8 @@ public final class AiUi {
             case AiException.NO_MODEL: res = R.string.ai_err_no_model; break;
             case AiException.BLOCKED: res = R.string.ai_err_blocked; break;
             case AiException.BAD_RESPONSE: res = R.string.ai_err_unexpected; break;
+            case AiException.BAD_URL: res = R.string.ai_err_url; break;
+            case AiException.CUT_OFF: res = R.string.ai_err_cut; break;
             case 400: case 422: res = R.string.ai_err_rejected; break;
             case 401: res = R.string.ai_err_key; break;
             case 402: case 429: res = R.string.ai_err_credit; break;
@@ -875,11 +877,23 @@ public final class AiUi {
         final LinearLayout root = U.v(), body = U.v();
         AiConfig cfg = config();
         List<String> models;
-        String modelsFor, pendingKey;
+        String modelsFor, pendingKey, pendingFor;
         AiCancel loading, testing;
+        /** Saves a typed key for the provider it was typed for, even if the provider changed meanwhile. */
         final Runnable saveKey = new Runnable() {
-            @Override public void run() { Secrets.set(keyName(cfg.providerId), pendingKey); changed(); }
+            @Override public void run() {
+                if (pendingFor == null) return;
+                Secrets.set(keyName(pendingFor), pendingKey);
+                pendingFor = null;
+                changed();
+            }
         };
+
+        /** A key pasted a moment ago must be on disk before Test, Load models or a provider switch read it. */
+        void flushKey() {
+            MAIN.removeCallbacks(saveKey);
+            saveKey.run();
+        }
 
         Settings(MainActivity a, Runnable onChange) {
             this.a = a;
@@ -933,6 +947,8 @@ public final class AiUi {
             U.tap(pr, 12, new Runnable() { @Override public void run() { pickProvider(); } });
             c.addView(pr);
             c.addView(U.tv(hint(p), T.SMALL, T.muted));
+            if (!com.cahitkarahan.thekey.ai.Tls12.supported())
+                c.addView(U.tv(U.s(R.string.ai_old_android), T.SMALL, T.coral), U.lp(U.MP, U.WC, 0, 6, 0, 0));
 
             // key
             boolean needsKey = p == null || p.needsKey;
@@ -946,6 +962,7 @@ public final class AiUi {
             key.addTextChangedListener(new Watch() {
                 @Override public void afterTextChanged(Editable e) {
                     pendingKey = e.toString();
+                    pendingFor = cfg.providerId;
                     // don't encrypt on every keystroke; the main handler still runs if the view goes away
                     MAIN.removeCallbacks(saveKey);
                     MAIN.postDelayed(saveKey, 350);
@@ -976,10 +993,18 @@ public final class AiUi {
                 EditText base = U.field(p != null && p.baseUrl.length() > 0 ? p.baseUrl : "https://\u2026/v1", false);
                 base.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
                 base.setText(cfg.baseUrl == null ? "" : cfg.baseUrl);
+                final TextView warn = U.tv("", T.SMALL, T.coral);
+                urlHint(warn, cfg.baseUrl);
                 base.addTextChangedListener(new Watch() {
-                    @Override public void afterTextChanged(Editable e) { cfg.baseUrl = e.toString().trim(); saveConfig(cfg); changed(); }
+                    @Override public void afterTextChanged(Editable e) {
+                        cfg.baseUrl = e.toString().trim();
+                        saveConfig(cfg);
+                        urlHint(warn, cfg.baseUrl);
+                        changed();
+                    }
                 });
                 c.addView(base);
+                c.addView(warn, U.lp(U.MP, U.WC, 2, 6, 0, 0));
             }
 
             // model
@@ -1026,6 +1051,13 @@ public final class AiUi {
             body.addView(privacy(p), U.lp(U.MP, U.WC, 4, 12, 4, 0));
         }
 
+        /** Says when the typed address can't work, or would send the key over plain http to the internet. */
+        void urlHint(TextView w, String url) {
+            int pr = AiClient.urlProblem(url);
+            w.setText(pr == AiClient.URL_INVALID ? U.s(R.string.ai_url_invalid) : pr == AiClient.URL_CLEARTEXT ? U.s(R.string.ai_url_cleartext) : "");
+            w.setVisibility(pr == 0 ? View.GONE : View.VISIBLE);
+        }
+
         String hint(AiProvider p) {
             if (p == null) return "";
             if ("ollama".equals(p.id) || "lmstudio".equals(p.id)) return U.s(R.string.ai_hint_local);
@@ -1063,6 +1095,7 @@ public final class AiUi {
                     @Override public void run() {
                         s.dismiss();
                         if (p.id.equals(cfg.providerId)) return;
+                        flushKey();
                         cfg = AiConfig.forProvider(p);
                         cfg.apiKey = Secrets.get(keyName(p.id));
                         saveConfig(cfg);
@@ -1077,6 +1110,7 @@ public final class AiUi {
 
         void loadModels(final LinearLayout box, final EditText model) {
             if (loading != null) loading.cancel();
+            flushKey();
             box.removeAllViews();
             box.addView(thinking(U.s(R.string.ai_loading_models), null));
             final AiConfig c = config();
@@ -1119,6 +1153,7 @@ public final class AiUi {
 
         void test(final LinearLayout box) {
             if (testing != null) testing.cancel();
+            flushKey();
             box.removeAllViews();
             box.addView(thinking(U.s(R.string.ai_testing), null));
             final AiConfig c = config();
