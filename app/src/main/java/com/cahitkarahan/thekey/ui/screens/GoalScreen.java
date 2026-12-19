@@ -246,9 +246,12 @@ public final class GoalScreen extends Screen {
         s.add(f, U.lp(U.MP, U.WC, 0, 12, 0, 0));
         final Runnable save = new Runnable() {
             @Override public void run() {
+                if (!s.isOpen()) return; // a double tap on Save would log the amount twice
                 double v;
                 try { v = Double.parseDouble(f.getText().toString().trim().replace(',', '.')); }
-                catch (NumberFormatException e) { f.setError(U.s(R.string.g_log_bad)); return; }
+                catch (NumberFormatException e) { v = Double.NaN; }
+                // "NaN", "Infinity" and 1e999 parse too, and would show as NaN% everywhere
+                if (Double.isNaN(v) || Double.isInfinite(v)) { f.setError(U.s(R.string.g_log_bad)); return; }
                 s.dismiss();
                 setCurrent(add[0] ? g.current + v : v);
             }
@@ -434,6 +437,7 @@ public final class GoalScreen extends Screen {
         e.setBackgroundColor(0);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setText(draft);
+        e.setSelection(draft.length());
         e.setPadding(0, U.dp(12), 0, U.dp(12));
         e.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a1, int b, int c) { }
@@ -462,7 +466,8 @@ public final class GoalScreen extends Screen {
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override public boolean onEditorAction(TextView v, int aid, KeyEvent ev) {
                 if (aid == EditorInfo.IME_ACTION_DONE || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN)) {
-                    add.run();
+                    // Done on an empty field just closes the keyboard; the + button opens the full editor
+                    if (e.getText().toString().trim().length() == 0) U.hideKeyboard(e); else add.run();
                     return true;
                 }
                 return false;
@@ -536,26 +541,27 @@ public final class GoalScreen extends Screen {
         s.add(head, U.lp(U.MP, U.WC, 4, 4, 4, 10));
         if (g.status == Item.OPEN) {
             s.add(Rows.action(Icons.STAR, U.s(R.string.g_mark_achieved), new Runnable() {
-                @Override public void run() { s.dismiss(); achieve(); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); achieve(); }
             }));
             s.add(Rows.action(Icons.PLUS, U.s(R.string.g_add_step), new Runnable() {
-                @Override public void run() { s.dismiss(); a.edit(null, g); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); a.edit(null, g); }
             }));
         } else {
             s.add(Rows.action(Icons.UNDO, U.s(R.string.g_reopen), new Runnable() {
-                @Override public void run() { s.dismiss(); reopen(); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); reopen(); }
             }));
         }
         s.add(Rows.action(Icons.SEND, U.s(R.string.g_share), new Runnable() {
-            @Override public void run() { s.dismiss(); share(); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); share(); }
         }));
         if (g.status == Item.OPEN) {
             s.add(Rows.action(Icons.CLOSE, U.s(R.string.g_drop), new Runnable() {
-                @Override public void run() { s.dismiss(); drop(); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); drop(); }
             }));
         }
         s.add(Rows.action(Icons.TRASH, U.s(R.string.g_delete), new Runnable() {
-            @Override public void run() { s.dismiss(); a.delete(g); a.pop(); }
+            // guarded: a second tap would delete again and pop the page under this one too
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); a.delete(g); a.pop(); }
         }));
     }
 
