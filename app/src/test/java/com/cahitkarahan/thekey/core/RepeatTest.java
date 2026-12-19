@@ -132,4 +132,30 @@ public class RepeatTest extends ClockTestBase {
         assertEquals(day(2026, 12, 17), Repeat.next("", now, 0));
         assertEquals(day(2026, 12, 17), Repeat.next("y", now, 0));
     }
+
+    @Test
+    public void yearlyOnLeapDayComesEveryYear() throws Exception {
+        long born = at(2024, 2, 29, 9, 0);
+        assertTrue(Repeat.on("y", day(2028, 2, 29), born));
+        assertFalse(Repeat.on("y", day(2028, 2, 28), born));
+        assertTrue("Feb 28 in a common year", Repeat.on("y", day(2027, 2, 28), born));
+        assertFalse(Repeat.on("y", day(2027, 3, 1), born));
+        // next() used to give up after 400 days and return tomorrow
+        assertEquals(day(2027, 2, 28), Repeat.next("y", now, born));
+        assertEquals(day(2028, 2, 29), Repeat.next("y", day(2027, 3, 1), born));
+        assertEquals(1, Repeat.countBetween("y", day(2027, 1, 1), day(2028, 1, 1), born));
+    }
+
+    @Test
+    public void monthlyOnBadDayNumber() throws Exception {
+        // "m:0" or "m:-3" from a hand-edited file: day 1, never "no day at all"
+        assertTrue(Repeat.on("m:0", day(2026, 12, 1), 0));
+        assertTrue(Repeat.on("m:-3", day(2027, 1, 1), 0));
+        assertEquals(day(2027, 1, 1), Repeat.next("m:0", now, 0));
+        // Jan 31 monthly: Feb 28, Mar 31, Apr 30
+        assertEquals(day(2027, 2, 28), Repeat.next("m:31", day(2027, 1, 31), 0));
+        assertEquals(day(2027, 3, 31), Repeat.next("m:31", day(2027, 2, 28), 0));
+        assertEquals(day(2027, 4, 30), Repeat.next("m:31", day(2027, 3, 31), 0));
+        assertEquals(day(2028, 2, 29), Repeat.next("m:30", day(2028, 1, 30), 0));
+    }
 }

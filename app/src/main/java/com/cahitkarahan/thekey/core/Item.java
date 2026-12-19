@@ -165,11 +165,20 @@ public final class Item {
         i.spent = o.optInt("sp");
         i.ai = o.optJSONObject("ai");
         JSONArray t = o.optJSONArray("tags");
-        if (t != null) for (int k = 0; k < t.length(); k++) i.tags.add(t.optString(k));
+        if (t != null) for (int k = 0; k < t.length(); k++) {
+            String g = t.isNull(k) ? "" : t.optString(k, "").trim(); // a JSON null read back as the tag "null"
+            if (g.length() > 0 && !i.hasTag(g)) i.tags.add(g);
+        }
         if (Double.isNaN(i.target)) i.target = 0;
         if (Double.isNaN(i.current)) i.current = 0;
         if (Double.isNaN(i.order)) i.order = 0;
+        // An imported or hand-edited file may hold values the screens index arrays with.
+        i.kind = in(i.kind, NOTE); i.status = in(i.status, FADED); i.horizon = in(i.horizon, H_SOMEDAY);
+        i.energy = in(i.energy, 3); i.importance = in(i.importance, 5); i.effort = in(i.effort, 5);
+        i.minutes = Math.max(0, i.minutes); i.fadeDays = Math.max(0, i.fadeDays); i.spent = Math.max(0, i.spent);
     }
+
+    private static int in(int v, int max) { return v < 0 || v > max ? 0 : v; }
 
     static String str(JSONObject o, String k) {
         if (!o.has(k) || o.isNull(k)) return "";

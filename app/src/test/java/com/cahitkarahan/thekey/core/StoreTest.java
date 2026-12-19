@@ -961,4 +961,281 @@ public class StoreTest extends ClockTestBase {
         assertEquals(0, Store.parseIso(""));
         assertEquals(0, Store.parseIso("junk"));
     }
+
+    // ---- QA: data integrity ------------------------------------------------------------------
+
+    @Test
+    public void fromJsonGivesDuplicateIdsFreshOnes() throws Exception {
+        // a merged or hand-edited backup: two items share id 5, one is its own parent
+        st.fromJson(new JSONObject("{\"items\":[{\"id\":5,\"t\":\"a\"},{\"id\":5,\"t\":\"b\"},{\"t\":\"c\"},{\"id\":9,\"p\":9,\"t\":\"self\"},{\"id\":-3,\"t\":\"neg\"}]}"));
+        assertEquals(5, st.items.size());
+        java.util.HashSet<Long> ids = new java.util.HashSet<Long>();
+        for (Item i : st.items) { assertTrue(i.id > 0); assertTrue("unique id", ids.add(i.id)); }
+        assertEquals("a", st.get(5).title); // the first keeps its id
+        assertEquals(0, byTitle("self").parent);
+        Item n = st.add(new Item());
+        assertFalse(ids.contains(n.id));
+        // completing one no longer completes the other
+        st.complete(byTitle("b"), true);
+        assertEquals(Item.OPEN, byTitle("a").status);
+    }
+
+    @Test
+    public void fromJsonIdWithoutOneNeverCollidesWithALaterId() throws Exception {
+        // the old scheme gave the first id-less item max+1+1000000, which a later item could already have
+        st.fromJson(new JSONObject("{\"items\":[{\"t\":\"a\"},{\"id\":1000001,\"t\":\"b\"}]}"));
+        assertNotEquals(st.items.get(0).id, st.items.get(1).id);
+    }
+
+    @Test
+    public void corruptFileIsKeptAsideAndReported() throws Exception {
+        task("monday");
+        st.save();
+        write(new File(dir, "thekey.json"), "{\"items\": [ cut off");
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(1, other.recovered);
+        assertEquals(Arrays.asList("monday"), titles(other.items));
+        File bad = new File(dir, "thekey.json.bad");
+        assertTrue("unreadable file kept for recovery", bad.exists());
+        assertEquals("{\"items\": [ cut off", Store.read(bad));
+        // nothing readable at all: still kept, and reported
+        write(new File(dir, "thekey.json"), "");
+        for (File f : other.backups()) f.delete();
+        Store third = new Store(dir);
+        assertFalse(third.load());
+        assertEquals(2, third.recovered);
+        assertTrue(new File(dir, "thekey.json.bad").exists());
+        assertFalse(new File(dir, "thekey.json").exists());
+        // a good load clears the flag
+        task("x");
+        st.save();
+        assertTrue(third.load());
+        assertEquals(0, third.recovered);
+    }
+
+    @Test
+    public void zeroByteFileFallsBackToBackup() throws Exception {
+        task("kept");
+        st.save();
+        write(new File(dir, "thekey.json"), "");
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(Arrays.asList("kept"), titles(other.items));
+    }
+
+    @Test
+    public void emptyDailyBackupIsRewritten() throws Exception {
+        // a crash while writing today's backup used to leave it empty for the whole day
+        write(new File(dir, "backups/thekey-2026-12-16.json"), "");
+        task("a");
+        st.save();
+        File[] b = st.backups();
+        assertEquals(1, b.length);
+        assertEquals(1, new JSONObject(Store.read(b[0])).getJSONArray("items").length());
+        assertFalse(new File(dir, "backup.tmp").exists());
+    }
+
+    @Test
+    public void concurrentSavesNeverLeaveABrokenFile() throws Exception {
+        for (int k = 0; k < 200; k++) task("t" + k);
+        Thread[] ts = new Thread[4];
+        final Exception[] err = new Exception[1];
+        for (int k = 0; k < ts.length; k++) {
+            ts[k] = new Thread(new Runnable() {
+                public void run() {
+                    try { for (int j = 0; j < 20; j++) st.save(); } catch (Exception e) { err[0] = e; }
+                }
+            });
+            ts[k].start();
+        }
+        for (Thread t : ts) t.join();
+        assertNull(err[0]);
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(0, other.recovered);
+        assertEquals(200, other.items.size());
+    }
+
+    @Test
+    public void getStaysRightWhenScreensEditTheListDirectly() throws Exception {
+        Item a = task("a"), b = task("b"), c = task("c");
+        assertSame(b, st.get(b.id));
+        st.items.remove(a);              // what the AI undo does
+        assertSame(b, st.get(b.id));
+        assertSame(c, st.get(c.id));
+        assertNull(st.get(a.id));
+        Item b2 = b.copy();
+        st.items.set(st.items.indexOf(b), b2); // what the AI apply does
+        assertSame(b2, st.get(b.id));
+        st.items.add(0, a);
+        assertSame(a, st.get(a.id));
+        assertSame(c, st.get(c.id));
+        assertNull(st.get(0));
+    }
+
+    @Test
+    public void tenThousandItemsStayFast() throws Exception {
+        List<Item> goals = new ArrayList<Item>();
+        for (int k = 0; k < 500; k++) goals.add(add(Item.GOAL, "goal " + k));
+        for (int k = 0; k < 9500; k++) {
+            Item t = new Item();
+            t.title = "task " + k;
+            t.parent = k % 2 == 0 ? goals.get(k % 500).id : 0;
+            t.due = k % 3 == 0 ? Dates.addDays(today, k % 20) : 0;
+            st.add(t);
+        }
+        long t0 = System.nanoTime();
+        List<Item> open = st.openTasks();
+        Score.sort(open, Score.SMART, false, st.lookup);
+        st.save();
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        long ms = (System.nanoTime() - t0) / 1000000;
+        assertEquals(10000, other.items.size());
+        assertTrue("sort + save + load of 10k items took " + ms + " ms", ms < 3000);
+    }
+
+    @Test
+    public void habitGraceUsedOnTheSeventhDayIsNotRefundedAtOnce() throws Exception {
+        Item h = dailyHabit();
+        for (int d = 1; d <= 6; d++) doneOn(h, d); // streak 6
+        doneOn(h, 8); // missed the 7th: grace, streak 7
+        assertEquals(7, h.streak);
+        assertEquals("the grace just used stays used", 1, h.misses);
+        doneOn(h, 10); // another single miss right away: no second grace
+        assertEquals(1, h.streak);
+    }
+
+    // ---- QA: legacy import ------------------------------------------------------------------
+
+    @Test
+    public void importLegacyTwiceDoesNotDuplicate() throws Exception {
+        int first = st.importLegacy(legacyDir());
+        int size = st.items.size(), lists = st.lists.length();
+        assertEquals(0, st.importLegacy(legacyDir()));
+        assertEquals(size, st.items.size());
+        assertEquals(lists, st.lists.length());
+        assertTrue(first > 0);
+        // same text twice inside one list is still imported twice
+        assertEquals(2, st.importLegacyList("Ideas_P_7", new JSONArray("[{\"text\":\"same\"},{\"text\":\"same\"}]")));
+    }
+
+    @Test
+    public void importLegacyKeepsListsThatOnlyMentionHelp() throws Exception {
+        assertEquals(0, st.importLegacyList("ℹ️ Help_P_4", new JSONArray("[{\"text\":\"Tap to add\"}]")));
+        assertEquals(0, st.importLegacyList("Help_P_4", new JSONArray("[{\"text\":\"Tap to add\"}]")));
+        assertEquals(1, st.importLegacyList("🤝 Helping others_P_8", new JSONArray("[{\"text\":\"Visit grandma\"}]")));
+        assertEquals(1, st.importLegacyList("🙏 Yardım edeceklerim_P_9", new JSONArray("[{\"text\":\"Ali\"}]")));
+        assertEquals("Helping others", list(byTitle("Visit grandma").list).getString("n"));
+    }
+
+    @Test
+    public void importLegacyNameWithUnderscores() throws Exception {
+        assertEquals(1, st.importLegacyList("📝 to_do_later_P_6", new JSONArray("[{\"text\":\"Paint\"}]")));
+        assertEquals("to_do_later", list(byTitle("Paint").list).getString("n"));
+        assertEquals(1, st.importLegacyList("🎯 My_Goals_A_T_R_B_P_0", new JSONArray("[{\"text\":\"G\",\"time\":\"5\"}]")));
+        assertEquals(Item.GOAL, byTitle("G").kind);
+    }
+
+    @Test
+    public void importLegacyTurkishUpperCaseNames() throws Exception {
+        java.util.Locale saved = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.ENGLISH);
+            st.importLegacyList("🧊 BENİ BİTİRENLER_P_2", new JSONArray("[{\"text\":\"a\"}]"));
+            st.importLegacyList("📏 KURALLARIM_P_3", new JSONArray("[{\"text\":\"b\"}]"));
+            assertEquals("turnoffs", byTitle("a").list);
+            assertEquals("rules", byTitle("b").list);
+        } finally {
+            java.util.Locale.setDefault(saved);
+        }
+    }
+
+    @Test
+    public void importLegacyStringBooleansAndOddFiles() throws Exception {
+        // Sketchware maps often store booleans and numbers as strings
+        assertEquals(1, st.importLegacyList("🎯 Goals_A_T_R_B_P_0",
+                new JSONArray("[{\"text\":\"G\",\"isChecked\":\"true\",\"time\":10,\"date\":\"not a date\"}]")));
+        Item g = byTitle("G");
+        assertEquals(Item.DONE, g.status);
+        assertEquals(Item.H_10Y, g.horizon);
+        assertEquals(now, g.created);
+        File ld = new File(tmp.getRoot(), "odd");
+        write(new File(ld, "empty_P_1.json"), "");
+        write(new File(ld, "object_P_2.json"), "{\"text\":\"x\"}");
+        write(new File(ld, "numbers_P_3.json"), "[1,2,3]");
+        new File(ld, "folder.json").mkdirs();
+        write(new File(ld, ".json"), "[{\"text\":\"no name\"}]");
+        st.importLegacy(ld); // never throws
+    }
+
+    @Test
+    public void taskWithActiveStepsDoesNotFade() throws Exception {
+        Item parent = oldTask("renovate", 30);
+        Item step = child(parent, Item.TASK, "paint"); // touched now
+        Item idle = oldTask("idle", 30);
+        Item old = child(idle, Item.TASK, "old step");
+        old.created = old.touched = Dates.addDays(now, -30);
+        assertEquals(2, st.applyFading(7, false)); // idle and its old step
+        assertEquals(Item.OPEN, parent.status);
+        assertEquals(Item.OPEN, step.status);
+        assertEquals(Item.FADED, idle.status);
+    }
+
+    @Test
+    public void vanishedTaskHandsItsLeftoverStepsToTheGoal() throws Exception {
+        Item g = add(Item.GOAL, "g");
+        Item t = child(g, Item.TASK, "t");
+        t.created = t.touched = Dates.addDays(now, -30);
+        Item done = child(t, Item.TASK, "done step");
+        st.complete(done, true);
+        done.touched = done.completed = Dates.addDays(now, -30);
+        assertEquals(1, st.applyFading(7, true));
+        assertNull(st.get(t.id));
+        assertEquals(g.id, done.parent);
+    }
+
+    @Test
+    public void checkTellsBackupsApart() throws Exception {
+        task("a");
+        assertEquals(0, Store.check(st.toJson()));
+        assertEquals(0, Store.check(new JSONObject("{\"app\":\"thekey\",\"items\":[]}")));
+        assertEquals(1, Store.check(new JSONObject("{\"items\":[{\"t\":\"x\"}]}")));      // no app: someone else's
+        assertEquals(1, Store.check(new JSONObject("{\"app\":\"other\",\"items\":[]}")));
+        assertEquals(1, Store.check(new JSONObject("{\"app\":\"thekey\",\"items\":{}}")));
+        assertEquals(1, Store.check(new JSONObject("{\"app\":\"thekey\"}")));
+        assertEquals(1, Store.check(null));
+        assertEquals(2, Store.check(new JSONObject("{\"app\":\"thekey\",\"v\":" + (Store.VERSION + 1) + ",\"items\":[]}")));
+    }
+
+    @Test
+    public void readSkipsAByteOrderMark() throws Exception {
+        task("a");
+        File f = new File(dir, "edited.json");
+        write(f, "\uFEFF" + st.toJson().toString());
+        JSONObject o = new JSONObject(Store.read(f)); // threw "A JSONObject text must begin with '{'"
+        assertEquals(0, Store.check(o));
+        assertEquals("", Store.read(new java.io.ByteArrayInputStream(new byte[0])));
+    }
+
+    @Test
+    public void tonightsPlannedKeyBeatsAHabitKey() throws Exception {
+        // a habit made with "gym every monday 7am" keeps a time-of-day due next Monday
+        Item h = add(Item.HABIT, "gym");
+        h.repeat = "w:1";
+        h.due = at(2026, 12, 21, 7, 0);
+        h.key = true;
+        st.touch(h);
+        Item plan = task("write report");
+        plan.due = Dates.addDays(today, 1);
+        plan.key = true;
+        st.touch(plan);
+        assertTrue(h.key);
+        Dates.fixedNow = now + Dates.DAY; // next morning
+        assertSame("the plan made last night wins", plan, st.keyTask());
+        assertEquals(1, st.tidyKeys());
+        assertTrue(plan.key);
+        assertFalse(h.key);
+    }
 }

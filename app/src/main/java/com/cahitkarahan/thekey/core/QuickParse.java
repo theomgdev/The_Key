@@ -99,7 +99,11 @@ public final class QuickParse {
         else if (find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && !decimal() && (day = dm(g1, g2, g3)) != 0) drop();
         else if (r.repeat.length() == 0) {
             for (int d = 0; d < 7; d++) {
-                if (cut("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")) {
+                // "sun cream", "SAT prep", "wed in June": the short forms that are also words count
+                // as a day only after "on" or "next"; "pazara git" is going to the market.
+                if (find("(?:on\\s+|next\\s+)?(?:" + DAYS_EN[d] + "|" + DAYS_TR[d] + ")(?:\\s+günü|ya|ye|a|e)?")
+                        && !s.substring(mStart, mEnd).trim().toLowerCase(Locale.ROOT).matches("sun|sat|wed|pazara")) {
+                    drop();
                     day = Dates.nextWeekday(d + 1, false);
                     break;
                 }
@@ -107,11 +111,19 @@ public final class QuickParse {
         }
         // --- time ---
         int hh = -1, mm = 0;
-        if (cut("(?:at\\s+|@|saat\\s+)?(\\d{1,2}):(\\d{2})\\s*(am|pm)?")) { hh = Integer.parseInt(g1); mm = Integer.parseInt(g2); hh = ampm(hh, g3); }
+        // Turkish writes 10.30 as well as 10:30 and adds a suffix: 15:30'da, saat 9'da, akşam 8'de.
+        // An impossible time ("25:10") stays in the title instead of being dropped.
+        final String at = "(?:at\\s+|@|saat\\s+)", suf = "(?:['’]?[dt][ae])?";
+        int[] t = clock(at + "(\\d{1,2})[:.](\\d{2})\\s*(am|pm)?" + suf);
+        if (t == null) t = clock("(\\d{1,2}):(\\d{2})\\s*(am|pm)?" + suf);
+        // a bare 14.30 is a time only next to a day ("yarın 14.30"); "pay 12.50", "yarın 12.50 TL" stay numbers
+        String dot = "(\\d{1,2})\\.(\\d{2})\\s*(am|pm)?" + suf;
+        if (t == null && (day != 0 || r.due != 0) && find(dot) && !UNIT.matcher(s.substring(mEnd).trim()).matches()) t = clock(dot);
+        if (t != null) { hh = t[0]; mm = t[1]; }
         else if (cut("(?:at\\s+|@)?(\\d{1,2})\\s*(am|pm)")) { hh = ampm(Integer.parseInt(g1), g2); }
-        else if (cut("(?:at\\s+|@|saat\\s+)(\\d{1,2})(?:'?[dt]e|'?[dt]a)?")) { hh = Integer.parseInt(g1); }
-        else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
-        else if (cut("(?:sabah)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); }
+        else if (cut(at + "(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); }
+        else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
+        else if (cut("(?:sabah)\\s+(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); }
         if (hh > 23 || mm > 59) hh = -1;
         if (hh < 0 && defaultHour > 0 && day != 0) hh = defaultHour;
         defaultHour = 0;
@@ -162,6 +174,15 @@ public final class QuickParse {
     /** Remove the last {@link #find} match from the text. */
     private static void drop() { s = s.substring(0, mStart) + " " + s.substring(mEnd); }
 
+    /** A valid hh:mm match, removed from the text, as {hour, minute}; null leaves the text alone. */
+    private static int[] clock(String regex) {
+        if (!find(regex)) return null;
+        int h = ampm(Integer.parseInt(g1), g3), m = Integer.parseInt(g2);
+        if (h > 23 || m > 59) return null;
+        drop();
+        return new int[]{h, m};
+    }
+
     private static int ampm(int h, String ap) {
         if (ap == null) return h;
         ap = ap.toLowerCase(Locale.ROOT);
@@ -175,7 +196,8 @@ public final class QuickParse {
     }
 
     private static final Pattern UNIT = Pattern.compile("(?:kg|g|gr|mg|km|m|cm|mm|mi|l|lt|ml|lb|lbs|oz|h|hr|hrs|hours?|min|mins|minutes?|"
-            + "kilo|gram|litre|liter|metre|meter|saat|dakika|dk|sa|adet|tane|kez|kat|x|%)\\b.*", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+            + "kilo|gram|litre|liter|metre|meter|saat|dakika|dk|sa|adet|tane|kez|kat|x|%|tl|lira|usd|eur|euro|dollars?|dolar|"
+            + "gbp|€|\\$|₺)(?![\\p{L}\\p{N}]).*", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     /**
      * "1.5 kg" or "2.5 saat" is a number, not the 1st of May: a dotted pair without a year followed by
@@ -191,15 +213,26 @@ public final class QuickParse {
         try {
             int dd = Integer.parseInt(d), mo = Integer.parseInt(m);
             if (dd < 1 || dd > 31 || mo < 1 || mo > 12) return 0;
-            java.util.Calendar c = Dates.cal(Dates.today());
-            int yr = c.get(java.util.Calendar.YEAR);
-            if (y != null) { yr = Integer.parseInt(y); if (yr < 100) yr += 2000; }
-            c.set(yr, mo - 1, dd);
-            long t = Dates.startOfDay(c.getTimeInMillis());
-            if (y == null && t < Dates.today()) t = Dates.addMonths(t, 12);
-            return t;
+            int yr = Dates.cal(Dates.today()).get(java.util.Calendar.YEAR);
+            if (y != null) {
+                yr = Integer.parseInt(y);
+                if (yr < 100) yr += 2000;
+                if (yr < 1970 || yr > 2200) return 0;
+                return ymd(yr, mo, dd);
+            }
+            // No year: the next time that day comes, so "29.02" finds the next leap year and
+            // "31.04" (no such day) is not a date at all instead of quietly becoming May 1st.
+            for (int k = 0; k < 8; k++) {
+                long t = ymd(yr + k, mo, dd);
+                if (t >= Dates.today()) return t;
+            }
+            return 0;
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    private static long ymd(int y, int m, int d) {
+        return Dates.parseYmd(y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d);
     }
 }
