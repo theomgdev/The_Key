@@ -985,4 +985,74 @@ public class StoreTest extends ClockTestBase {
         assertNotEquals(st.items.get(0).id, st.items.get(1).id);
     }
 
+    @Test
+    public void corruptFileIsKeptAsideAndReported() throws Exception {
+        task("monday");
+        st.save();
+        write(new File(dir, "thekey.json"), "{\"items\": [ cut off");
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(1, other.recovered);
+        assertEquals(Arrays.asList("monday"), titles(other.items));
+        File bad = new File(dir, "thekey.json.bad");
+        assertTrue("unreadable file kept for recovery", bad.exists());
+        assertEquals("{\"items\": [ cut off", Store.read(bad));
+        // nothing readable at all: still kept, and reported
+        write(new File(dir, "thekey.json"), "");
+        for (File f : other.backups()) f.delete();
+        Store third = new Store(dir);
+        assertFalse(third.load());
+        assertEquals(2, third.recovered);
+        assertTrue(new File(dir, "thekey.json.bad").exists());
+        assertFalse(new File(dir, "thekey.json").exists());
+        // a good load clears the flag
+        task("x");
+        st.save();
+        assertTrue(third.load());
+        assertEquals(0, third.recovered);
+    }
+
+    @Test
+    public void zeroByteFileFallsBackToBackup() throws Exception {
+        task("kept");
+        st.save();
+        write(new File(dir, "thekey.json"), "");
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(Arrays.asList("kept"), titles(other.items));
+    }
+
+    @Test
+    public void emptyDailyBackupIsRewritten() throws Exception {
+        // a crash while writing today's backup used to leave it empty for the whole day
+        write(new File(dir, "backups/thekey-2026-12-16.json"), "");
+        task("a");
+        st.save();
+        File[] b = st.backups();
+        assertEquals(1, b.length);
+        assertEquals(1, new JSONObject(Store.read(b[0])).getJSONArray("items").length());
+        assertFalse(new File(dir, "backup.tmp").exists());
+    }
+
+    @Test
+    public void concurrentSavesNeverLeaveABrokenFile() throws Exception {
+        for (int k = 0; k < 200; k++) task("t" + k);
+        Thread[] ts = new Thread[4];
+        final Exception[] err = new Exception[1];
+        for (int k = 0; k < ts.length; k++) {
+            ts[k] = new Thread(new Runnable() {
+                public void run() {
+                    try { for (int j = 0; j < 20; j++) st.save(); } catch (Exception e) { err[0] = e; }
+                }
+            });
+            ts[k].start();
+        }
+        for (Thread t : ts) t.join();
+        assertNull(err[0]);
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(0, other.recovered);
+        assertEquals(200, other.items.size());
+    }
+
 }

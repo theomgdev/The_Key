@@ -36,8 +36,15 @@ public final class Store {
     // ---- persistence -----------------------------------------------------------
     public File file() { return new File(dir, "thekey.json"); }
 
+    /**
+     * Set by {@link #load()} when the data file could not be read: 1 = restored from the newest good
+     * backup, 2 = nothing readable. The unreadable file is kept as thekey.json.bad either way.
+     */
+    public int recovered;
+
     /** @return true if a data file existed. */
     public boolean load() {
+        recovered = 0;
         File f = file();
         if (!f.exists()) {
             File tmp = new File(dir, "thekey.json.tmp");
@@ -47,11 +54,15 @@ public final class Store {
             fromJson(new JSONObject(read(f)));
             return true;
         } catch (Exception e) {
-            // Corrupt file: fall back to the newest backup instead of losing everything.
+            // Corrupt file: keep it aside (the next save would overwrite it) and fall back to the newest backup.
+            File bad = new File(dir, "thekey.json.bad");
+            bad.delete();
+            f.renameTo(bad);
             File[] b = backups();
             for (int i = b.length - 1; i >= 0; i--) {
-                try { fromJson(new JSONObject(read(b[i]))); return true; } catch (Exception ignored) {}
+                try { fromJson(new JSONObject(read(b[i]))); recovered = 1; return true; } catch (Exception ignored) {}
             }
+            recovered = 2;
             return false;
         }
     }
@@ -98,20 +109,15 @@ public final class Store {
         return o;
     }
 
-    /** Atomic save. Safe to call from a background thread. */
-    public void save() throws Exception {
+    /** Atomic save. Safe to call from a background thread (two saves never share the temp file). */
+    public synchronized void save() throws Exception {
         String json = toJson().toString();
         dir.mkdirs();
         File tmp = new File(dir, "thekey.json.tmp");
-        FileOutputStream out = new FileOutputStream(tmp);
-        try {
-            out.write(json.getBytes("UTF-8"));
-            out.flush();
-            out.getFD().sync();
-        } finally {
-            out.close();
-        }
+        writeSynced(tmp, json);
         File f = file();
+        // rename(2) replaces atomically on every Android version; delete + rename is the fallback
+        // (load() reads the complete temp file if the process dies in between).
         if (!tmp.renameTo(f)) {
             f.delete();
             if (!tmp.renameTo(f)) throw new Exception("rename failed");
@@ -119,14 +125,27 @@ public final class Store {
         backupDaily(json);
     }
 
+    private static void writeSynced(File f, String s) throws Exception {
+        FileOutputStream out = new FileOutputStream(f);
+        try {
+            out.write(s.getBytes("UTF-8"));
+            out.flush();
+            out.getFD().sync();
+        } finally {
+            out.close();
+        }
+    }
+
     private void backupDaily(String json) {
         try {
             File bd = new File(dir, "backups");
             bd.mkdirs();
             File b = new File(bd, "thekey-" + Dates.ymd(Dates.now()) + ".json");
-            if (!b.exists()) {
-                FileOutputStream out = new FileOutputStream(b);
-                try { out.write(json.getBytes("UTF-8")); } finally { out.close(); }
+            // A crash mid-write once left a cut-off backup that blocked the whole day's backup.
+            if (!b.exists() || b.length() == 0) {
+                File tmp = new File(dir, "backup.tmp"); // outside backups/, so it is never listed as one
+                writeSynced(tmp, json);
+                if (!tmp.renameTo(b)) tmp.delete();
             }
             File[] all = backups();
             for (int i = 0; i < all.length - 7; i++) all[i].delete();
