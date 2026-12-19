@@ -10,6 +10,7 @@ S = {
 "ai_title": ("Ask AI", "Yapay zekâya sor"),
 "settings": ("Settings", "Ayarlar"),
 "back": ("Back", "Geri"),
+"close": ("Close", "Kapat"),
 "add": ("Add", "Ekle"),
 "save": ("Save", "Kaydet"),
 "cancel": ("Cancel", "Vazgeç"),

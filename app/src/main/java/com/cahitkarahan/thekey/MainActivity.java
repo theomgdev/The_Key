@@ -55,7 +55,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     public Store st;
     public FrameLayout overlay;
     private FrameLayout page;
-    private LinearLayout header, nav;
+    private LinearLayout header, nav, col;
     private TextView titleView, subView;
     private LinearLayout actions;
     private ImageView backBtn, fabView;
@@ -65,15 +65,21 @@ public final class MainActivity extends Activity implements Store.Listener {
     private final List<Sheet> sheets = new ArrayList<Sheet>();
     private int insetTop, insetBottom;
     private Configuration lastConfig;
-    private boolean saveQueued;
+    private boolean saveQueued, restartPending, shown, resumed;
+    /** Rolls the pages over to the new day when midnight passes with the app open. */
+    private final Runnable midnight = new Runnable() {
+        @Override public void run() { Prefs.put(Prefs.LAST_OPEN, Dates.now()); newDay(); nextMidnight(); }
+    };
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(App.localized(base)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Prefs.init(this);
+        setIntent(safe(getIntent()));
         if (BuildConfig.DEBUG && debugPrefs(getIntent())) return;
         T.apply(this, Prefs.theme(), Prefs.b(Prefs.MATERIAL_YOU, false));
+        if (Build.VERSION.SDK_INT >= 31) nightMode31(Prefs.theme());
         U.init(this);
         lastConfig = new Configuration(getResources().getConfiguration());
         U.Anim.on = animationsOn();
@@ -89,15 +95,19 @@ public final class MainActivity extends Activity implements Store.Listener {
         tabs[2] = new PlanScreen();
         tabs[3] = new CompassScreen();
         tabs[4] = new ReviewScreen();
+        // After process death, and when reopened from Recents, the system hands back the original
+        // intent: a share, a notification tap or a "reopen Settings" was already handled then.
+        boolean fresh = b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0;
         // A restart (theme, language, system change) passes the tab it came from in the intent.
         int start = b != null ? b.getInt("tab", 0) : getIntent().getIntExtra("tab", 0);
         showTab(start >= 0 && start < tabs.length ? start : 0);
         if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
-        else if (getIntent().getBooleanExtra("settings", false)) { getIntent().removeExtra("settings"); push(new SettingsScreen()); }
+        else if (b != null ? b.getBoolean("settings") : fresh && getIntent().getBooleanExtra("settings", false)) {
+            getIntent().removeExtra("settings");
+            push(new SettingsScreen());
+        }
         if (BuildConfig.DEBUG) debugScreen(getIntent());
-        // After process death the system hands back the original intent: a share or a notification
-        // tap was already handled then, so only a fresh start acts on it.
-        if (b == null) handleIntent(getIntent());
+        if (fresh) handleIntent(getIntent());
         Alarms.schedule(this);
         if (Build.VERSION.SDK_INT >= 33) registerBack();
     }
@@ -111,7 +121,7 @@ public final class MainActivity extends Activity implements Store.Listener {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(T.bg);
-        LinearLayout col = U.v();
+        col = U.v();
         root.addView(col, new FrameLayout.LayoutParams(U.MP, U.MP));
 
         header = U.h();
@@ -144,6 +154,13 @@ public final class MainActivity extends Activity implements Store.Listener {
         String[] icons = {Icons.SUN, Icons.MOUNTAIN, Icons.PLAN, Icons.COMPASS, Icons.REVIEW};
         int[] labels = {R.string.tab_today, R.string.tab_goals, R.string.tab_plan, R.string.tab_compass, R.string.tab_review};
         for (int i = 0; i < 5; i++) nav.addView(navItem(i, icons[i], getString(labels[i])), U.weight(1));
+        // With the keyboard up the page is lifted by the keyboard minus the bar's height, and the bar shrinks
+        // when it drops the system-bar padding: measure again once its new height is known.
+        nav.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (b - t != ob - ot) padPage();
+            }
+        });
 
         fabView = new ImageView(this);
         fabView.setImageDrawable(Icons.get(Icons.PLUS, T.onAccent, 2.4f));
@@ -158,8 +175,28 @@ public final class MainActivity extends Activity implements Store.Listener {
 
         overlay = new FrameLayout(this);
         root.addView(overlay, new FrameLayout.LayoutParams(U.MP, U.MP));
+        // Rotation, split screen and foldables: open sheets take the new width once it is known.
+        overlay.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l != or - ol) for (Sheet s : sheets) s.fit();
+            }
+        });
         setContentView(root);
         applyInsets(root, col);
+    }
+
+    /**
+     * Tells Android 12+ which theme the app shows, so the launch splash (drawn from the window background
+     * before any code runs) is dark for a dark choice and light for a light one instead of flashing the
+     * system's. A change arrives as a uiMode change, which only rebuilds when the theme follows the system.
+     */
+    @TargetApi(31)
+    private void nightMode31(int mode) {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
+            if (um != null) um.setApplicationNightMode(mode == T.MODE_SYSTEM ? android.app.UiModeManager.MODE_NIGHT_AUTO
+                    : mode == T.MODE_LIGHT ? android.app.UiModeManager.MODE_NIGHT_NO : android.app.UiModeManager.MODE_NIGHT_YES);
+        } catch (Throwable ignored) { }
     }
 
     private View navItem(final int i, String icon, String label) {
@@ -201,13 +238,26 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (!T.dark && Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         w.getDecorView().setSystemUiVisibility(flags);
         bars(w);
+        if (Build.VERSION.SDK_INT >= 30) appearance30(w);
+    }
+
+    /** 11+: the same dark-or-light bar icons through the current API, which 15+ edge-to-edge goes by. */
+    @TargetApi(30)
+    private void appearance30(Window w) {
+        try {
+            int both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            android.view.WindowInsetsController c = w.getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(T.dark ? 0 : both, both);
+        } catch (Throwable ignored) { }
     }
 
     @TargetApi(21)
     @SuppressWarnings("deprecation")
     private void bars(Window w) {
         w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        w.setStatusBarColor(0);
+        // Dark status icons exist only from 6.0; before that a light page gets a scrim so the white ones stay readable.
+        w.setStatusBarColor(!T.dark && Build.VERSION.SDK_INT < 23 ? 0x66000000 : 0);
         w.setNavigationBarColor(Build.VERSION.SDK_INT >= 26 || T.dark ? 0 : 0x66000000);
     }
 
@@ -219,6 +269,8 @@ public final class MainActivity extends Activity implements Store.Listener {
                 insetTop = in.getSystemWindowInsetTop();
                 insetBottom = in.getSystemWindowInsetBottom();
                 col.setPadding(in.getSystemWindowInsetLeft(), insetTop, in.getSystemWindowInsetRight(), 0);
+                // Sheets and messages keep clear of a side navigation bar or a camera cutout in landscape.
+                overlay.setPadding(in.getSystemWindowInsetLeft(), 0, in.getSystemWindowInsetRight(), 0);
                 boolean ime = insetBottom > U.dp(120);
                 nav.setPadding(U.dp(4), U.dp(4), U.dp(4), U.dp(4) + (ime ? 0 : insetBottom));
                 padPage();
@@ -241,25 +293,27 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     public void showTab(int i) {
         if (current() != null) current().onHide();
+        // A tapped tab keeps TalkBack's focus and is read out; leaving a pushed page removes what had focus.
+        boolean say = !stack.isEmpty();
         stack.clear();
         tab = i;
         paintNav();
-        show(tabs[i]);
+        show(tabs[i], say);
     }
 
     public void push(Screen s) {
         current().onHide();
         stack.add(s);
-        show(s);
+        show(s, true);
     }
 
     public void pop() {
         if (stack.isEmpty()) return;
         stack.remove(stack.size() - 1).onHide();
-        show(current());
+        show(current(), true);
     }
 
-    private void show(Screen s) {
+    private void show(Screen s, boolean say) {
         s.a = this;
         s.st = st;
         boolean isTab = stack.isEmpty();
@@ -269,6 +323,9 @@ public final class MainActivity extends Activity implements Store.Listener {
         padPage();
         render(s, false);
         s.onShow();
+        // A new page replaces the old views, so TalkBack would be left on nothing: say where we are.
+        if (say && shown) U.say(titleView, s.title());
+        shown = true;
     }
 
     public void refresh(Screen s) { if (s == current()) render(s, true); }
@@ -318,18 +375,39 @@ public final class MainActivity extends Activity implements Store.Listener {
         final Sheet s = Sheet.show(overlay);
         s.panel.setPadding(0, 0, 0, insetBottom);
         sheets.add(s);
+        modal();
         final Sheet.OnClose prev = s.onClose;
         s.onClose = new Sheet.OnClose() {
-            @Override public void closed() { sheets.remove(s); if (prev != null) prev.closed(); }
+            @Override public void closed() {
+                sheets.remove(s);
+                modal();
+                if (prev != null) prev.closed();
+                if (restartPending && sheets.isEmpty()) { restartPending = false; recreate(); }
+            }
         };
         return s;
+    }
+
+    /** Only the top sheet is there for TalkBack; the page and any sheet under it are hidden, as they are to the eye. */
+    private void modal() {
+        if (Build.VERSION.SDK_INT < 19) return;
+        int n = sheets.size();
+        hide19(col, n > 0);
+        for (int k = 0; k < n; k++) hide19(sheets.get(k).root, k < n - 1);
+    }
+
+    @TargetApi(19)
+    private static void hide19(View v, boolean hide) {
+        v.setImportantForAccessibility(hide ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
 
     /** Opens the editor for an item (null = new). parent links a new task to a goal. */
     public void edit(Item it, Item parent) { Editor.open(this, it, parent, null); }
 
     public void snack(String text, String action, Runnable onAction) {
-        Snack.show(overlay, text, action, onAction, nav.getVisibility() == View.VISIBLE ? nav.getHeight() : insetBottom);
+        // Above the bottom bar, or above the keyboard / system bar when one of those is higher.
+        boolean bar = nav.getVisibility() == View.VISIBLE && insetBottom <= U.dp(120);
+        Snack.show(overlay, text, action, onAction, bar ? nav.getHeight() : insetBottom);
     }
 
     public void celebrate(View from) { if (Prefs.celebrate()) Burst.at(overlay, from); }
@@ -362,9 +440,21 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (!saveQueued) {
             saveQueued = true;
             page.postDelayed(new Runnable() {
-                @Override public void run() { saveQueued = false; App.save(MainActivity.this); Widget.update(MainActivity.this); }
+                @Override public void run() { saveQueued = false; App.save(MainActivity.this); Widget.update(MainActivity.this); askToNotify(); }
             }, 400);
         }
+    }
+
+    /**
+     * Android 13+ shows no notification until the person allows it, and reminders are on by default, so a
+     * reminder would silently never come. Ask once, at the moment it makes sense: the first time something
+     * has a time. A "no" stays a no; Settings then shows how to turn notifications on.
+     */
+    private void askToNotify() {
+        if (Build.VERSION.SDK_INT < 33 || !resumed || isFinishing() || !Prefs.remind() || Prefs.b("notifAsked", false) || Alarms.canNotify(this)
+                || !Alarms.wanted(st)) return;
+        Prefs.put("notifAsked", true);
+        SettingsScreen.askNotifications(this);
     }
 
     /** Rebuilds everything after a theme or language change. */
@@ -392,7 +482,8 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     /** Closes the top sheet, pops a page or returns to Today. False when there is nothing left to close. */
     private boolean handleBack() {
-        if (!sheets.isEmpty()) { sheets.get(sheets.size() - 1).dismiss(); return true; }
+        // Skip a sheet that is already sliding away, so a quick second back press closes the next thing.
+        for (int k = sheets.size() - 1; k >= 0; k--) if (sheets.get(k).isOpen()) { sheets.get(k).dismiss(); return true; }
         if (current().onBack()) return true;
         if (!stack.isEmpty()) { pop(); return true; }
         if (tab != 0) { showTab(0); return true; }
@@ -423,17 +514,32 @@ public final class MainActivity extends Activity implements Store.Listener {
         SettingsScreen.onPermission(this, req, perms, results);
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); i = safe(i); setIntent(i); handleIntent(i); }
+
+    /** Another app can start this exported activity with extras we cannot unpack; drop them instead of crashing. */
+    private static Intent safe(Intent i) {
+        try { if (i != null) i.hasExtra("item"); return i; } catch (Throwable t) { return new Intent(); }
+    }
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
+        U.Anim.on = animationsOn(); // the system switch may have changed while we were away
         long last = Prefs.l(Prefs.LAST_OPEN, 0);
         Prefs.put(Prefs.LAST_OPEN, Dates.now());
-        if (last != 0 && Dates.startOfDay(last) != Dates.today()) {
-            if (Prefs.fade()) st.applyFading(Prefs.fadeDays(), Prefs.vanish());
-            st.tidyKeys();
-            refresh(current());
-        }
+        if (last != 0 && Dates.startOfDay(last) != Dates.today()) newDay();
+        nextMidnight();
+    }
+
+    private void newDay() {
+        if (Prefs.fade()) st.applyFading(Prefs.fadeDays(), Prefs.vanish());
+        st.tidyKeys();
+        refresh(current());
+    }
+
+    private void nextMidnight() {
+        page.removeCallbacks(midnight);
+        page.postDelayed(midnight, Dates.addDays(Dates.today(), 1) - Dates.now() + 1000);
     }
 
     /**
@@ -454,11 +560,12 @@ public final class MainActivity extends Activity implements Store.Listener {
                 || (Prefs.s(Prefs.LANG, "").length() == 0 && old.locale != null && !old.locale.equals(c.locale));
         if (looks) {
             App.save(this);
-            restart(tab, current() instanceof SettingsScreen);
+            // An open sheet may be the editor with typed text: rebuild once it closes, not under the user's fingers.
+            // recreate() keeps the task (a fresh start from the background may be refused) and saves the tab.
+            if (sheets.isEmpty()) recreate(); else restartPending = true;
             return;
         }
         if (old.orientation != c.orientation || old.screenWidthDp != c.screenWidthDp || old.screenHeightDp != c.screenHeightDp) {
-            for (Sheet s : sheets) s.fit();
             render(current(), true);
         }
     }
@@ -470,17 +577,33 @@ public final class MainActivity extends Activity implements Store.Listener {
     @TargetApi(17)
     private static int densityDpi17(Configuration c) { return c.densityDpi; }
 
-    @Override protected void onPause() { super.onPause(); App.save(this); Widget.update(this); }
+    @Override protected void onPause() { super.onPause(); resumed = false; page.removeCallbacks(midnight); App.save(this); Widget.update(this); }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", tab); }
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("tab", tab);
+        out.putBoolean("settings", current() instanceof SettingsScreen);
+    }
 
-    @Override protected void onDestroy() { if (st != null) st.unlisten(this); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        if (st != null) {
+            st.unlisten(this);
+            // The page on top was never told it went away: a running focus timer kept ticking into the old
+            // views (and kept this activity alive) after a rebuild, and an AI request kept running.
+            Screen cur = current();
+            if (cur != null) cur.onHide();
+        }
+        super.onDestroy();
+    }
 
     private void handleIntent(Intent i) {
         if (i == null) return;
         if (Intent.ACTION_SEND.equals(i.getAction())) {
-            String text = i.getStringExtra(Intent.EXTRA_TEXT);
-            if (text != null) Editor.open(this, null, null, text.trim());
+            // Some apps send styled text, and browsers put the page title in the subject and only the link in the text.
+            CharSequence cs = i.getCharSequenceExtra(Intent.EXTRA_TEXT), sub = i.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+            String text = cs == null ? "" : cs.toString().trim(), subject = sub == null ? "" : sub.toString().trim();
+            if (subject.length() > 0 && !text.contains(subject) && text.indexOf(' ') < 0) text = (subject + " " + text).trim();
+            if (text.length() > 0) Editor.open(this, null, null, text);
         } else if ("com.cahitkarahan.thekey.ADD".equals(i.getAction())) {
             edit(null, null);
         } else if ("com.cahitkarahan.thekey.PLAN".equals(i.getAction())) {
@@ -490,7 +613,8 @@ public final class MainActivity extends Activity implements Store.Listener {
             Coach.planTomorrow(this);
         } else if (i.hasExtra("item")) {
             Item it = st.get(i.getLongExtra("item", 0));
-            if (it != null) edit(it, null);
+            if (it != null && it.kind == Item.GOAL) openGoal(it);
+            else if (it != null) edit(it, null);
         }
         i.setAction(null);
         i.removeExtra("item");
