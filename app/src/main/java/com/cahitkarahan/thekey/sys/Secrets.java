@@ -31,7 +31,8 @@ public final class Secrets {
     }
 
     public static String get(String name) {
-        String v = p.getString(name, null);
+        String v;
+        try { v = p.getString(name, null); } catch (RuntimeException e) { v = null; }
         if (v == null || v.length() == 0) return "";
         if (v.startsWith("g:")) {
             if (Build.VERSION.SDK_INT < 23) return "";

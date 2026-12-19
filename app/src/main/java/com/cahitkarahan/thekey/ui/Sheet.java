@@ -22,9 +22,15 @@ public final class Sheet {
 
     private Sheet(FrameLayout host) {
         this.host = host;
-        root = new FrameLayout(U.ctx);
+        // While the close animation runs, the sheet swallows every touch so a second tap on a
+        // button (Delete, Replace, a menu action) can't run its action twice.
+        root = new FrameLayout(U.ctx) {
+            @Override public boolean onInterceptTouchEvent(MotionEvent e) { return closing || super.onInterceptTouchEvent(e); }
+            @Override public boolean onTouchEvent(MotionEvent e) { return closing || super.onTouchEvent(e); }
+        };
         View scrim = new View(U.ctx);
         scrim.setBackgroundColor(T.scrim);
+        scrim.setContentDescription(U.s(com.cahitkarahan.thekey.R.string.close));
         scrim.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { dismiss(); }
         });
@@ -51,10 +57,11 @@ public final class Sheet {
         dragToClose();
     }
 
-    /** Full width on phones, a centred 600dp card on tablets and in landscape. */
+    /** Full width on phones, a centred 600dp card on tablets and in landscape (inside any side insets). */
     @SuppressWarnings("deprecation")
-    private static int width() {
-        int screenW = U.ctx instanceof android.app.Activity
+    private int width() {
+        int screenW = host.getWidth() > 0 ? host.getWidth() - host.getPaddingLeft() - host.getPaddingRight()
+                : U.ctx instanceof android.app.Activity
                 ? ((android.app.Activity) U.ctx).getWindowManager().getDefaultDisplay().getWidth()
                 : U.ctx.getResources().getDisplayMetrics().widthPixels;
         return Math.min(screenW, U.dp(600));

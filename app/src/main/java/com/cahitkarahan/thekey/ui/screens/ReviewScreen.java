@@ -40,6 +40,8 @@ import java.util.List;
 public final class ReviewScreen extends Screen {
     private static final int DAY_CAP = 5, HABIT_CAP = 8, HORIZON_CAP = 3;
     private final HashSet<String> expanded = new HashSet<String>();
+    /** id -> item for this build: Store.goalOf scans the whole list per step, which is O(n²) over thousands of items. */
+    private final java.util.HashMap<Long, Item> ids = new java.util.HashMap<Long, Item>();
 
     @Override public String title() { return U.s(R.string.tab_review); }
 
@@ -53,6 +55,8 @@ public final class ReviewScreen extends Screen {
     @Override public boolean isTab() { return true; }
 
     @Override public View build() {
+        ids.clear();
+        for (Item i : st.items) ids.put(i.id, i);
         LinearLayout col = U.v();
         U.pad(col, 16, 4, 16, 40);
         weekCard(col);
@@ -74,7 +78,7 @@ public final class ReviewScreen extends Screen {
             boolean doneNow = i.status == Item.DONE && i.completed >= from && i.completed < to;
             if (doneNow && i.kind == Item.TASK) {
                 tasks++;
-                Item g = st.goalOf(i);
+                Item g = goalOf(i);
                 if (g != null) moved.add(g.id);
             }
             if (i.kind == Item.GOAL && (doneNow || (i.target > 0 && i.current > 0 && i.touched >= from))) moved.add(i.id);
@@ -242,8 +246,18 @@ public final class ReviewScreen extends Screen {
 
     private String areaOf(Item i) {
         if (i.area.length() > 0) return i.area;
-        Item g = st.goalOf(i);
+        Item g = goalOf(i);
         return g == null ? "" : g.area;
+    }
+
+    /** Same walk as Store.goalOf, through the id map. */
+    private Item goalOf(Item it) {
+        Item p = ids.get(it.parent);
+        for (int guard = 0; p != null && guard < 20; guard++) {
+            if (p.kind == Item.GOAL) return p;
+            p = ids.get(p.parent);
+        }
+        return null;
     }
 
     private void balance(LinearLayout col) {

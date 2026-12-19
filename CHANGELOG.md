@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Google Play readiness: every release also ships a signed Android App Bundle (`TheKey-<version>.aab`) and the R8 `mapping.txt`; an optional workflow step uploads the bundle to a Google Play track once the owner adds a service account key. Store listing text in English and Turkish under `fastlane/metadata/android/`.
+- Privacy policy pages on the website (English and Turkish), for the Play listing.
+- CI stress test on every emulator API level (16 → 36): rotation, font scale 2.0, dark/light switch, process death and a `monkey` run, failing on any crash or ANR.
+
+### Changed
+- App Bundles keep both languages in every install, so the in-app language switch also works for Google Play installs.
+- Privacy policy: lists exactly the permissions the app uses (no exact-alarm permission; vibration is only for the focus timer), the *Share less with AI* setting, unencrypted `http://` addresses for local AI servers, and what GitHub, Google Play and the website see.
+
 ## [2.0.0] - Unreleased
 
 **A complete rewrite.** Nothing from the 2023 codebase was kept except the idea, the name and the Compass lists.

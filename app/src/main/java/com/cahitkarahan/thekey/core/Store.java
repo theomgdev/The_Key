@@ -36,8 +36,15 @@ public final class Store {
     // ---- persistence -----------------------------------------------------------
     public File file() { return new File(dir, "thekey.json"); }
 
+    /**
+     * Set by {@link #load()} when the data file could not be read: 1 = restored from the newest good
+     * backup, 2 = nothing readable. The unreadable file is kept as thekey.json.bad either way.
+     */
+    public int recovered;
+
     /** @return true if a data file existed. */
     public boolean load() {
+        recovered = 0;
         File f = file();
         if (!f.exists()) {
             File tmp = new File(dir, "thekey.json.tmp");
@@ -47,11 +54,15 @@ public final class Store {
             fromJson(new JSONObject(read(f)));
             return true;
         } catch (Exception e) {
-            // Corrupt file: fall back to the newest backup instead of losing everything.
+            // Corrupt file: keep it aside (the next save would overwrite it) and fall back to the newest backup.
+            File bad = new File(dir, "thekey.json.bad");
+            bad.delete();
+            f.renameTo(bad);
             File[] b = backups();
             for (int i = b.length - 1; i >= 0; i--) {
-                try { fromJson(new JSONObject(read(b[i]))); return true; } catch (Exception ignored) {}
+                try { fromJson(new JSONObject(read(b[i]))); recovered = 1; return true; } catch (Exception ignored) {}
             }
+            recovered = 2;
             return false;
         }
     }
@@ -65,15 +76,28 @@ public final class Store {
             JSONObject x = a.optJSONObject(i);
             if (x == null) continue;
             Item it = Item.fromJson(x);
-            if (it.id == 0) it.id = ++max + 1000000;
             max = Math.max(max, it.id);
             items.add(it);
+        }
+        // Items without an id, or sharing one (a merged or hand-edited file), get a fresh id each:
+        // two items with one id would edit, complete and delete each other.
+        java.util.HashSet<Long> seen = new java.util.HashSet<Long>();
+        for (Item it : items) {
+            if (it.id <= 0 || !seen.add(it.id)) { it.id = ++max; seen.add(it.id); }
+            if (it.parent == it.id) it.parent = 0; // its own parent would hide it from every list
         }
         nextId = max + 1;
         JSONArray l = o.optJSONArray("lists");
         lists = l != null ? l : new JSONArray();
         JSONObject m = o.optJSONObject("meta");
         meta = m != null ? m : new JSONObject();
+    }
+
+    /** What an import may do with a file: 0 = a backup of ours, 1 = not one, 2 = from a newer app version. */
+    public static int check(JSONObject o) {
+        // Every export since 2.0 carries "app"; a JSON with some "items" array from elsewhere is not ours.
+        if (o == null || o.optJSONArray("items") == null || !"thekey".equals(o.optString("app"))) return 1;
+        return o.optInt("v", VERSION) > VERSION ? 2 : 0; // a newer file would lose fields it has and we don't
     }
 
     public synchronized JSONObject toJson() {
@@ -92,20 +116,15 @@ public final class Store {
         return o;
     }
 
-    /** Atomic save. Safe to call from a background thread. */
-    public void save() throws Exception {
+    /** Atomic save. Safe to call from a background thread (two saves never share the temp file). */
+    public synchronized void save() throws Exception {
         String json = toJson().toString();
         dir.mkdirs();
         File tmp = new File(dir, "thekey.json.tmp");
-        FileOutputStream out = new FileOutputStream(tmp);
-        try {
-            out.write(json.getBytes("UTF-8"));
-            out.flush();
-            out.getFD().sync();
-        } finally {
-            out.close();
-        }
+        writeSynced(tmp, json);
         File f = file();
+        // rename(2) replaces atomically on every Android version; delete + rename is the fallback
+        // (load() reads the complete temp file if the process dies in between).
         if (!tmp.renameTo(f)) {
             f.delete();
             if (!tmp.renameTo(f)) throw new Exception("rename failed");
@@ -113,14 +132,27 @@ public final class Store {
         backupDaily(json);
     }
 
+    private static void writeSynced(File f, String s) throws Exception {
+        FileOutputStream out = new FileOutputStream(f);
+        try {
+            out.write(s.getBytes("UTF-8"));
+            out.flush();
+            out.getFD().sync();
+        } finally {
+            out.close();
+        }
+    }
+
     private void backupDaily(String json) {
         try {
             File bd = new File(dir, "backups");
             bd.mkdirs();
             File b = new File(bd, "thekey-" + Dates.ymd(Dates.now()) + ".json");
-            if (!b.exists()) {
-                FileOutputStream out = new FileOutputStream(b);
-                try { out.write(json.getBytes("UTF-8")); } finally { out.close(); }
+            // A crash mid-write once left a cut-off backup that blocked the whole day's backup.
+            if (!b.exists() || b.length() == 0) {
+                File tmp = new File(dir, "backup.tmp"); // outside backups/, so it is never listed as one
+                writeSynced(tmp, json);
+                if (!tmp.renameTo(b)) tmp.delete();
             }
             File[] all = backups();
             for (int i = 0; i < all.length - 7; i++) all[i].delete();
@@ -143,7 +175,9 @@ public final class Store {
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-            return bo.toString("UTF-8");
+            String t = bo.toString("UTF-8");
+            // A backup saved again by a Windows editor starts with a byte order mark, which JSON rejects.
+            return t.length() > 0 && t.charAt(0) == '\uFEFF' ? t.substring(1) : t;
         } finally {
             in.close();
         }
@@ -155,8 +189,20 @@ public final class Store {
     public void changed() { for (Listener l : new ArrayList<Listener>(listeners)) l.onStoreChanged(); }
 
     // ---- queries ----------------------------------------------------------------
-    public Item get(long id) {
-        for (Item i : items) if (i.id == id) return i;
+    /** id -> position in {@link #items}; checked on every hit because screens edit the list directly. */
+    private final java.util.HashMap<Long, Integer> index = new java.util.HashMap<Long, Integer>();
+
+    public synchronized Item get(long id) {
+        // Goal lookups while sorting call this for every item: a linear scan made 10k items sort slowly.
+        if (id == 0) return null; // "no parent": every item gets an id when added or loaded
+        Integer at = index.get(id);
+        if (at != null && at < items.size() && items.get(at).id == id) return items.get(at);
+        for (int k = 0; k < items.size(); k++) {
+            if (items.get(k).id != id) continue;
+            index.clear();
+            for (int j = items.size() - 1; j >= 0; j--) index.put(items.get(j).id, j); // first one wins, as before
+            return items.get(k);
+        }
         return null;
     }
 
@@ -265,10 +311,13 @@ public final class Store {
         Item best = null;
         for (Item i : items) {
             if (!i.key || i.status != Item.OPEN || (i.kind != Item.TASK && i.kind != Item.HABIT) || keyDay(i) != today) continue;
-            if (best == null || (i.due > 0 ? Dates.startOfDay(i.due) : 0) > (best.due > 0 ? Dates.startOfDay(best.due) : 0)) best = i;
+            if (best == null || planned(i) > planned(best)) best = i;
         }
         return best;
     }
+
+    /** The day a Key was planned for; a habit's due is only its time of day, so it plans nothing. */
+    private static long planned(Item i) { return i.kind == Item.HABIT || i.due <= 0 ? 0 : Dates.startOfDay(i.due); }
 
     /** One Key per day: drop the extra Keys that a new day leaves behind. Returns how many were cleared. */
     public synchronized int tidyKeys() {
@@ -339,10 +388,11 @@ public final class Store {
                 meta(i, "prevBest", i.best);
                 int missed = i.lastDone == 0 ? 0 : Repeat.countBetween(i.repeat, Dates.addDays(i.lastDone, 1), today, i.created);
                 if (i.lastDone == 0) i.streak = 1;
-                else if (missed == 0) i.streak++;
-                else if (missed == 1 && i.misses == 0) { i.streak++; i.misses = 1; } // one grace day
+                else if (missed == 0) {
+                    i.streak++;
+                    if (i.streak % 7 == 0) i.misses = 0; // a clean week earns the grace back
+                } else if (missed == 1 && i.misses == 0) { i.streak++; i.misses = 1; } // one grace day (kept even on day 7)
                 else { i.streak = 1; i.misses = 0; }
-                if (i.streak % 7 == 0) i.misses = 0; // a clean week earns the grace back
                 i.best = Math.max(i.best, i.streak);
                 meta(i, "prevDone", i.lastDone);
                 i.lastDone = now;
@@ -404,14 +454,27 @@ public final class Store {
     public synchronized int applyFading(int globalDays, boolean vanish) {
         long now = Dates.now();
         int n = 0;
+        // A task whose steps are being worked on is alive even if the task itself was not touched.
+        java.util.HashMap<Long, Long> kids = new java.util.HashMap<Long, Long>();
+        for (Item c : items) {
+            if (c.parent == 0) continue;
+            Long t = kids.get(c.parent);
+            long l = Math.max(c.touched, c.completed);
+            if (t == null || l > t) kids.put(c.parent, l);
+        }
         for (Item i : new ArrayList<Item>(items)) {
             if (i.status != Item.OPEN || i.kind != Item.TASK || i.key) continue;
             int days = i.fadeDays > 0 ? i.fadeDays : globalDays;
             if (days <= 0) continue;
-            long last = Math.max(i.touched, i.created);
+            Long k = kids.get(i.id);
+            long last = Math.max(Math.max(i.touched, i.created), k == null ? 0 : k);
             if (now - last > days * Dates.DAY) {
                 n++;
-                if (vanish) items.remove(i);
+                if (vanish) {
+                    items.remove(i);
+                    // its leftover steps (done ones, a Key) move up to the goal instead of pointing nowhere
+                    for (Item c : items) if (c.parent == i.id) c.parent = i.parent;
+                }
                 else { i.status = Item.FADED; i.completed = now; }
             }
         }
@@ -476,21 +539,31 @@ public final class Store {
     }
 
     public int importLegacyList(String base, JSONArray arr) {
+        // "<emoji> <name>_<flags>_<n>": the flags and the number are the trailing parts, so a
+        // name with "_" in it ("to_do") keeps its full name.
         String[] parts = base.split("_");
-        String title = parts[0].trim();
-        boolean goals = Arrays.asList(parts).contains("T");
-        String lower = title.toLowerCase(java.util.Locale.getDefault());
-        if (lower.contains("help") || lower.contains("yardım")) return 0; // obsolete help list
+        int end = parts.length;
+        while (end > 1 && parts[end - 1].matches("[ATRBP]|\\d+")) end--;
+        boolean goals = Arrays.asList(parts).subList(end, parts.length).contains("T");
+        StringBuilder nm = new StringBuilder(parts[0]);
+        for (int k = 1; k < end; k++) nm.append('_').append(parts[k]);
+        String title = nm.toString().trim();
         String emoji = "";
         int sp = title.indexOf(' ');
         if (sp > 0 && sp <= 4) { emoji = title.substring(0, sp); title = title.substring(sp + 1); }
+        // Both lowercases: in a Turkish locale "HELP" is fine but "İ"/"I" differ from English.
+        String lower = title.toLowerCase(java.util.Locale.ROOT) + " " + title.toLowerCase(new java.util.Locale("tr", "TR"));
+        // Only the built-in help list is obsolete; a list of the user's own named "Helping others" is kept.
+        String bare = title.toLowerCase(java.util.Locale.ROOT);
+        boolean helpWord = lower.contains("help") || lower.contains("yardım") || lower.contains("yardim");
+        if (bare.equals("help") || bare.equals("yardım") || bare.equals("yardim") || (helpWord && emoji.startsWith("ℹ"))) return 0;
         String key;
         if (lower.contains("turn-on") || lower.contains("heyecan")) key = "turnons";
         else if (lower.contains("turn-off") || lower.contains("söndür") || lower.contains("bitir")) key = "turnoffs";
         else if (lower.contains("rule") || lower.contains("kural")) key = "rules";
         else key = "l" + Math.abs(title.hashCode());
         if (!goals) ensureList(key, key.startsWith("l") ? title : "", emoji.length() > 0 ? emoji : "📌");
-        int n = 0;
+        int n = 0, before = items.size();
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.optJSONObject(i);
             if (o == null) continue;
@@ -498,6 +571,7 @@ public final class Store {
             it.title = o.optString("text", "").trim();
             if (it.title.length() == 0) continue;
             it.created = parseIso(o.optString("date", ""));
+            if (legacyHas(before, goals ? Item.GOAL : Item.NOTE, key, it.title, it.created)) continue; // imported before
             if (goals) {
                 it.kind = Item.GOAL;
                 it.why = o.optString("reason", "");
@@ -516,6 +590,15 @@ public final class Store {
             n++;
         }
         return n;
+    }
+
+    /** Importing again (Settings, or a second try) must not double every list. */
+    private boolean legacyHas(int upTo, int kind, String list, String title, long created) {
+        for (int k = 0; k < upTo; k++) {
+            Item x = items.get(k);
+            if (x.kind == kind && x.title.equals(title) && (kind == Item.GOAL || list.equals(x.list)) && (created == 0 || x.created == created)) return true;
+        }
+        return false;
     }
 
     /** Legacy dates look like 2023-06-20T21:54:05Z; the Z means UTC, not local time. */

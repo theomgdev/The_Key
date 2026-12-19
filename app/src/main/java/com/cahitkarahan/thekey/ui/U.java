@@ -200,6 +200,7 @@ public final class U {
         Drawable over = round(hl, radiusDp, 0);
         Drawable pressed = base == null ? over : new android.graphics.drawable.LayerDrawable(new Drawable[]{base, over});
         s.addState(new int[]{android.R.attr.state_pressed}, pressed);
+        s.addState(new int[]{android.R.attr.state_focused}, pressed);
         s.addState(new int[]{}, base == null ? new ColorDrawable(0) : base);
         return s;
     }
@@ -213,6 +214,7 @@ public final class U {
         Drawable cur = v.getBackground();
         bg(v, press(cur, radiusDp));
         v.setClickable(true);
+        v.setFocusable(true); // keyboard and D-pad reach it below Android 8 too (8+ does this by itself)
         v.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) { haptic(view); r.run(); }
         });
@@ -273,6 +275,7 @@ public final class U {
         c.setMinHeight(dp(36));
         c.setPadding(dp(14), dp(7), dp(14), dp(7));
         bg(c, round(on ? T.accent : T.surface2, 18, on ? 0 : T.line));
+        c.setSelected(on); // TalkBack says "selected"; colour alone doesn't tell
         if (r != null) tap(c, 18, r);
         return c;
     }
@@ -290,6 +293,12 @@ public final class U {
         bg(c, round(T.surface, 18, T.line));
         c.setPadding(dp(16), dp(14), dp(16), dp(14));
         return c;
+    }
+
+    /** Has TalkBack (or another screen reader) read a short message out, when one is running. */
+    @SuppressWarnings("deprecation")
+    public static void say(View v, CharSequence text) {
+        if (Build.VERSION.SDK_INT >= 16 && text != null) v.announceForAccessibility(text);
     }
 
     public static void hideKeyboard(View v) {

@@ -373,6 +373,15 @@ public final class Onboarding extends Screen {
         r.addView(t, U.lp(U.WC, U.WC, 12, 0, 0, 0));
         r.setContentDescription(U.s(R.string.ob_remind));
         U.tap(r, 18, new Runnable() { @Override public void run() { remind = !remind; t.set(remind); } });
+        // TalkBack reads the whole row as the switch, with its state.
+        r.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setCheckable(true);
+                info.setChecked(remind);
+                info.setClassName("android.widget.Switch");
+            }
+        });
         col.addView(r, U.lp(U.MP, U.WC, 0, 18, 0, 0));
 
         LinearLayout ai = U.h();

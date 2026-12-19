@@ -32,7 +32,9 @@ import java.util.List;
  * The list is capped (5 by default) so the day never looks impossible.
  */
 public final class TodayScreen extends Screen {
-    private boolean showAll, showDone;
+    private boolean showAll, showDone, showOverdue;
+    /** Rows past this many in "carried over" wait behind "show more", so a long backlog never slows every tap. */
+    private static final int OVERDUE_CAP = 8;
     private String draft = "";
     private boolean refocus;
 
@@ -68,7 +70,9 @@ public final class TodayScreen extends Screen {
 
         // focus list
         int limit = Prefs.todayLimit();
-        int total = focus.size() + doneTasks + (st.keyTask() != null ? 1 : 0);
+        // carried-over tasks count too: finishing one moves it into "done", so leaving them out
+        // made the day read "1 of 1" while older tasks were still waiting below
+        int total = focus.size() + overdue.size() + doneTasks + (theKey != null ? 1 : 0);
         LinearLayout head = U.h();
         U.pad(head, 4, 18, 0, 4);
         head.addView(U.label(U.s(R.string.focus)), U.weight(1));
@@ -113,8 +117,21 @@ public final class TodayScreen extends Screen {
                 @Override public void run() { Coach.freshStart(a); }
             }));
             LinearLayout card = list();
-            for (Item i : overdue) card.addView(Rows.item(a, i, Rows.SHOW_GOAL | Rows.COMPACT));
+            int n = 0;
+            for (Item i : overdue) {
+                if (!showOverdue && n++ >= OVERDUE_CAP) break;
+                card.addView(Rows.item(a, i, Rows.SHOW_GOAL | Rows.COMPACT));
+            }
             col.addView(card);
+            if (overdue.size() > OVERDUE_CAP) {
+                TextView m = U.tv(showOverdue ? U.s(R.string.show_less) : U.s(R.string.n_more, overdue.size() - OVERDUE_CAP), T.SMALL, T.accent);
+                m.setTypeface(U.medium);
+                m.setMinHeight(U.dp(44));
+                m.setGravity(Gravity.CENTER_VERTICAL);
+                U.pad(m, 8, 0, 8, 0);
+                U.tap(m, 10, new Runnable() { @Override public void run() { showOverdue = !showOverdue; refresh(); } });
+                col.addView(m);
+            }
         }
 
         eveningCard(col);
@@ -169,6 +186,7 @@ public final class TodayScreen extends Screen {
         e.setBackgroundColor(0);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setText(draft);
+        e.setSelection(draft.length()); // a rebuild (rotation, a tap elsewhere) keeps typing at the end
         e.setPadding(0, U.dp(12), 0, U.dp(12));
         e.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a1, int b, int c) { }
@@ -188,13 +206,18 @@ public final class TodayScreen extends Screen {
                 draft = "";
                 refocus = true;
                 st.changed();
-                a.snack(U.s(R.string.added_today, it.title), U.s(R.string.edit), editLater(it));
+                // "today" only when it is: a date in the text or a repeat lands it elsewhere
+                String msg = it.kind == Item.HABIT ? U.s(R.string.pl_added_habit, it.title)
+                        : it.due > 0 && Dates.startOfDay(it.due) > Dates.today() ? U.s(R.string.pl_added_for, Fmt.day(it.due), it.title)
+                        : U.s(R.string.added_today, it.title);
+                a.snack(msg, U.s(R.string.edit), editLater(it));
             }
         };
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override public boolean onEditorAction(TextView v, int id, KeyEvent ev) {
                 if (id == EditorInfo.IME_ACTION_DONE || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN)) {
-                    add.run();
+                    // Done on an empty field just closes the keyboard; the + button opens the full editor
+                    if (e.getText().toString().trim().length() == 0) U.hideKeyboard(e); else add.run();
                     return true;
                 }
                 return false;

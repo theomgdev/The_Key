@@ -48,9 +48,16 @@ public final class Widget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setTextViewText(R.id.w_label, lc.getString(R.string.sys_w_title));
 
-        Item key = st.keyTask();
+        Item key = st.keyTask(), doneKey = null;
+        // Once today's Key is done the widget says so, instead of asking to pick one again.
+        if (key != null && key.kind == Item.HABIT && st.doneToday(key)) { doneKey = key; key = null; }
+        if (key == null && doneKey == null) for (Item i : st.doneOn(Dates.today())) if (i.key) { doneKey = i; break; }
         int text = c.getResources().getColor(R.color.w_text), muted = c.getResources().getColor(R.color.w_muted);
-        if (key != null) {
+        if (doneKey != null) {
+            v.setTextViewText(R.id.w_key, "✓ " + doneKey.title);
+            v.setTextColor(R.id.w_key, muted);
+            v.setOnClickPendingIntent(R.id.w_key, Alarms.open(c, 0, null));
+        } else if (key != null) {
             v.setTextViewText(R.id.w_key, key.title);
             v.setTextColor(R.id.w_key, text);
             v.setOnClickPendingIntent(R.id.w_key, Alarms.open(c, key.id, null));

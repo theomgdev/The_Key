@@ -57,7 +57,8 @@ jobs:
     name: API ${{ matrix.api-level }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Boot (up to 15 min on old images) + screens + stress, possibly twice.
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -89,7 +90,28 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run emulator, open every screen, capture screenshots
+      # The runner downloads the system image itself, but a flaky mirror then fails the job.
+      # Fetch it up front with retries; the runner reuses what is already installed.
+      - name: Pre-download the system image
+        continue-on-error: true
+        env:
+          IMAGE: system-images;android-${{ matrix.api-level }};${{ matrix.target }};${{ matrix.arch }}
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for attempt in 1 2 3; do
+            if yes | "$sdkmanager" --install "$IMAGE" emulator platform-tools > "$RUNNER_TEMP/sdkmanager.log" 2>&1; then
+              echo "Installed ${IMAGE}"
+              exit 0
+            fi
+            tail -n 5 "$RUNNER_TEMP/sdkmanager.log"
+            echo "::warning::sdkmanager attempt ${attempt} failed; retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Run emulator, open every screen, stress test, capture screenshots
+        id: run1
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -104,6 +126,47 @@ jobs:
           disable-animations: ${{ matrix.animations-off }}
           # The action runs each script line separately, so all logic lives in one script.
           script: bash .github/scripts/emulator-screens.sh ${{ matrix.api-level }} apk/app-debug.apk out/api${{ matrix.api-level }}
+
+      # A failure that is not the app's own (emulator did not boot, adb dropped, runner
+      # trouble) gets one more try. An app crash or ANR is never retried: the script marks
+      # it with APP_FAILURE, so a flaky crash cannot hide behind a lucky second run.
+      - name: Retry once after an emulator or runner problem
+        id: run2
+        if: steps.run1.outcome == 'failure' && hashFiles(format('out/api{0}/APP_FAILURE', matrix.api-level)) == ''
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          ram-size: 2048M
+          disk-size: 2048M
+          force-avd-creation: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: ${{ matrix.animations-off }}
+          script: |
+            rm -rf out/api${{ matrix.api-level }}
+            bash .github/scripts/emulator-screens.sh ${{ matrix.api-level }} apk/app-debug.apk out/api${{ matrix.api-level }}
+
+      - name: Verdict
+        if: always()
+        env:
+          RUN1: ${{ steps.run1.outcome }}
+          RUN2: ${{ steps.run2.outcome }}
+          API: ${{ matrix.api-level }}
+        run: |
+          if [ -f "out/api${API}/APP_FAILURE" ]; then
+            echo "::error title=App failure on API ${API}::$(head -c 900 "out/api${API}/APP_FAILURE" | tr '\n' ' ')"
+            exit 1
+          fi
+          if [ "$RUN1" = "success" ]; then exit 0; fi
+          if [ "$RUN2" = "success" ]; then
+            echo "::warning::API ${API} passed on the second try (the first try failed outside the app)."
+            exit 0
+          fi
+          echo "::error::API ${API} failed twice outside the app (emulator or runner problem); see the logs above."
+          exit 1
 
       - name: Upload screenshots and logcat
         if: always()
@@ -159,6 +222,18 @@ jobs:
             cp "$dir"/logcat.txt "site/${api}/" 2>/dev/null || true
           done
 
+          # 9:16 store screenshots (API 35), in the fastlane folder layout.
+          if ls incoming/api35/store/*/*.png >/dev/null 2>&1; then
+            rm -rf site/store
+            for lang in en tr; do
+              case "$lang" in en) locale=en-US ;; tr) locale=tr-TR ;; esac
+              if ls "incoming/api35/store/${lang}"/*.png >/dev/null 2>&1; then
+                mkdir -p "site/store/${locale}/phoneScreenshots"
+                cp "incoming/api35/store/${lang}"/*.png "site/store/${locale}/phoneScreenshots/"
+              fi
+            done
+          fi
+
           # The README shows the API 35 set from docs/screenshots/.
           if ls incoming/api35/*.png >/dev/null 2>&1; then
             rm -rf site/docs/screenshots
@@ -176,6 +251,7 @@ jobs:
             echo "| Folder | Contents |"
             echo "|---|---|"
             echo "| \`docs/screenshots/\` | API 35 set used by the README |"
+            echo "| \`store/<locale>/phoneScreenshots/\` | 1080×1920 Google Play / F-Droid screenshots (API 35), fetched by \`.github/scripts/fetch-store-assets.sh\` |"
             for d in $(find site -mindepth 1 -maxdepth 1 -type d -name 'api*' | sort -V); do
               n=$(find "$d" -name '*.png' | wc -l)
               echo "| \`$(basename "$d")/\` | ${n} screenshots + logcat |"

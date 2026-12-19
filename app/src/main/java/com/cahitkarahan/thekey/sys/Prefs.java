@@ -23,10 +23,12 @@ public final class Prefs {
 
     public static SharedPreferences raw() { return p; }
 
-    public static int i(String k, int def) { return p.getInt(k, def); }
-    public static boolean b(String k, boolean def) { return p.getBoolean(k, def); }
-    public static String s(String k, String def) { return p.getString(k, def); }
-    public static long l(String k, long def) { return p.getLong(k, def); }
+    // A value of another type under a key (an older build, a restored backup) throws ClassCastException
+    // on every start; fall back to the default instead of crashing.
+    public static int i(String k, int def) { try { return p.getInt(k, def); } catch (RuntimeException e) { return def; } }
+    public static boolean b(String k, boolean def) { try { return p.getBoolean(k, def); } catch (RuntimeException e) { return def; } }
+    public static String s(String k, String def) { try { return p.getString(k, def); } catch (RuntimeException e) { return def; } }
+    public static long l(String k, long def) { try { return p.getLong(k, def); } catch (RuntimeException e) { return def; } }
 
     public static void put(String k, int v) { p.edit().putInt(k, v).apply(); }
     public static void put(String k, boolean v) { p.edit().putBoolean(k, v).apply(); }

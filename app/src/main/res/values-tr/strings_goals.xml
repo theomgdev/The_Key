@@ -81,6 +81,10 @@
     <string name="g_first_step_tip">En küçük ilk adım ne? Beş dakika yeter.</string>
     <string name="g_next_step_tip">Açık adım kalmadı. Sıradaki ne?</string>
     <string name="g_done_n">Tamamlanan · %1$d</string>
+    <string name="g_reorder">Adımları sırala</string>
+    <string name="g_reorder_done">Sıralama tamam</string>
+    <string name="g_move_up">Yukarı taşı</string>
+    <string name="g_move_down">Aşağı taşı</string>
     <string name="g_sub_goals">Alt hedefler</string>
     <string name="g_tell">%1$s ile nasıl gittiğini paylaş</string>
     <string name="g_share">İlerlemeyi paylaş</string>
