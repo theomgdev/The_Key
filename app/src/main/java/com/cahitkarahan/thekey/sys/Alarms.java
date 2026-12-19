@@ -290,6 +290,16 @@ public final class Alarms extends BroadcastReceiver {
         return false;
     }
 
+    /** Whether anything open has a time to be reminded at (Android 13+ asks for permission only then). */
+    public static boolean wanted(Store st) {
+        long t = Dates.now();
+        for (Item it : st.items) {
+            if (it.status != Item.OPEN || it.kind == Item.NOTE) continue;
+            if (it.remind > t || it.dueTime && it.due > 0 && (it.kind == Item.HABIT || it.due > t && it.kind == Item.TASK)) return true;
+        }
+        return false;
+    }
+
     /** Whether the system lets this app show a notification right now (the app's own switch aside). */
     public static boolean canNotify(Context c) {
         if (Build.VERSION.SDK_INT >= 33 && !granted33(c)) return false;

@@ -384,9 +384,21 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (!saveQueued) {
             saveQueued = true;
             page.postDelayed(new Runnable() {
-                @Override public void run() { saveQueued = false; App.save(MainActivity.this); Widget.update(MainActivity.this); }
+                @Override public void run() { saveQueued = false; App.save(MainActivity.this); Widget.update(MainActivity.this); askToNotify(); }
             }, 400);
         }
+    }
+
+    /**
+     * Android 13+ shows no notification until the person allows it, and reminders are on by default, so a
+     * reminder would silently never come. Ask once, at the moment it makes sense: the first time something
+     * has a time. A "no" stays a no; Settings then shows how to turn notifications on.
+     */
+    private void askToNotify() {
+        if (Build.VERSION.SDK_INT < 33 || !Prefs.remind() || Prefs.b("notifAsked", false) || Alarms.canNotify(this)
+                || !Alarms.wanted(st)) return;
+        Prefs.put("notifAsked", true);
+        SettingsScreen.askNotifications(this);
     }
 
     /** Rebuilds everything after a theme or language change. */
