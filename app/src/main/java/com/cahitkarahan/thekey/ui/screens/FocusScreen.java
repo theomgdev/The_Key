@@ -252,7 +252,7 @@ public final class FocusScreen extends Screen {
             @Override public void run() {
                 if (phase == BREAK) skipBreak();
                 else if (phase == RUN) pause();
-                else run();
+                else go();
             }
         });
         r.addView(big, U.lp(U.dp(76), U.dp(76)));
@@ -333,7 +333,7 @@ public final class FocusScreen extends Screen {
             c.addView(done, U.lp(U.MP, U.WC, 0, 0, 0, 8));
         }
         c.addView(U.button(U.s(R.string.fo_keep), already ? 0 : 1, new Runnable() {
-            @Override public void run() { total = left = lenMin * MIN; run(); }
+            @Override public void run() { total = left = lenMin * MIN; go(); }
         }), U.lp(U.MP, U.WC, 0, 0, 0, 8));
         c.addView(U.button(U.s(R.string.fo_break5), 2, new Runnable() {
             @Override public void run() { startBreak(); }
@@ -346,7 +346,7 @@ public final class FocusScreen extends Screen {
         m.setGravity(Gravity.CENTER);
         col.addView(m, U.lp(U.WC, U.WC, 0, 0, 0, 14));
         col.addView(U.button(U.s(R.string.fo_start), 0, new Runnable() {
-            @Override public void run() { total = left = lenMin * MIN; run(); }
+            @Override public void run() { total = left = lenMin * MIN; go(); }
         }), U.lp(U.WC, U.WC));
     }
 
@@ -366,7 +366,8 @@ public final class FocusScreen extends Screen {
         h.postDelayed(tick, Math.max(50, r % 1000 + 20));
     }
 
-    private void run() {
+    /** Starts or resumes the countdown. Not named run(): inside a Runnable that would call itself. */
+    private void go() {
         endAt = now() + left;
         phase = RUN;
         keepOn(true);
