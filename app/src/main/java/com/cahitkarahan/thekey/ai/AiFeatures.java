@@ -549,7 +549,7 @@ public final class AiFeatures {
                 }
             }
         }
-        r.text = text.replaceAll("\\s+$", "");
+        r.text = rtrim(text);
         if (block != null) {
             Object v = root(block);
             JSONArray a = v instanceof JSONArray ? (JSONArray) v
@@ -778,4 +778,11 @@ public final class AiFeatures {
     }
 
     static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+    /** Trailing whitespace off, in linear time: a regex like \\s+$ backtracks on long model output. */
+    static String rtrim(String t) {
+        int e = t.length();
+        while (e > 0 && Character.isWhitespace(t.charAt(e - 1))) e--;
+        return t.substring(0, e);
+    }
 }

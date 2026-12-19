@@ -68,7 +68,10 @@ public final class Editor {
         sheet = a.sheet();
         final Sheet.OnClose prev = sheet.onClose;
         sheet.onClose = new Sheet.OnClose() {
-            @Override public void closed() { if (prev != null) prev.closed(); closedUnsaved(); }
+            @Override public void closed() {
+                if (prev != null) prev.closed();
+                closedUnsaved();
+            }
         };
         build(text);
     }

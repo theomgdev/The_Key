@@ -224,7 +224,10 @@ public final class AiUi {
         // The page below may show the provider or model, or need AI that was just turned off.
         final Sheet.OnClose prev = s.onClose;
         s.onClose = new Sheet.OnClose() {
-            @Override public void closed() { if (prev != null) prev.closed(); a.refresh(a.current()); }
+            @Override public void closed() {
+                if (prev != null) prev.closed();
+                a.refresh(a.current());
+            }
         };
     }
 

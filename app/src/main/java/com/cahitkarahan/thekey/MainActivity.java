@@ -434,7 +434,11 @@ public final class MainActivity extends Activity implements Store.Listener {
             String msg = wasKey ? getString(R.string.done_key) : it.kind == Item.HABIT && it.streak > 1 && Prefs.streaks()
                     ? getString(R.string.done_streak, it.streak) : getString(R.string.done_one);
             snack(msg, getString(R.string.undo), new Runnable() {
-                @Override public void run() { st.complete(it, false); if (wasKey) it.key = true; st.changed(); }
+                @Override public void run() {
+                    st.complete(it, false);
+                    if (wasKey) it.key = true;
+                    st.changed();
+                }
             });
         }
         st.changed();
@@ -531,7 +535,10 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     /** Another app can start this exported activity with extras we cannot unpack; drop them instead of crashing. */
     private static Intent safe(Intent i) {
-        try { if (i != null) i.hasExtra("item"); return i; } catch (Throwable t) { return new Intent(); }
+        try {
+            if (i != null) i.hasExtra("item");
+            return i;
+        } catch (Throwable t) { return new Intent(); }
     }
 
     @Override protected void onResume() {

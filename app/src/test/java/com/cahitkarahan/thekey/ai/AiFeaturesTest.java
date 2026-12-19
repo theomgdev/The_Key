@@ -305,4 +305,16 @@ public class AiFeaturesTest {
         }
         assertEquals(s, AiFeatures.cut(s, s.length()));
     }
+
+    @Test public void rtrimIsLinearOnLongWhitespace() {
+        StringBuilder b = new StringBuilder("a");
+        for (int k = 0; k < 200000; k++) b.append(" \n");
+        b.append("b  \n\t");
+        long t0 = System.nanoTime();
+        String r = AiFeatures.rtrim(b.toString());
+        org.junit.Assert.assertTrue(r.endsWith("b"));
+        org.junit.Assert.assertTrue((System.nanoTime() - t0) < 1_000_000_000L);
+        org.junit.Assert.assertEquals("", AiFeatures.rtrim(" \n "));
+        org.junit.Assert.assertEquals("x", AiFeatures.rtrim("x"));
+    }
 }

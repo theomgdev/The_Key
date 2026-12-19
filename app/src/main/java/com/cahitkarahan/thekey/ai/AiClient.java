@@ -204,6 +204,15 @@ public final class AiClient {
     private static String readSse(String proto, HttpURLConnection conn, AiStream stream,
                                   AiCancel cancel, String key) throws IOException, AiException {
         BufferedReader in = new BufferedReader(new InputStreamReader(in(conn), "UTF-8"));
+        try {
+            return readSse(proto, in, stream, cancel, key);
+        } finally {
+            try { in.close(); } catch (IOException ignored) { }
+        }
+    }
+
+    private static String readSse(String proto, BufferedReader in, AiStream stream,
+                                  AiCancel cancel, String key) throws IOException, AiException {
         StringBuilder full = new StringBuilder(), data = new StringBuilder();
         boolean[] ended = {false};
         String line;

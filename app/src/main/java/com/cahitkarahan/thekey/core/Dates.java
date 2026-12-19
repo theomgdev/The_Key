@@ -101,11 +101,12 @@ public final class Dates {
             int y = Integer.parseInt(s.substring(0, 4));
             int m = Integer.parseInt(s.substring(5, 7));
             int d = Integer.parseInt(s.substring(8, 10));
+            if (y < 1 || m < 1 || m > 12 || d < 1) return 0;
             Calendar c = Calendar.getInstance();
             c.clear();
             c.set(y, m - 1, 1, 0, 0, 0);
             // Calendar is lenient: 2026-02-31 would quietly become March 3rd.
-            if (m < 1 || m > 12 || d < 1 || d > c.getActualMaximum(Calendar.DAY_OF_MONTH)) return 0;
+            if (d > c.getActualMaximum(Calendar.DAY_OF_MONTH)) return 0;
             c.set(Calendar.DAY_OF_MONTH, d);
             if (s.length() >= 16 && (s.charAt(10) == 'T' || s.charAt(10) == ' ')) {
                 int h = Integer.parseInt(s.substring(11, 13)), mi = Integer.parseInt(s.substring(14, 16));
