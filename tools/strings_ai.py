@@ -29,6 +29,11 @@ S = {
     "ai_err_denied": ("Access denied. Check your key and plan.", "Erişim reddedildi. Anahtarını ve planını kontrol et."),
     "ai_err_not_found": ("Not found. Check the address and model name.", "Bulunamadı. Adresi ve model adını kontrol et."),
     "ai_err_busy": ("The AI service is busy. Try again in a moment.", "Yapay zekâ servisi şu an yoğun. Birazdan tekrar dene."),
+    "ai_err_url": ("That server address doesn't look right. It should start with https://", "Sunucu adresi doğru görünmüyor. https:// ile başlamalı."),
+    "ai_err_cut": ("The answer was cut off before it finished. Try again.", "Cevap bitmeden kesildi. Tekrar dene."),
+    "ai_url_invalid": ("Start the address with https:// (or http:// for a server on your own network).", "Adresi https:// ile başlat (kendi ağındaki bir sunucu için http://)."),
+    "ai_url_cleartext": ("Plain http: your key and your data would cross the internet unencrypted. Use https:// unless this server is on your own network.", "Düz http: anahtarın ve verilerin internette şifresiz gider. Bu sunucu kendi ağında değilse https:// kullan."),
+    "ai_old_android": ("This Android version can't make the secure connections online AI services need. A server on your own network over http:// still works.", "Bu Android sürümü, çevrim içi yapay zekâ servislerinin istediği güvenli bağlantıyı kuramıyor. Kendi ağındaki bir sunucu http:// ile yine çalışır."),
     "ai_err_generic": ("Something went wrong (%1$s). Try again.", "Bir şeyler ters gitti (%1$s). Tekrar dene."),
 
     # editor

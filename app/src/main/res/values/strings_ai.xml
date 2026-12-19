@@ -23,6 +23,11 @@
     <string name="ai_err_denied">Access denied. Check your key and plan.</string>
     <string name="ai_err_not_found">Not found. Check the address and model name.</string>
     <string name="ai_err_busy">The AI service is busy. Try again in a moment.</string>
+    <string name="ai_err_url">That server address doesn\'t look right. It should start with https://</string>
+    <string name="ai_err_cut">The answer was cut off before it finished. Try again.</string>
+    <string name="ai_url_invalid">Start the address with https:// (or http:// for a server on your own network).</string>
+    <string name="ai_url_cleartext">Plain http: your key and your data would cross the internet unencrypted. Use https:// unless this server is on your own network.</string>
+    <string name="ai_old_android">This Android version can\'t make the secure connections online AI services need. A server on your own network over http:// still works.</string>
     <string name="ai_err_generic">Something went wrong (%1$s). Try again.</string>
     <string name="ai_editor_title">Shape it with AI</string>
     <string name="ai_make_smart">Make it SMART</string>
