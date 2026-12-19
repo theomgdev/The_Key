@@ -107,7 +107,10 @@ public final class QuickParse {
         }
         // --- time ---
         int hh = -1, mm = 0;
-        if (cut("(?:at\\s+|@|saat\\s+)?(\\d{1,2}):(\\d{2})\\s*(am|pm)?")) { hh = Integer.parseInt(g1); mm = Integer.parseInt(g2); hh = ampm(hh, g3); }
+        // "25:10" or "9:75" is not a time: leave it in the title instead of dropping it.
+        if (find("(?:at\\s+|@|saat\\s+)?(\\d{1,2}):(\\d{2})\\s*(am|pm)?") && Integer.parseInt(g1) < 24 && Integer.parseInt(g2) < 60) {
+            drop(); hh = Integer.parseInt(g1); mm = Integer.parseInt(g2); hh = ampm(hh, g3);
+        }
         else if (cut("(?:at\\s+|@)?(\\d{1,2})\\s*(am|pm)")) { hh = ampm(Integer.parseInt(g1), g2); }
         else if (cut("(?:at\\s+|@|saat\\s+)(\\d{1,2})(?:'?[dt]e|'?[dt]a)?")) { hh = Integer.parseInt(g1); }
         else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})")) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
@@ -175,7 +178,8 @@ public final class QuickParse {
     }
 
     private static final Pattern UNIT = Pattern.compile("(?:kg|g|gr|mg|km|m|cm|mm|mi|l|lt|ml|lb|lbs|oz|h|hr|hrs|hours?|min|mins|minutes?|"
-            + "kilo|gram|litre|liter|metre|meter|saat|dakika|dk|sa|adet|tane|kez|kat|x|%)\\b.*", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+            + "kilo|gram|litre|liter|metre|meter|saat|dakika|dk|sa|adet|tane|kez|kat|x|%|tl|lira|usd|eur|euro|dollars?|dolar|"
+            + "gbp|€|\\$|₺)(?![\\p{L}\\p{N}]).*", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     /**
      * "1.5 kg" or "2.5 saat" is a number, not the 1st of May: a dotted pair without a year followed by
@@ -191,15 +195,26 @@ public final class QuickParse {
         try {
             int dd = Integer.parseInt(d), mo = Integer.parseInt(m);
             if (dd < 1 || dd > 31 || mo < 1 || mo > 12) return 0;
-            java.util.Calendar c = Dates.cal(Dates.today());
-            int yr = c.get(java.util.Calendar.YEAR);
-            if (y != null) { yr = Integer.parseInt(y); if (yr < 100) yr += 2000; }
-            c.set(yr, mo - 1, dd);
-            long t = Dates.startOfDay(c.getTimeInMillis());
-            if (y == null && t < Dates.today()) t = Dates.addMonths(t, 12);
-            return t;
+            int yr = Dates.cal(Dates.today()).get(java.util.Calendar.YEAR);
+            if (y != null) {
+                yr = Integer.parseInt(y);
+                if (yr < 100) yr += 2000;
+                if (yr < 1970 || yr > 2200) return 0;
+                return ymd(yr, mo, dd);
+            }
+            // No year: the next time that day comes, so "29.02" finds the next leap year and
+            // "31.04" (no such day) is not a date at all instead of quietly becoming May 1st.
+            for (int k = 0; k < 8; k++) {
+                long t = ymd(yr + k, mo, dd);
+                if (t >= Dates.today()) return t;
+            }
+            return 0;
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    private static long ymd(int y, int m, int d) {
+        return Dates.parseYmd(y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d);
     }
 }

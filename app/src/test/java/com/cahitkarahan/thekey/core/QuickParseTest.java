@@ -421,4 +421,79 @@ public class QuickParseTest extends ClockTestBase {
         assertEquals(a.due, b.due);
         assertNotSame(a, b);
     }
+
+    // ---- QA: dates that do not exist, numbers, times ------------------------------------------
+
+    @Test
+    public void impossibleDayIsNotADate() throws Exception {
+        QuickParse.Result r = p("pay rent 31.04");
+        assertEquals(0, r.due); // was quietly May 1st
+        assertEquals("pay rent 31.04", r.title);
+        r = p("dentist 31.02.2027");
+        assertEquals(0, r.due);
+        r = p("x 2026-13-45");
+        assertEquals(0, r.due);
+    }
+
+    @Test
+    public void leapDayWithoutYearFindsTheNextOne() throws Exception {
+        QuickParse.Result r = p("birthday 29.02");
+        assertDay(day(2028, 2, 29), r); // was March 1st
+        assertEquals("birthday", r.title);
+        assertDay(day(2027, 2, 28), p("x 28.02"));
+        assertDay(day(2028, 2, 29), p("x 29.02.2028"));
+    }
+
+    @Test
+    public void oddYearsAreNotDates() throws Exception {
+        assertEquals(0, p("x 1.5.202").due);
+        assertEquals(0, p("x 1.5.1500").due);
+        assertDay(day(2027, 5, 1), p("x 1.5.27"));
+    }
+
+    @Test
+    public void impossibleTimeStaysInTheTitle() throws Exception {
+        QuickParse.Result r = p("score 25:10");
+        assertEquals("score 25:10", r.title);
+        assertEquals(0, r.due);
+        r = p("call 9:75 tomorrow");
+        assertEquals("call 9:75", r.title);
+        assertDay(day(2026, 12, 17), r);
+        assertAt(at(2026, 12, 17, 9, 30), p("call tomorrow 9:30"));
+    }
+
+    @Test
+    public void moneyIsANumberNotADate() throws Exception {
+        assertEquals(0, p("lunch 10.5 TL").due);
+        assertEquals("lunch 10.5 TL", p("lunch 10.5 TL").title);
+        assertEquals(0, p("pay 12.5 €").due);
+        assertEquals(0, p("pay 2.5 $").due);
+        assertEquals(0, p("save 1.5 dolar").due);
+        assertEquals(0, p("raise 2.5 %").due);
+        assertDay(day(2027, 5, 10), p("pay 10.5"));
+        assertDay(day(2027, 5, 10), p("pay 10.5 tomorrowish")); // not a unit
+    }
+
+    @Test
+    public void turkishCapitalsAndDotlessI() throws Exception {
+        assertDay(day(2026, 12, 17), p("ARA YARIN"));
+        assertEquals("ARA", p("ARA YARIN").title);
+        assertDay(day(2026, 12, 17), p("ara Yarın"));
+        assertEquals("wd", p("koş HAFTA İÇİ").repeat);
+        assertEquals("d", p("su iç HER GÜN").repeat);
+        assertEquals("health", p("koş #SAĞLIK").area);
+        assertEquals("work", p("rapor #İŞ").area);
+    }
+
+    @Test
+    public void emptyAndSymbolsOnly() throws Exception {
+        assertEquals("", p("").title);
+        assertEquals("", p("   ").title);
+        assertEquals("", p(null).title);
+        assertEquals("🎉🎉", p("🎉🎉").title);
+        assertEquals("!", p("!").title);
+        QuickParse.Result r = p("tomorrow");
+        assertEquals("tomorrow", r.title); // a title is never empty
+        assertDay(day(2026, 12, 17), r);
+    }
 }

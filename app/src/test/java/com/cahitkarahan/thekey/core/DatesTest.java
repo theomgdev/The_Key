@@ -166,4 +166,16 @@ public class DatesTest extends ClockTestBase {
         assertEquals(3600000L, Dates.HOUR);
         assertEquals(86400000L, Dates.DAY);
     }
+
+    @Test
+    public void parseYmdRejectsDaysThatDoNotExist() throws Exception {
+        assertEquals(0, Dates.parseYmd("2026-02-31")); // lenient Calendar made this March 3rd
+        assertEquals(0, Dates.parseYmd("2026-02-29"));
+        assertEquals(day(2028, 2, 29), Dates.parseYmd("2028-02-29"));
+        assertEquals(0, Dates.parseYmd("2026-13-01"));
+        assertEquals(0, Dates.parseYmd("2026-00-10"));
+        assertEquals(0, Dates.parseYmd("2026-04-31"));
+        assertEquals(day(2026, 4, 30), Dates.parseYmd("2026-04-30"));
+        assertEquals(day(2026, 12, 25), Dates.parseYmd("2026-12-25T25:99")); // bad time: the day still counts
+    }
 }
