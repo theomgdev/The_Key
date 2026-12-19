@@ -174,6 +174,12 @@ public final class MainActivity extends Activity implements Store.Listener {
 
         overlay = new FrameLayout(this);
         root.addView(overlay, new FrameLayout.LayoutParams(U.MP, U.MP));
+        // Rotation, split screen and foldables: open sheets take the new width once it is known.
+        overlay.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l != or - ol) for (Sheet s : sheets) s.fit();
+            }
+        });
         setContentView(root);
         applyInsets(root, col);
     }
@@ -547,7 +553,6 @@ public final class MainActivity extends Activity implements Store.Listener {
             return;
         }
         if (old.orientation != c.orientation || old.screenWidthDp != c.screenWidthDp || old.screenHeightDp != c.screenHeightDp) {
-            for (Sheet s : sheets) s.fit();
             render(current(), true);
         }
     }

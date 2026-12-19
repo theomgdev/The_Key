@@ -52,10 +52,11 @@ public final class Sheet {
         dragToClose();
     }
 
-    /** Full width on phones, a centred 600dp card on tablets and in landscape. */
+    /** Full width on phones, a centred 600dp card on tablets and in landscape (inside any side insets). */
     @SuppressWarnings("deprecation")
-    private static int width() {
-        int screenW = U.ctx instanceof android.app.Activity
+    private int width() {
+        int screenW = host.getWidth() > 0 ? host.getWidth() - host.getPaddingLeft() - host.getPaddingRight()
+                : U.ctx instanceof android.app.Activity
                 ? ((android.app.Activity) U.ctx).getWindowManager().getDefaultDisplay().getWidth()
                 : U.ctx.getResources().getDisplayMetrics().widthPixels;
         return Math.min(screenW, U.dp(600));
