@@ -316,7 +316,8 @@ public final class AiScreen extends Screen {
             row.addView(AiUi.errorView(a, m.err, last ? new Runnable() { @Override public void run() { retry(); } } : null),
                     U.lp(U.MP, U.WC, 0, 6, 0, 0));
         }
-        if (m.state == 0 && !m.actions.isEmpty()) row.addView(actionsCard(m), U.lp(U.MP, U.WC, 0, 8, 0, 0));
+        View card = m.state == 0 && !m.actions.isEmpty() ? actionsCard(m) : null;
+        if (card != null) row.addView(card, U.lp(U.MP, U.WC, 0, 8, 0, 0));
         return row;
     }
 
@@ -356,8 +357,10 @@ public final class AiScreen extends Screen {
 
     // ------------------------------------------------------------------ proposed changes
 
+    /** The proposal as a checklist; null when nothing in it still applies (an old proposal after the data moved on). */
     private View actionsCard(final Msg m) {
         LinearLayout c = U.v();
+        int shown = 0;
         U.pad(c, 14, 12, 14, 12);
         U.bg(c, U.round(T.a(T.violet, T.dark ? 18 : 12), 18, T.a(T.violet, 90)));
         LinearLayout head = U.h();
@@ -375,6 +378,7 @@ public final class AiScreen extends Screen {
             final int k = i;
             String d = describe(m.actions.get(i), st, refs);
             if (d == null) continue;
+            shown++;
             if (m.applied) {
                 TextView t = U.tv((m.picked[i] ? "\u2713  " : "\u2013  ") + d, T.SMALL, m.picked[i] ? T.text : T.faint);
                 c.addView(t, U.lp(U.MP, U.WC, 0, 8, 0, 0));
@@ -384,6 +388,7 @@ public final class AiScreen extends Screen {
                 }), U.lp(U.MP, U.WC, 0, 4, 0, 0));
             }
         }
+        if (shown == 0 && !m.applied) return null;
         if (!m.applied) c.addView(AiUi.violetButton(U.s(R.string.ai_apply_selected), new Runnable() {
             @Override public void run() { apply(m); }
         }), U.lp(U.MP, U.WC, 0, 10, 0, 0));
@@ -455,9 +460,14 @@ public final class AiScreen extends Screen {
         final List<Item> added = new ArrayList<Item>(), removed = new ArrayList<Item>();
         final Map<Long, Item> before = new HashMap<Long, Item>();
         Map<String, Long> refs = new HashMap<String, Long>();
+        // Only what the checklist showed: a change that no longer makes sense (done already, item gone)
+        // has no row, so it must not run unseen.
+        boolean[] shown = new boolean[m.actions.size()];
+        Map<String, String> names = new HashMap<String, String>();
+        for (int i = 0; i < shown.length; i++) shown[i] = describe(m.actions.get(i), st, names) != null;
         int n = 0;
         for (int i = 0; i < m.actions.size(); i++) {
-            if (m.picked != null && i < m.picked.length && !m.picked[i]) continue;
+            if (!shown[i] || m.picked != null && i < m.picked.length && !m.picked[i]) continue;
             AiFeatures.Action x = m.actions.get(i);
             if (AiFeatures.OP_ADD.equals(x.op)) {
                 Item it = new Item();
