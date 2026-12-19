@@ -81,6 +81,10 @@
     <string name="g_first_step_tip">What is the smallest first step? Five minutes is enough.</string>
     <string name="g_next_step_tip">No open steps. What is the next one?</string>
     <string name="g_done_n">Done · %1$d</string>
+    <string name="g_reorder">Reorder steps</string>
+    <string name="g_reorder_done">Done reordering</string>
+    <string name="g_move_up">Move up</string>
+    <string name="g_move_down">Move down</string>
     <string name="g_sub_goals">Smaller goals</string>
     <string name="g_tell">Tell %1$s how it\'s going</string>
     <string name="g_share">Share progress</string>

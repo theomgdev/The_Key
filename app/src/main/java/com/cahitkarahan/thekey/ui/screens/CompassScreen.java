@@ -41,8 +41,11 @@ public final class CompassScreen extends Screen {
     private static final String[] EMOJI_CHOICES = {"📌", "💡", "❤️", "🎯", "📚", "🌿", "✨", "🙏", "🎵", "🍀", "🏔️", "🛠️"};
     private static final String PREF_SEL = "g_compass_list";
 
+    /** A long list (an imported 1.x list can hold hundreds) shows this many until "show more". */
+    private static final int CAP = 60;
+
     private String draft = "";
-    private boolean refocus;
+    private boolean refocus, showAll;
 
     @Override public String title() { return U.s(R.string.g_compass_title); }
 
@@ -87,7 +90,9 @@ public final class CompassScreen extends Screen {
             LinearLayout list = U.v();
             U.bg(list, U.round(T.surface, 18, T.line));
             U.pad(list, 2, 2, 2, 2);
+            int shown = 0;
             for (final Item n : notes) {
+                if (!showAll && shown++ >= CAP) break;
                 View row = Rows.item(a, n, 0);
                 // notes get their own menu: pin, move between lists, edit, delete
                 row.setOnLongClickListener(new View.OnLongClickListener() {
@@ -96,6 +101,15 @@ public final class CompassScreen extends Screen {
                 list.addView(row);
             }
             col.addView(list, U.lp(U.MP, U.WC, 0, 10, 0, 0));
+            if (notes.size() > CAP) {
+                TextView m = U.tv(showAll ? U.s(R.string.show_less) : U.s(R.string.n_more, notes.size() - CAP), T.SMALL, T.accent);
+                m.setTypeface(U.medium);
+                m.setMinHeight(U.dp(44));
+                m.setGravity(Gravity.CENTER_VERTICAL);
+                U.pad(m, 8, 0, 8, 0);
+                U.tap(m, 10, new Runnable() { @Override public void run() { showAll = !showAll; refresh(); } });
+                col.addView(m);
+            }
             TextView tip = U.tv(U.s(R.string.g_pin_tip), T.TINY, T.faint);
             tip.setGravity(Gravity.CENTER);
             col.addView(tip, U.lp(U.MP, U.WC, 0, 10, 0, 0));
@@ -105,12 +119,19 @@ public final class CompassScreen extends Screen {
 
     // ---- lists ----
 
-    private String sel() {
+    private String sel() { return listFor(st); }
+
+    /** The list on screen in Compass, where a note made elsewhere (the editor's Note kind) goes. */
+    public static String listFor(com.cahitkarahan.thekey.core.Store st) {
         String k = Prefs.s(PREF_SEL, ON);
-        return list(k) != null ? k : ON;
+        for (int i = 0; i < st.lists.length(); i++) {
+            JSONObject o = st.lists.optJSONObject(i);
+            if (o != null && k.equals(o.optString("k"))) return k;
+        }
+        return ON;
     }
 
-    private void select(String k) { Prefs.put(PREF_SEL, k); draft = ""; refresh(); }
+    private void select(String k) { Prefs.put(PREF_SEL, k); draft = ""; showAll = false; refresh(); }
 
     private static boolean isDefault(String k) { return indexOf(DEFAULTS, k) >= 0; }
 
@@ -195,6 +216,7 @@ public final class CompassScreen extends Screen {
         e.setBackgroundColor(0);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setText(draft);
+        e.setSelection(draft.length());
         e.setPadding(0, U.dp(12), 0, U.dp(12));
         e.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a1, int b, int c) { }
@@ -218,7 +240,8 @@ public final class CompassScreen extends Screen {
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override public boolean onEditorAction(TextView v, int id, KeyEvent ev) {
                 if (id == EditorInfo.IME_ACTION_DONE || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN)) {
-                    add.run();
+                    // Done on an empty field just closes the keyboard; the + button opens the full editor
+                    if (e.getText().toString().trim().length() == 0) U.hideKeyboard(e); else add.run();
                     return true;
                 }
                 return false;
@@ -238,18 +261,18 @@ public final class CompassScreen extends Screen {
         U.ell(head, 2);
         s.add(head, U.lp(U.MP, U.WC, 4, 4, 4, 10));
         s.add(Rows.action(Icons.KEY, U.s(n.key ? R.string.g_unpin : R.string.g_pin), new Runnable() {
-            @Override public void run() { n.key = !n.key; st.touch(n); st.changed(); s.dismiss(); }
+            @Override public void run() { if (!s.isOpen()) return; n.key = !n.key; st.touch(n); st.changed(); s.dismiss(); }
         }));
         if (st.lists.length() > 1) {
             s.add(Rows.action(Icons.NEXT, U.s(R.string.g_move_to), new Runnable() {
-                @Override public void run() { s.dismiss(); moveSheet(n); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); moveSheet(n); }
             }));
         }
         s.add(Rows.action(Icons.EDIT, U.s(R.string.g_edit), new Runnable() {
-            @Override public void run() { s.dismiss(); a.edit(n, null); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); a.edit(n, null); }
         }));
         s.add(Rows.action(Icons.TRASH, U.s(R.string.g_delete), new Runnable() {
-            @Override public void run() { s.dismiss(); a.delete(n); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); a.delete(n); }
         }));
     }
 
@@ -268,6 +291,7 @@ public final class CompassScreen extends Screen {
             U.pad(row, 8, 0, 8, 0);
             U.tap(row, 12, new Runnable() {
                 @Override public void run() {
+                    if (!s.isOpen()) return; // a second tap would make Undo "move" it back to the same list
                     final String from = n.list;
                     n.list = k;
                     st.touch(n);
@@ -313,6 +337,7 @@ public final class CompassScreen extends Screen {
         s.add(f, U.lp(U.MP, U.WC, 0, 12, 0, 0));
         final Runnable save = new Runnable() {
             @Override public void run() {
+                if (!s.isOpen()) return; // a double tap on Create made two lists
                 String nm = f.getText().toString().trim();
                 if (nm.length() == 0) { f.setError(U.s(R.string.g_list_name_needed)); return; }
                 s.dismiss();
@@ -345,10 +370,10 @@ public final class CompassScreen extends Screen {
         TextView head = U.title(o.optString("e", "") + "  " + name(o), T.H3);
         s.add(head, U.lp(U.MP, U.WC, 4, 4, 4, 10));
         s.add(Rows.action(Icons.EDIT, U.s(R.string.g_rename_list), new Runnable() {
-            @Override public void run() { s.dismiss(); listSheet(o); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); listSheet(o); }
         }));
         s.add(Rows.action(Icons.TRASH, U.s(R.string.g_delete_list), new Runnable() {
-            @Override public void run() { s.dismiss(); confirmDelete(o); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); confirmDelete(o); }
         }));
     }
 
@@ -363,7 +388,7 @@ public final class CompassScreen extends Screen {
         bottom.addView(U.button(U.s(R.string.g_cancel), 2, new Runnable() { @Override public void run() { s.dismiss(); } }));
         bottom.addView(U.grow());
         TextView del = U.button(U.s(R.string.g_delete), 0, new Runnable() {
-            @Override public void run() { s.dismiss(); deleteList(o); }
+            @Override public void run() { if (!s.isOpen()) return; s.dismiss(); deleteList(o); }
         });
         U.bg(del, U.press(U.round(T.coral, 22, 0), 22));
         del.setTextColor(0xFFFFFFFF);

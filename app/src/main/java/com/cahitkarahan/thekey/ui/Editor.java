@@ -42,6 +42,8 @@ public final class Editor {
     private TextView hint;
     private LinearLayout fields;
     private boolean more;
+    /** Saved or deleted: closing the sheet then loses nothing. */
+    private boolean handled;
     /** Standard detail: time, area, a goal's measure and deadline show without tapping More. */
     private final boolean std;
 
@@ -64,10 +66,46 @@ public final class Editor {
         more = Prefs.detail() >= 2 || (it != null && (it.why.length() > 0 || it.notes.length() > 0 || it.ifThen.length() > 0
                 || it.who.length() > 0 || it.obstacle.length() > 0 || it.partner.length() > 0));
         sheet = a.sheet();
+        final Sheet.OnClose prev = sheet.onClose;
+        sheet.onClose = new Sheet.OnClose() {
+            @Override public void closed() { if (prev != null) prev.closed(); closedUnsaved(); }
+        };
         build(text);
     }
 
+    /**
+     * Back, a tap outside or Cancel closed the sheet without saving. A stray back press should
+     * never cost what was typed, so offer the whole draft back for a few seconds.
+     */
+    private void closedUnsaved() {
+        if (handled) return;
+        final String raw = title.getText().toString().trim();
+        boolean lost;
+        if (orig == null) lost = raw.length() > 0 && !st.items.contains(d); // AI "break into steps" may have saved it
+        else {
+            Item now = d.copy();
+            now.title = raw;
+            lost = !now.toJson().toString().equals(orig.toJson().toString());
+        }
+        if (!lost) return;
+        final boolean wasMore = more;
+        a.snack(U.s(R.string.ed_discarded), U.s(R.string.undo), new Runnable() {
+            @Override public void run() {
+                Editor e = new Editor(a, orig, null, raw);
+                e.d.set(d);
+                e.more = wasMore;
+                e.rebuildFields();
+            }
+        });
+    }
+
     public static Editor open(MainActivity a, Item it, Item parent, String text) { return new Editor(a, it, parent, text); }
+
+    /** Shows every field at once, as "More" does. */
+    public Editor expanded() {
+        if (!more) { more = true; syncTitle(); rebuildFields(); }
+        return this;
+    }
 
     /** Opens the editor for a new goal (used by the Goals page and onboarding). */
     public static Editor newGoal(MainActivity a, int horizon, String area) { return newGoal(a, horizon, area, null); }
@@ -104,7 +142,7 @@ public final class Editor {
         TextView head = U.title(U.s(orig == null ? R.string.new_item : R.string.edit_item), T.H3);
         top.addView(head, U.weight(1));
         if (orig != null) top.addView(U.iconBtn(Icons.TRASH, T.coral, U.s(R.string.delete), new Runnable() {
-            @Override public void run() { sheet.dismiss(); a.delete(orig); }
+            @Override public void run() { if (!sheet.isOpen()) return; handled = true; sheet.dismiss(); a.delete(orig); }
         }));
         sheet.add(top);
 
@@ -179,8 +217,10 @@ public final class Editor {
         LinearLayout kr = chipsRow();
         for (int k = 0; k < 4; k++) {
             final int kk = k;
-            kr.addView(U.chip(kinds[k], d.kind == k, new Runnable() {
+            kr.addView(chip(kinds[k], d.kind == k, new Runnable() {
                 @Override public void run() {
+                    // a pinned note is not today's Key, and a Key task is not a pinned note
+                    if ((d.kind == Item.NOTE) != (kk == Item.NOTE)) d.key = false;
                     d.kind = kk;
                     if (kk == Item.HABIT && d.repeat.length() == 0) d.repeat = "d";
                     if (kk != Item.HABIT && kk != Item.TASK) d.repeat = "";
@@ -216,10 +256,10 @@ public final class Editor {
     private void taskFields() {
         whenRow();
         LinearLayout r = chipsRow();
-        r.addView(U.chip("🔑 " + U.s(R.string.key_task), d.key, new Runnable() {
+        r.addView(chip("🔑 " + U.s(R.string.key_task), d.key, new Runnable() {
             @Override public void run() { d.key = !d.key; if (d.key && d.due == 0) d.due = Dates.today(); rebuildFields(); }
         }), chipLp());
-        r.addView(U.chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
+        r.addView(chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
             @Override public void run() { pickGoal(); }
         }), chipLp());
         fields.addView(scrollRow(r), U.lp(U.MP, U.WC, 0, 8, 0, 0));
@@ -239,10 +279,10 @@ public final class Editor {
     private void habitFields() {
         repeatRow();
         LinearLayout r = chipsRow();
-        r.addView(U.chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
+        r.addView(chip(d.parent != 0 && st.get(d.parent) != null ? "↳ " + st.get(d.parent).title : U.s(R.string.link_goal), d.parent != 0, new Runnable() {
             @Override public void run() { pickGoal(); }
         }), chipLp());
-        r.addView(U.chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
+        r.addView(chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
             @Override public void run() { pickTime(); }
         }), chipLp());
         fields.addView(scrollRow(r), U.lp(U.MP, U.WC, 0, 8, 0, 0));
@@ -288,15 +328,15 @@ public final class Editor {
         for (int i = 0; i < days.length; i++) {
             final long day = days[i];
             boolean on = day == 0 ? d.due == 0 : d.due != 0 && Dates.startOfDay(d.due) == day;
-            r.addView(U.chip(U.s(names[i]), on, new Runnable() {
+            r.addView(chip(U.s(names[i]), on, new Runnable() {
                 @Override public void run() { setDay(day); rebuildFields(); }
             }), chipLp());
         }
         boolean custom = d.due != 0 && !isPreset(d.due, days);
-        r.addView(U.chip(custom ? "📅 " + Fmt.day(d.due) : "📅 " + U.s(R.string.pick_date), custom, new Runnable() {
+        r.addView(chip(custom ? "📅 " + Fmt.day(d.due) : "📅 " + U.s(R.string.pick_date), custom, new Runnable() {
             @Override public void run() { pickDate(); }
         }), chipLp());
-        if (d.due != 0) r.addView(U.chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
+        if (d.due != 0) r.addView(chip(d.dueTime ? "⏰ " + Fmt.time(d.due) : U.s(R.string.set_time), d.dueTime, new Runnable() {
             @Override public void run() { pickTime(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -317,7 +357,7 @@ public final class Editor {
         fields.addView(U.label(U.s(R.string.f_horizon)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
         int[] hs = {Item.H_MONTH, Item.H_1Y, Item.H_3Y, Item.H_5Y, Item.H_10Y, Item.H_SOMEDAY};
-        for (final int h : hs) r.addView(U.chip(Fmt.horizon(h), d.horizon == h, new Runnable() {
+        for (final int h : hs) r.addView(chip(Fmt.horizon(h), d.horizon == h, new Runnable() {
             @Override public void run() { d.horizon = d.horizon == h ? 0 : h; rebuildFields(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -326,7 +366,7 @@ public final class Editor {
     private void areaRow() {
         fields.addView(U.label(U.s(R.string.f_area)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
-        for (final String k : Areas.KEYS) r.addView(U.chip(Fmt.area(k), k.equals(d.area), new Runnable() {
+        for (final String k : Areas.KEYS) r.addView(chip(Fmt.area(k), k.equals(d.area), new Runnable() {
             @Override public void run() { d.area = k.equals(d.area) ? "" : k; rebuildFields(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -339,7 +379,7 @@ public final class Editor {
         int[] names = {R.string.rep_daily, R.string.rep_weekdays, R.string.rep_every_other, R.string.rep_weekly};
         for (int i = 0; i < rules.length; i++) {
             final String rule = rules[i];
-            r.addView(U.chip(U.s(names[i]), d.repeat.equals(rule), new Runnable() {
+            r.addView(chip(U.s(names[i]), d.repeat.equals(rule), new Runnable() {
                 @Override public void run() { d.repeat = rule; rebuildFields(); }
             }), chipLp());
         }
@@ -354,7 +394,7 @@ public final class Editor {
         else if (d.repeat.equals("wd")) { for (int i = 1; i <= 5; i++) on[i] = true; }
         for (int i = 1; i <= 7; i++) {
             final int di = i;
-            TextView c = U.chip(dn[i - 1], on[i], new Runnable() {
+            TextView c = chip(dn[i - 1], on[i], new Runnable() {
                 @Override public void run() {
                     on[di] = !on[di];
                     StringBuilder b = new StringBuilder();
@@ -376,7 +416,7 @@ public final class Editor {
         fields.addView(U.label(U.s(R.string.f_minutes)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
         int[] ms = {5, 15, 30, 60, 120, 240};
-        for (final int m : ms) r.addView(U.chip(Fmt.minutes(m), d.minutes == m, new Runnable() {
+        for (final int m : ms) r.addView(chip(Fmt.minutes(m), d.minutes == m, new Runnable() {
             @Override public void run() { d.minutes = d.minutes == m ? 0 : m; rebuildFields(); }
         }), chipLp());
         fields.addView(scrollRow(r));
@@ -388,7 +428,7 @@ public final class Editor {
         String[] n = U.arr(R.array.importance);
         for (int i = 1; i <= 5; i++) {
             final int v = i;
-            r.addView(U.chip(n[i - 1], d.importance == v, new Runnable() {
+            r.addView(chip(n[i - 1], d.importance == v, new Runnable() {
                 @Override public void run() { d.importance = d.importance == v ? 0 : v; rebuildFields(); }
             }), chipLp());
         }
@@ -401,7 +441,7 @@ public final class Editor {
         String[] n = U.arr(R.array.energy);
         for (int i = 1; i <= 3; i++) {
             final int v = i;
-            r.addView(U.chip(n[i - 1], d.energy == v, new Runnable() {
+            r.addView(chip(n[i - 1], d.energy == v, new Runnable() {
                 @Override public void run() { d.energy = d.energy == v ? 0 : v; rebuildFields(); }
             }), chipLp());
         }
@@ -412,7 +452,7 @@ public final class Editor {
         fields.addView(U.label(U.s(R.string.f_fade)), U.lp(U.MP, U.WC, 4, 14, 0, 6));
         LinearLayout r = chipsRow();
         int[] ds = {0, 3, 7, 14, 30};
-        for (final int x : ds) r.addView(U.chip(x == 0 ? U.s(R.string.fade_default, Prefs.fadeDays()) : U.s(R.string.n_days, x),
+        for (final int x : ds) r.addView(chip(x == 0 ? U.s(R.string.fade_default, Prefs.fadeDays()) : U.s(R.string.n_days, x),
                 d.fadeDays == x, new Runnable() {
             @Override public void run() { d.fadeDays = x; rebuildFields(); }
         }), chipLp());
@@ -453,7 +493,10 @@ public final class Editor {
     }
 
     private static double parse(EditText e) {
-        try { return Double.parseDouble(e.getText().toString().replace(',', '.').trim()); } catch (Exception x) { return 0; }
+        try {
+            double v = Double.parseDouble(e.getText().toString().replace(',', '.').trim());
+            return Double.isNaN(v) || Double.isInfinite(v) ? 0 : v; // "NaN" and 1e999 parse too
+        } catch (Exception x) { return 0; }
     }
 
     /** Text field bound to a string property. which: 0 ifThen, 1 notes, 2 why, 3 obstacle, 4 who, 5 partner. */
@@ -533,6 +576,13 @@ public final class Editor {
 
     // ---- layout bits ----
 
+    /** A chip that also tells TalkBack whether it is the chosen one (kind, day, area...). */
+    private static TextView chip(String text, boolean on, Runnable r) {
+        TextView c = U.chip(text, on, r);
+        c.setSelected(on);
+        return c;
+    }
+
     private LinearLayout chipsRow() { return U.h(); }
 
     private LinearLayout.LayoutParams chipLp() { return U.lp(U.WC, U.WC, 0, 0, 8, 0); }
@@ -547,6 +597,7 @@ public final class Editor {
     // ---- save ----
 
     private void save() {
+        if (handled || !sheet.isOpen()) return; // a double tap on Save
         String raw = title.getText().toString().trim();
         if (raw.length() == 0) { title.setError(U.s(R.string.title_needed)); return; }
         if (orig == null) {
@@ -558,6 +609,9 @@ public final class Editor {
         if (d.kind != Item.HABIT && d.kind != Item.TASK) d.repeat = "";
         if (d.kind == Item.TASK && d.repeat.length() > 0) d.kind = Item.HABIT;
         if (d.kind == Item.HABIT && d.due != 0 && !d.dueTime) d.due = 0;
+        // a note lives on a compass list; without one it would be saved where no page shows it
+        if (d.kind == Item.NOTE && d.list.length() == 0) d.list = com.cahitkarahan.thekey.ui.screens.CompassScreen.listFor(st);
+        handled = true;
         if (orig == null) {
             if (st.items.contains(d)) st.touch(d); else st.add(d); // AI "break into steps" may have saved it already
             sheet.dismiss();

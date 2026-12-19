@@ -64,7 +64,7 @@ public final class PlanScreen extends Screen {
     private int openQuadrant = -1;
     private LinearLayout content;
     private ScrollView scroller;
-    private boolean toTop;
+    private boolean toTop, searchFocus;
 
     @Override public String title() { return U.s(R.string.tab_plan); }
 
@@ -84,6 +84,7 @@ public final class PlanScreen extends Screen {
         out.add(new Object[]{Icons.SEARCH, U.s(R.string.pl_search), new Runnable() {
             @Override public void run() {
                 searchOn = !searchOn;
+                searchFocus = searchOn;
                 if (!searchOn) query = "";
                 refresh();
             }
@@ -123,7 +124,11 @@ public final class PlanScreen extends Screen {
         return keepScroll(col);
     }
 
-    /** Keeps the scroll position across data changes, but starts at the top when the view changes. */
+    /**
+     * Keeps the scroll position across data changes and coming back from a pushed page, but starts at
+     * the top when the view or the sort changes (see top()). Returned bare, so tapping the Plan tab
+     * again scrolls to the top like on the other tabs.
+     */
     private View keepScroll(View col) {
         int y = scroller != null && !toTop ? scroller.getScrollY() : 0;
         toTop = false;
@@ -133,9 +138,13 @@ public final class PlanScreen extends Screen {
             final int yy = y;
             s.post(new Runnable() { @Override public void run() { s.scrollTo(0, yy); } });
         }
-        FrameLayout f = new FrameLayout(U.ctx);
-        f.addView(s, new FrameLayout.LayoutParams(U.MP, U.MP));
-        return f;
+        return s;
+    }
+
+    /** A new view or order starts at the top: a fresh show, which (unlike a refresh) keeps no scroll. */
+    private void top() {
+        toTop = true;
+        if (a.current() == this) a.showTab(2); else refresh();
     }
 
     // ---- header controls --------------------------------------------------------
@@ -174,7 +183,8 @@ public final class PlanScreen extends Screen {
             @Override public void run() { searchOn = false; query = ""; U.hideKeyboard(e); refresh(); }
         }));
         col.addView(bar, U.lp(U.MP, U.WC, 0, 6, 0, 6));
-        if (query.length() == 0) U.showKeyboard(e);
+        // only when search was just opened: a rebuild (a task ticked off below) must not pop the keyboard again
+        if (searchFocus) { searchFocus = false; U.showKeyboard(e); }
     }
 
     private void viewChips(LinearLayout col) {
@@ -195,8 +205,7 @@ public final class PlanScreen extends Screen {
                     Prefs.put(Prefs.PLAN_VIEW, v);
                     expanded.clear();
                     openQuadrant = -1;
-                    toTop = true;
-                    refresh();
+                    top();
                 }
             });
             if (on) { sel = c; c.setSelected(true); }
@@ -231,7 +240,7 @@ public final class PlanScreen extends Screen {
             @Override public void run() {
                 Prefs.put(Prefs.PLAN_AI_SORT, "");
                 Prefs.put(Prefs.PLAN_SORT, Score.SMART);
-                refresh();
+                top();
             }
         }));
         col.addView(c, U.lp(U.MP, U.WC, 0, 2, 0, 4));
@@ -275,12 +284,18 @@ public final class PlanScreen extends Screen {
         return out;
     }
 
-    private String q() { return query.toLowerCase(Locale.getDefault()); }
+    private String q() { return fold(query); }
+
+    /**
+     * Lower case with I, İ and ı all folded to i. Lower-casing depends on the locale ("I" is "ı" in
+     * Turkish, "i" elsewhere), so "ISTANBUL" missed "istanbul" on a Turkish phone and "IŞIK" missed
+     * "ışık" on any other; typing without the Turkish letters now finds them too.
+     */
+    static String fold(String s) { return s.replace('İ', 'i').replace('I', 'i').replace('ı', 'i').toLowerCase(Locale.ROOT); }
 
     private static boolean matches(Item i, String q) {
-        Locale l = Locale.getDefault();
-        if (i.title.toLowerCase(l).contains(q) || i.notes.toLowerCase(l).contains(q)) return true;
-        for (String t : i.tags) if (t.toLowerCase(l).contains(q)) return true;
+        if (fold(i.title).contains(q) || fold(i.notes).contains(q)) return true;
+        for (String t : i.tags) if (fold(t).contains(q)) return true;
         return false;
     }
 
@@ -492,9 +507,9 @@ public final class PlanScreen extends Screen {
         U.bg(dot, g);
         FrameLayout hit = new FrameLayout(U.ctx);
         hit.addView(dot, U.flp(U.dp(16), U.dp(16), Gravity.CENTER));
-        hit.setContentDescription(U.s(R.string.mark_done));
+        hit.setContentDescription(U.s(R.string.mark_done) + ": " + it.title);
         U.tap(hit, 18, new Runnable() { @Override public void run() { a.toggleDone(it, dot); } });
-        r.addView(hit, U.lp(U.dp(30), U.dp(40)));
+        r.addView(hit, U.lp(U.dp(40), U.dp(44)));
         TextView t = U.tv(it.title, T.SMALL, T.text);
         U.ell(t, 2);
         r.addView(t, U.weight(1));
@@ -831,11 +846,11 @@ public final class PlanScreen extends Screen {
             if (on) r.addView(U.icon(Icons.CHECK, T.accent, 20));
             U.tap(r, 12, new Runnable() {
                 @Override public void run() {
+                    if (!s.isOpen()) return;
                     Prefs.put(Prefs.PLAN_SORT, by);
                     Prefs.put(Prefs.PLAN_AI_SORT, "");
                     s.dismiss();
-                    toTop = true;
-                    refresh();
+                    top();
                 }
             });
             r.setContentDescription(names[k]);
@@ -858,7 +873,7 @@ public final class PlanScreen extends Screen {
         final Runnable go = new Runnable() {
             @Override public void run() {
                 String c = e.getText().toString().trim();
-                if (c.length() == 0) return;
+                if (c.length() == 0 || !s.isOpen()) return; // a double tap would send two AI requests
                 s.dismiss();
                 aiSortBy(c);
             }
@@ -874,7 +889,7 @@ public final class PlanScreen extends Screen {
         U.pad(chips, 0, 10, 0, 4);
         for (final String sug : U.arr(R.array.pl_ai_suggest)) {
             chips.addView(U.chip(sug, false, new Runnable() {
-                @Override public void run() { s.dismiss(); aiSortBy(sug); }
+                @Override public void run() { if (!s.isOpen()) return; s.dismiss(); aiSortBy(sug); }
             }), U.lp(U.WC, U.WC, 0, 0, 8, 0));
         }
         hs.addView(chips);
@@ -894,8 +909,8 @@ public final class PlanScreen extends Screen {
                 for (Item i : scored) if (i.aiScore(criterion) >= 0) { any = true; break; }
                 if (!any) return;
                 Prefs.put(Prefs.PLAN_AI_SORT, criterion);
-                toTop = true;
-                st.changed(); // saves the AI scores and redraws
+                st.changed(); // saves the AI scores
+                top();
             }
         });
     }

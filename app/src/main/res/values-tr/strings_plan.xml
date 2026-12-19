@@ -19,6 +19,9 @@
     <string name="pl_view_empty">Şimdilik burada bir şey yok.</string>
     <string name="pl_show_more">%d tane daha göster</string>
     <string name="pl_show_less">Daha az göster</string>
+    <string name="pl_added_for">Eklendi: %2$s · %1$s</string>
+    <string name="pl_added_habit">Yeni alışkanlık: %1$s</string>
+    <string name="ed_discarded">Kaydedilmedi</string>
     <string name="pl_smart_top">Buradan başla</string>
     <string name="pl_smart_rest">Gerisi</string>
     <string name="pl_why">Neden: %s</string>

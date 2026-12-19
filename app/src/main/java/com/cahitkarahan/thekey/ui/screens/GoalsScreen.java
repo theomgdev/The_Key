@@ -38,6 +38,8 @@ public final class GoalsScreen extends Screen {
 
     private boolean byArea, showAchieved, showSomeday;
     private String filter; // area key or null
+    /** Goal progress for this build: the sort and every card ask for it, and each ask walks all items. */
+    private final java.util.HashMap<Long, Double> prog = new java.util.HashMap<Long, Double>();
 
     @Override public String title() { return U.s(R.string.g_tab_title); }
 
@@ -60,6 +62,7 @@ public final class GoalsScreen extends Screen {
     }
 
     @Override public View build() {
+        prog.clear();
         LinearLayout col = U.v();
         U.pad(col, 16, 4, 16, 96);
         List<Item> open = roots(st.of(Item.GOAL, true));
@@ -137,9 +140,15 @@ public final class GoalsScreen extends Screen {
                 // deadlines first, then the furthest along (goal-gradient: finish what is close)
                 long dx = x.due == 0 ? Long.MAX_VALUE : x.due, dy = y.due == 0 ? Long.MAX_VALUE : y.due;
                 if (dx != dy) return dx < dy ? -1 : 1;
-                return Double.compare(st.progress(y), st.progress(x));
+                return Double.compare(progress(y), progress(x));
             }
         });
+    }
+
+    private double progress(Item g) {
+        Double p = prog.get(g.id);
+        if (p == null) { p = st.progress(g); prog.put(g.id, p); }
+        return p;
     }
 
     private Item nextStep(Item g) {
@@ -222,6 +231,7 @@ public final class GoalsScreen extends Screen {
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(U.dp(40));
         if (on) U.bg(t, U.round(T.surface, 11, T.line));
+        t.setSelected(on); // TalkBack says which grouping is on
         U.tap(t, 11, new Runnable() { @Override public void run() { byArea = area; refresh(); } });
         return t;
     }
@@ -268,7 +278,7 @@ public final class GoalsScreen extends Screen {
     private View card(final Item g) {
         boolean hasArea = Areas.index(g.area) >= 0;
         int color = hasArea ? Areas.color(g.area) : T.accent;
-        double p = st.progress(g);
+        double p = progress(g);
         LinearLayout c = U.h();
         c.setGravity(Gravity.TOP);
         U.bg(c, U.round(T.surface, 18, T.line));
@@ -327,7 +337,11 @@ public final class GoalsScreen extends Screen {
         c.addView(right);
 
         c.setMinimumHeight(U.dp(72));
-        c.setContentDescription(g.title + ", " + Fmt.pct(p));
+        // TalkBack hears what the card shows: title, progress, deadline and the next step
+        StringBuilder cd = new StringBuilder(g.title).append(", ").append(Fmt.pct(p));
+        if (g.due > 0) cd.append(", ").append(U.s(R.string.g_by_date, Fmt.day(g.due)));
+        if (next != null) cd.append(", ").append(U.s(R.string.g_share_next, next.title));
+        c.setContentDescription(cd);
         U.tap(c, 18, new Runnable() { @Override public void run() { a.openGoal(g); } });
         c.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) { U.haptic(v); Rows.menu(a, g); return true; }
@@ -445,7 +459,13 @@ public final class GoalsScreen extends Screen {
         for (int i = 0; i < 6 && i < q.length; i++) {
             final String area = areas[i];
             s.add(Rows.action(icons[i], q[i], new Runnable() {
-                @Override public void run() { s.dismiss(); Editor.newGoal(a, Item.H_SOMEDAY, area); }
+                @Override public void run() {
+                    if (!s.isOpen()) return; // a double tap would open two editors
+                    s.dismiss();
+                    // the answer lands in Someday: keep that section open so it does not seem to vanish
+                    showSomeday = true;
+                    Editor.newGoal(a, Item.H_SOMEDAY, area);
+                }
             }));
         }
     }
