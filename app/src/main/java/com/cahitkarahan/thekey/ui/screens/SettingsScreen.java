@@ -214,7 +214,11 @@ public final class SettingsScreen extends Screen {
             warn.addView(U.icon(Icons.BELL, T.coral, 18), U.lp(U.dp(18), U.dp(18), 0, 0, 12, 0));
             warn.addView(U.tv(U.s(R.string.set_remind_blocked), T.SMALL, T.coral), U.weight(1));
             warn.addView(U.button(U.s(R.string.set_remind_open), 2, new Runnable() {
-                @Override public void run() { openNotificationSettings(); }
+                // Android 13+: the system's own Allow dialog is one tap, as long as it was never answered.
+                @Override public void run() {
+                    if (Build.VERSION.SDK_INT >= 33 && !Prefs.b(NOTIF_ASKED, false)) askNotifications(a);
+                    else openNotificationSettings();
+                }
             }));
             U.bg(warn, U.round(T.a(T.coral, 24), 14, 0));
             LinearLayout.LayoutParams lp = U.lp(U.MP, U.WC, 12, 0, 12, 12);
@@ -594,8 +598,11 @@ public final class SettingsScreen extends Screen {
 
     /** Android 13+ asks before an app may notify. Called when reminders are switched on. */
     public static void askNotifications(Activity a) {
-        if (Build.VERSION.SDK_INT >= 33 && !Alarms.canNotify(a)) request33(a);
+        if (Build.VERSION.SDK_INT >= 33 && !Alarms.canNotify(a)) { Prefs.put(NOTIF_ASKED, true); request33(a); }
     }
+
+    /** Once the user has answered the dialog, asking again shows nothing: then only system settings help. */
+    private static final String NOTIF_ASKED = "notifAsked";
 
     @TargetApi(33)
     private static void request33(Activity a) {
