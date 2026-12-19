@@ -544,7 +544,17 @@ public final class SettingsScreen extends Screen {
     /** Back to the phone's language: the old Locale default would otherwise linger until the process dies. */
     @SuppressWarnings("deprecation")
     private static void resetLocale() {
-        try { Locale.setDefault(Resources.getSystem().getConfiguration().locale); } catch (Throwable ignored) { }
+        try {
+            Locale sys = Resources.getSystem().getConfiguration().locale;
+            Locale.setDefault(sys);
+            // Below 4.2 the chosen language was written into the shared Resources (App.localized); undo that too.
+            if (Build.VERSION.SDK_INT < 17) {
+                Resources r = U.ctx.getApplicationContext().getResources();
+                android.content.res.Configuration c = new android.content.res.Configuration(r.getConfiguration());
+                c.locale = sys;
+                r.updateConfiguration(c, r.getDisplayMetrics());
+            }
+        } catch (Throwable ignored) { }
     }
 
     /** Turning fading on starts every open task's clock now, so nothing old vanishes the next morning. */
@@ -560,7 +570,7 @@ public final class SettingsScreen extends Screen {
         s.add(U.tv(U.s(R.string.set_vanish_b), T.BODY, T.muted), U.lp(U.MP, U.WC, 0, 8, 0, 18));
         s.add(buttons(U.s(R.string.set_cancel), new Runnable() { @Override public void run() { s.dismiss(); } },
                 U.s(R.string.set_vanish_ok), T.coral, new Runnable() {
-                    @Override public void run() { Prefs.put(Prefs.VANISH, true); s.dismiss(); refresh(); }
+                    @Override public void run() { if (!s.isOpen()) return; Prefs.put(Prefs.VANISH, true); s.dismiss(); refresh(); }
                 }));
     }
 
@@ -616,15 +626,30 @@ public final class SettingsScreen extends Screen {
     private void exportBackup() {
         if (Build.VERSION.SDK_INT >= 19 && createDocument()) return;
         File dir = a.getExternalFilesDir(null);
-        if (dir == null) dir = a.getFilesDir();
         // Lower case on purpose: the 1.x importer skips files starting with "thekey", so a backup is never re-read as a list.
-        File f = new File(dir, BACKUP_PREFIX + Dates.ymd(Dates.now()) + ".json");
+        String name = BACKUP_PREFIX + Dates.ymd(Dates.now()) + ".json";
         try {
-            OutputStream out = new FileOutputStream(f);
-            write(out, st);
+            // Android 4.0-4.3 needs a storage permission for this folder, and some phones have no card at all:
+            // then the backup goes out through the share sheet (mail it to yourself, save it to Drive...).
+            if (dir == null) throw new Exception("no storage");
+            File f = new File(dir, name);
+            write(new FileOutputStream(f), st);
             a.snack(U.s(R.string.set_export_path, f.getAbsolutePath()), null, null);
         } catch (Throwable t) {
-            a.snack(U.s(R.string.set_export_fail), null, null);
+            if (!shareBackup(name)) a.snack(U.s(R.string.set_export_fail), null, null);
+        }
+    }
+
+    private boolean shareBackup(String name) {
+        try {
+            String json = st.toJson().toString();
+            if (json.length() > 300000) return false;   // an Intent extra this big would fail to cross processes
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, name).putExtra(Intent.EXTRA_TEXT, json);
+            a.startActivity(Intent.createChooser(i, U.s(R.string.set_export)));
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -686,7 +711,10 @@ public final class SettingsScreen extends Screen {
         Uri uri = data.getData();
         if (req == REQ_EXPORT) {
             try {
-                OutputStream out = a.getContentResolver().openOutputStream(uri);
+                // "wt" truncates when the picker hands back an existing, longer file; not every provider knows it.
+                OutputStream out;
+                try { out = a.getContentResolver().openOutputStream(uri, "wt"); }
+                catch (Throwable t) { out = a.getContentResolver().openOutputStream(uri); }
                 if (out == null) throw new Exception("no stream");
                 write(out, a.st);
                 a.snack(U.s(R.string.set_export_done), null, null);
@@ -718,7 +746,8 @@ public final class SettingsScreen extends Screen {
                 U.plural(R.plurals.set_items_n, a.st.items.size())), T.BODY, T.muted), U.lp(U.MP, U.WC, 0, 8, 0, 18));
         s.add(buttons(U.s(R.string.set_cancel), new Runnable() { @Override public void run() { s.dismiss(); } },
                 U.s(R.string.set_replace_ok), T.coral, new Runnable() {
-                    @Override public void run() { s.dismiss(); replace(a, o); }
+                    // A second tap during the closing slide would import twice and overwrite the pre-import copy.
+                    @Override public void run() { if (!s.isOpen()) return; s.dismiss(); replace(a, o); }
                 }));
     }
 
@@ -731,7 +760,7 @@ public final class SettingsScreen extends Screen {
         App.save(a);
         Alarms.schedule(a);
         a.snack(U.s(R.string.set_replaced), U.s(R.string.set_undo), new Runnable() {
-            @Override public void run() { st.fromJson(before); st.changed(); App.save(a); }
+            @Override public void run() { st.fromJson(before); st.changed(); App.save(a); Alarms.schedule(a); }
         });
     }
 
@@ -767,6 +796,7 @@ public final class SettingsScreen extends Screen {
             String desc = (n >= 0 ? U.plural(R.plurals.set_items_n, n) : "") + (pre ? " · " + U.s(R.string.set_restore_pre) : "");
             s.add(row(pre ? Icons.UNDO : Icons.CAL, T.accent, title, desc, chevron(), new Runnable() {
                 @Override public void run() {
+                    if (!s.isOpen()) return;
                     s.dismiss();
                     try { confirmReplace(a, new JSONObject(Store.read(f)), pre); }
                     catch (Throwable t) { a.snack(U.s(R.string.set_import_bad), null, null); }
@@ -802,7 +832,7 @@ public final class SettingsScreen extends Screen {
         s.add(U.tv(U.s(R.string.set_erase_b1), T.BODY, T.muted), U.lp(U.MP, U.WC, 0, 8, 0, 18));
         s.add(buttons(U.s(R.string.set_cancel), new Runnable() { @Override public void run() { s.dismiss(); } },
                 U.s(R.string.set_erase_next), T.coral, new Runnable() {
-                    @Override public void run() { s.dismiss(); erase2(); }
+                    @Override public void run() { if (!s.isOpen()) return; s.dismiss(); erase2(); }
                 }));
     }
 
@@ -812,7 +842,7 @@ public final class SettingsScreen extends Screen {
         s.add(U.tv(U.s(R.string.set_erase_b2), T.BODY, T.coral), U.lp(U.MP, U.WC, 0, 8, 0, 18));
         s.add(buttons(U.s(R.string.set_cancel), new Runnable() { @Override public void run() { s.dismiss(); } },
                 U.s(R.string.set_erase_ok), T.coral, new Runnable() {
-                    @Override public void run() { s.dismiss(); eraseAll(); }
+                    @Override public void run() { if (!s.isOpen()) return; s.dismiss(); eraseAll(); }
                 }));
     }
 
@@ -822,6 +852,7 @@ public final class SettingsScreen extends Screen {
         Alarms.schedule(a); // with no items left this cancels every item alarm it set before
         for (File f : st.backups()) f.delete();
         Secrets.clearAll();
+        AiScreen.forget(); // the chat lives in memory too; it would come back and be saved again
         Alarms.clearAll(a);
         Prefs.raw().edit().clear().commit();
         // Without this the first-run importer would pull old 1.x files back in on the next start.
