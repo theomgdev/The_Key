@@ -747,6 +747,7 @@ public final class SettingsScreen extends Screen {
         if (items != null) for (int i = 0; i < items.length(); i++) if (items.optJSONObject(i) != null) n++;
         // Items that aren't objects are skipped on import, so they must not count (or pass) here either.
         if (items == null || !"thekey".equals(app) || n == 0 && items.length() > 0) { a.snack(U.s(R.string.set_import_bad), null, null); return; }
+        if (Store.check(o) == 2) { a.snack(U.s(R.string.set_import_newer), null, null); return; }
         long saved = o.optLong("saved", 0);
         String when = saved > 0 ? DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(saved)) : "?";
         if (pre) when += ", " + U.s(R.string.set_restore_pre);
@@ -766,6 +767,11 @@ public final class SettingsScreen extends Screen {
         final JSONObject before = st.toJson();
         keepPreImport(st, before);
         st.fromJson(o);
+        if (Prefs.fade()) {
+            // An older backup's tasks would all look untouched for weeks and fade (or vanish) at once.
+            long now = Dates.now();
+            for (Item i : st.items) if (i.status == Item.OPEN && i.kind == Item.TASK) i.touched = now;
+        }
         st.changed();
         App.save(a);
         Alarms.schedule(a);
@@ -780,7 +786,9 @@ public final class SettingsScreen extends Screen {
             st.save(); // also makes today's daily backup if there is none yet
             File dir = new File(st.file().getParentFile(), "backups");
             dir.mkdirs();
-            FileOutputStream out = new FileOutputStream(new File(dir, "thekey-" + Dates.ymd(Dates.now()) + "-pre.json"));
+            File pre = new File(dir, "thekey-" + Dates.ymd(Dates.now()) + "-pre.json");
+            if (pre.exists()) return; // a second import today keeps the copy of the data from before the first
+            FileOutputStream out = new FileOutputStream(pre);
             try { out.write(before.toString().getBytes("UTF-8")); } finally { out.close(); }
         } catch (Throwable ignored) { }
     }
