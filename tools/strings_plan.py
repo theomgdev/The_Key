@@ -25,6 +25,9 @@ S = {
     "pl_view_empty": ("Nothing here right now.", "Şimdilik burada bir şey yok."),
     "pl_show_more": ("Show %d more", "%d tane daha göster"),
     "pl_show_less": ("Show less", "Daha az göster"),
+    # quick add on Today, when the line does not land on today
+    "pl_added_for": ("Added: %2$s · %1$s", "Eklendi: %2$s · %1$s"),
+    "pl_added_habit": ("New habit: %1$s", "Yeni alışkanlık: %1$s"),
 
     # ---- Plan: smart ----
     "pl_smart_top": ("Start here", "Buradan başla"),
