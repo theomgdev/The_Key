@@ -14,14 +14,16 @@ The published HTML files are committed, so nothing has to run for Pages to serve
 | --- | --- |
 | `index.html`, `tr/index.html` | Home page in English and Turkish |
 | `goal-builder/`, `tr/hedef-olusturucu/` | The S.M.A.R.T. goal builder, EN and TR |
+| `privacy/`, `tr/gizlilik/` | Privacy policy, EN and TR (the URL given to Google Play); the text mirrors [`PRIVACY.md`](https://github.com/theomgdev/The_Key/blob/master/PRIVACY.md) on `master`, so change both together |
 | `assets/site.css`, `assets/site.js` | All styles and scripts (shared) |
 | `favicon.svg`, `og-image*.svg/png`, `icon-*.png` | Brand images |
+| `play-icon-512.png`, `feature-graphic*.svg/png` | Google Play store icon (full square) and feature graphic (1024×500, EN and TR), fetched into the fastlane layout by `.github/scripts/fetch-store-assets.sh` on `master` |
 | `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `404.html` | SEO and housekeeping |
 | `_src/` | Page generator: content and templates |
 
 ### Editing text
 
-Page text lives in `_src/content-en.mjs` and `_src/content-tr.mjs`; markup lives in `_src/build.mjs`.
+Page text lives in `_src/content-en.mjs` and `_src/content-tr.mjs` (the privacy policy is `privacyPage` there); markup lives in `_src/build.mjs`.
 After a change, regenerate the HTML (Node 18+, no dependencies):
 
 ```sh

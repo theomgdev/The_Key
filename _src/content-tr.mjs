@@ -12,6 +12,52 @@ export default {
     description: 'Tarayıcında çalışan ücretsiz S.M.A.R.T. hedef oluşturucu. Bir hedefi belirgin, ölçülebilir, ulaşılabilir, anlamlı ve tarihli hâle getir; nedenini ve kim olacağını ekle, kartı kopyala.',
     crumb: 'Hedef oluşturucu',
   },
+  privacyPage: {
+    title: 'Gizlilik politikası · The Key',
+    description: 'The Key hiçbir veri toplamaz: hesap yok, analiz yok, reklam yok. Hedeflerin ve görevlerin telefonunda kalır. İsteğe bağlı yapay zekâ yalnızca istediğini, seçtiğin sağlayıcıya doğrudan gönderir.',
+    crumb: 'Gizlilik',
+    eyebrow: 'Gizlilik politikası',
+    h1: 'The Key hiçbir veri toplamaz.',
+    lead: 'Hedeflerin, görevlerin ve alışkanlıkların telefonunda kalır. Cihazından bir şeyin çıktığı tek durum, bir dosyayı <b>senin</b> dışa aktarman ya da isteğe bağlı yapay zekâ özelliklerini kendi anahtarınla <b>senin</b> açmandır.',
+    updated: 'Son güncelleme: 19 Aralık 2026. GitHub, Google Play ya da başka bir kaynaktan edinilen The Key 2.0 ve sonrası için geçerlidir.',
+    sections: [
+      ['Ne topluyoruz?', `<p>Hiçbir şey. The Key’de hesap ya da kayıt yok; analiz ya da telemetri yok; çökme raporlama servisi yok; reklam ya da izleme SDK’sı yok; uygulamada üçüncü taraf kütüphane yok; projenin işlettiği bir sunucu da yok.</p>
+<p>Geliştirici görevlerini, hedeflerini, alışkanlıklarını, ayarlarını ya da anahtarlarını göremez; görmesinin bir yolu da yoktur.</p>`],
+      ['Verilerin nerede?', `<ul>
+<li>Görevler, hedefler, alışkanlıklar, bakışlar ve ayarlar cihazında, uygulamanın özel depolama alanında JSON olarak, dönüşümlü yerel yedeklerle saklanır.</li>
+<li><b>Dışa aktar</b>, dosyayı senin seçtiğin yere yazar. Dosyanın sonrasında ne olacağı sana ve onu koyduğun servise kalmıştır. <b>İçe aktar</b>, senin seçtiğin dosyayı okur.</li>
+<li>Uygulamayı kaldırmak ya da verilerini temizlemek, yapay zekâ anahtarları dahil her şeyi siler.</li>
+<li>Android’in kendi cihaz yedeği, telefonunun ayarlarına göre uygulama verilerini (yapay zekâ anahtarların asla) içerebilir. Bunu The Key değil, cihazın ve Google ya da üretici hesabın yönetir.</li>
+</ul>`],
+      ['İzinler', `<table>
+<thead><tr><th scope="col">İzin</th><th scope="col">Neden</th><th scope="col">Ne zaman</th></tr></thead>
+<tbody>
+<tr><td>Bildirimler (Android 13+)</td><td>Hatırlatıcılar ve akşamki “yarını planla” dürtüsü</td><td>Yalnızca hatırlatıcıları açtığında sorulur</td></tr>
+<tr><td>Açılışta çalışma</td><td>Yeniden başlatma, saat değişikliği ya da güncellemeden sonra hatırlatıcıları yeniden kurmak</td><td>Otomatik, hiçbir veri kullanılmaz</td></tr>
+<tr><td>Titreşim</td><td>Odak zamanlayıcısı bitince iki kısa titreşim</td><td>Yalnızca odak oturumunda</td></tr>
+<tr><td>İnternet</td><td>Yalnızca senin ayarladığın yapay zekâ sağlayıcısı için</td><td>Yalnızca yapay zekâ açıkken ve bir yapay zekâ işlemi başlattığında</td></tr>
+</tbody></table>
+<p>The Key konumunu, kişilerini, kamerayı, mikrofonu, fotoğraflarını, dosyalarını (dışa ya da içe aktarmak için seçtiğin dosya dışında), hesaplarını ya da reklam kimliğini kullanmaz.</p>`],
+      ['İsteğe bağlı yapay zekâ', `<p>Yapay zekâ <b>varsayılan olarak kapalıdır</b>. Açarsan:</p>
+<ul>
+<li><b>Sağlayıcıyı sen seçersin</b>: OpenAI, Anthropic, Google, OpenRouter, Groq, Mistral, DeepSeek, xAI, Together, Perplexity, yerel bir Ollama ya da LM Studio sunucusu veya OpenAI uyumlu herhangi bir adres.</li>
+<li><b>API anahtarın yalnızca cihazında saklanır.</b> Dışa aktarılan dosyalara asla girmez, kayda geçmez ve o sağlayıcı dışında hiçbir yere gönderilmez.</li>
+<li><b>İstekler telefonundan doğrudan sağlayıcıya gider.</b> Arada vekil sunucu ya da başka bir sunucu yoktur.</li>
+<li><b>Yalnızca işlemin gerektirdiği gönderilir.</b> “Bu görevi S.M.A.R.T. yap” o görevi; “görevlerimi … göre sırala” sıralanan görevleri; sohbet ise mesajını ve yanıt için gereken görevleri gönderir. Tüm veritabanın yüklenmez. Ayarlardaki <i>Yapay zekâyla daha az paylaş</i> seçeneği bunu başlıklarla sınırlar.</li>
+<li><b>Aktarımda şifreleme.</b> Hazır bulut sağlayıcılarına HTTPS ile bağlanılır. Kendin yazdığın düz bir <code>http://</code> adresi, örneğin kendi ağındaki yerel bir sunucu, şifrelenmez.</li>
+<li><b>Yapay zekâ kendi başına hiçbir şeyi değiştiremez.</b> Sohbette önerilen değişiklikler ancak sen onaylarsan uygulanır; tek dokunuşluk yardımcılar dokunduğunda uygulanır ve Geri al sunar.</li>
+<li><b>Sağlayıcının verilerle ne yaptığı</b>, onun gizlilik politikasına ve onunla yaptığın anlaşmaya bağlıdır. Hiçbir şeyin ağından çıkmasını istemiyorsan yerel bir model kullan.</li>
+</ul>`],
+      ['Uygulamayı nereden edindin?', `<ul>
+<li><b>GitHub Releases ya da Obtainium:</b> GitHub, indirmeleri sayar ve GitHub gizlilik bildirimi kapsamında standart sunucu kayıtları tutar.</li>
+<li><b>Google Play:</b> Kurulumu ve güncellemeleri Google, kendi gizlilik politikası kapsamında yürütür. Telefonunda izin verdiysen Android, çökme ve “uygulama yanıt vermiyor” tanılama bilgilerini de Google’a gönderir; geliştirici bunlardan yalnızca toplu istatistikleri ve hata izlerini görür, görevlerini ya da hedeflerini asla. Uygulamada Google ya da Firebase kütüphanesi yoktur.</li>
+<li><b>Bu web sitesi</b> çerez kullanmaz ve başka sunuculardan hiçbir şey yüklemez. Yalnızca tema tercihin, kendi tarayıcında saklanır. Siteyi barındıran GitHub Pages standart sunucu kayıtları tutabilir.</li>
+</ul>`],
+      ['Çocuklar', '<p>The Key genel kitleye yönelik bir verimlilik aracıdır. Çocuklar dahil hiç kimseden veri toplamaz.</p>'],
+      ['Değişiklikler ve iletişim', `<p>Bu politikadaki değişiklikler herkesin önünde, <a href="https://github.com/theomgdev/The_Key/blob/master/PRIVACY.md">PRIVACY.md</a> dosyasında yapılır ve <a href="https://github.com/theomgdev/The_Key/blob/master/CHANGELOG.md">değişiklik günlüğünde</a> listelenir.</p>
+<p>Soruların için <a href="https://github.com/theomgdev/The_Key/discussions/categories/q-a">Tartışmalar → Soru-Cevap</a> bölümünde bir konu aç. Güvenlik ya da gizlilik sorunlarını <a href="https://github.com/theomgdev/The_Key/blob/master/SECURITY.md">SECURITY.md</a> dosyasında anlatıldığı gibi gizlice bildir.</p>`],
+    ],
+  },
   ui: {
     skip: 'İçeriğe geç',
     nav: [['#method', 'Yöntem'], ['#science', 'Bilim'], ['#features', 'Özellikler'], ['#ai', 'Yapay zekâ'], ['#builder', 'Hedef oluşturucu'], ['#faq', 'SSS']],
@@ -201,7 +247,7 @@ export default {
   footer: {
     tagline: 'Hedeflediğin hayatın anahtarı.',
     cols: [
-      ['Uygulama', [['https://github.com/theomgdev/The_Key/releases/latest', 'APK’yı indir'], ['https://github.com/theomgdev/The_Key', 'Kaynak kod'], ['https://github.com/theomgdev/The_Key/releases', 'Sürüm notları'], ['@builder', 'Hedef oluşturucu']]],
+      ['Uygulama', [['https://github.com/theomgdev/The_Key/releases/latest', 'APK’yı indir'], ['https://github.com/theomgdev/The_Key', 'Kaynak kod'], ['https://github.com/theomgdev/The_Key/releases', 'Sürüm notları'], ['@builder', 'Hedef oluşturucu'], ['@privacy', 'Gizlilik politikası']]],
       ['Topluluk', [['https://github.com/theomgdev/The_Key/discussions', 'Tartışmalar'], ['https://github.com/theomgdev/The_Key/wiki', 'Wiki'], ['https://github.com/theomgdev/The_Key/issues', 'Hata bildir']]],
     ],
     small: 'Bağımsız, açık kaynak bir proje. Jim Rohn ya da mirasıyla bağı yoktur. Android, Google LLC’nin ticari markasıdır.',

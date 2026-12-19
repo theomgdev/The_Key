@@ -15,8 +15,8 @@ const VERSION = '2.0';
 const UPDATED = new Date().toISOString().slice(0, 10);
 
 const PATHS = {
-  en: { home: '', builder: 'goal-builder/' },
-  tr: { home: 'tr/', builder: 'tr/hedef-olusturucu/' },
+  en: { home: '', builder: 'goal-builder/', privacy: 'privacy/' },
+  tr: { home: 'tr/', builder: 'tr/hedef-olusturucu/', privacy: 'tr/gizlilik/' },
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -131,8 +131,9 @@ ${SPRITE}
 </div></div></header>`;
 }
 
-function footer(c, { builderHref, otherHref }) {
-  const cols = c.footer.cols.map(([h, links]) => `<div><h2>${h}</h2><ul>${links.map(([u, t]) => `<li><a href="${u === '@builder' ? builderHref : u}">${t}</a></li>`).join('')}</ul></div>`).join('');
+function footer(c, { builderHref, privacyHref, otherHref }) {
+  const local = { '@builder': builderHref, '@privacy': privacyHref };
+  const cols = c.footer.cols.map(([h, links]) => `<div><h2>${h}</h2><ul>${links.map(([u, t]) => `<li><a href="${local[u] || u}">${t}</a></li>`).join('')}</ul></div>`).join('');
   return `<footer class="foot"><div class="wrap foot-in">
 <div class="foot-brand">${LOGO()}<p><b>The Key</b><br>${c.footer.tagline}</p></div>
 ${cols}
@@ -299,7 +300,7 @@ ${LOGO('logo logo-xl')}
 <p class="hero-note"><span class="pip"></span>${c.hero.note}</p>
 </div></section>
 </main>
-${footer(c, { builderHref, otherHref })}
+${footer(c, { builderHref, privacyHref: c.lang === 'en' ? 'privacy/' : 'gizlilik/', otherHref })}
 </body>
 </html>
 `;
@@ -343,7 +344,42 @@ ${LOGO('logo logo-xl')}
 <p class="hero-note"><span class="pip"></span>${c.hero.note}</p>
 </div></section>
 </main>
-${footer(c, { builderHref: './', otherHref })}
+${footer(c, { builderHref: './', privacyHref: c.lang === 'en' ? '../privacy/' : '../gizlilik/', otherHref })}
+</body>
+</html>
+`;
+}
+
+// Privacy policy: the same text as PRIVACY.md on master, as a page Google Play can link to.
+function privacyPage(c) {
+  const p = PATHS[c.lang];
+  const x = c.privacyPage;
+  const root = c.lang === 'en' ? '../' : '../../';
+  const homeHref = '../';
+  const otherHref = c.lang === 'en' ? '../tr/gizlilik/' : '../../privacy/';
+  const builderHref = c.lang === 'en' ? '../goal-builder/' : '../hedef-olusturucu/';
+  const crumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'The Key', item: SITE + p.home },
+      { '@type': 'ListItem', position: 2, name: x.crumb, item: SITE + p.privacy },
+    ],
+  };
+  const page = { '@context': 'https://schema.org', '@type': 'WebPage', name: x.title, url: SITE + p.privacy, inLanguage: c.lang, description: x.description };
+  const toc = x.sections.map(([h], i) => `<li><a href="#p${i + 1}">${h}</a></li>`).join('');
+  const body = x.sections.map(([h, html], i) => `<section class="doc-s" aria-labelledby="p${i + 1}"><h2 id="p${i + 1}">${h}</h2>${html}</section>`).join('\n');
+  return `${head(c, { title: x.title, description: x.description, path: p.privacy, alt: { en: PATHS.en.privacy, tr: PATHS.tr.privacy }, root, ogImage: c.lang === 'tr' ? 'og-image-tr.png' : 'og-image.png', jsonld: [crumbs, page] })}
+<body>
+${header(c, { root, homeHref, otherHref, onHome: false })}
+<main id="main">
+<section class="sec sec-first" aria-labelledby="pp-h"><div class="wrap doc">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${homeHref}">The Key</a></li><li aria-current="page">${x.crumb}</li></ol></nav>
+<header class="sec-h"><p class="eb">${x.eyebrow}</p><h1 id="pp-h">${x.h1}</h1><p class="lead">${x.lead}</p><p class="fine">${x.updated}</p></header>
+<nav class="doc-toc" aria-label="${esc(x.eyebrow)}"><ol>${toc}</ol></nav>
+${body}
+</div></section>
+</main>
+${footer(c, { builderHref, privacyHref: './', otherHref })}
 </body>
 </html>
 `;
@@ -381,7 +417,7 @@ ${LOGO('logo logo-xl')}
 }
 
 function sitemap() {
-  const groups = [['home', 1.0], ['builder', 0.7]];
+  const groups = [['home', 1.0], ['builder', 0.7], ['privacy', 0.3]];
   const urls = [];
   for (const [k, pr] of groups) for (const l of ['en', 'tr']) {
     urls.push(`<url><loc>${SITE + PATHS[l][k]}</loc><lastmod>${UPDATED}</lastmod><changefreq>monthly</changefreq><priority>${pr.toFixed(1)}</priority>
@@ -400,5 +436,7 @@ out('index.html', home(en));
 out('tr/index.html', home(tr));
 out('goal-builder/index.html', builderPage(en));
 out('tr/hedef-olusturucu/index.html', builderPage(tr));
+out('privacy/index.html', privacyPage(en));
+out('tr/gizlilik/index.html', privacyPage(tr));
 out('404.html', notFound());
 out('sitemap.xml', sitemap());

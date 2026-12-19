@@ -321,6 +321,29 @@ input:focus,textarea:focus{outline:none;border-color:var(--br);box-shadow:0 0 0 
 .crumbs ol{display:flex;flex-wrap:wrap;gap:8px;font-size:.88rem;color:var(--mu);margin-bottom:28px}
 .crumbs li+li::before{content:"/";margin-right:8px;opacity:.6}
 .crumbs a{color:var(--mu)}
+/* Long-form pages (privacy policy) */
+.doc{max-width:860px}
+.doc .fine{margin-top:14px}
+.doc-toc{margin:8px 0 40px;padding:18px 22px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--s1)}
+.doc-toc ol{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.92rem;counter-reset:d}
+.doc-toc li{counter-increment:d}
+.doc-toc li::before{content:counter(d) ". ";color:var(--mu);font-family:var(--mono);font-size:.8rem}
+.doc-toc a{color:var(--tx)}
+.doc-s{padding-block:26px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);scroll-margin-top:84px}
+.doc-s h2{font-size:clamp(1.35rem,2.2vw,1.6rem);margin-bottom:14px}
+.doc-s p,.doc-s li{color:var(--mu);max-width:70ch}
+.doc-s p+p,.doc-s p+ul,.doc-s ul+p,.doc-s table+p{margin-top:12px}
+.doc-s b,.doc-s i,.doc-s code{color:var(--tx)}
+.doc-s ul{display:grid;gap:10px}
+.doc-s ul li{position:relative;padding-left:22px}
+.doc-s ul li::before{content:"";position:absolute;left:4px;top:.68em;width:7px;height:7px;border-radius:2px;background:var(--br);transform:rotate(45deg)}
+.doc-s code{font:500 .9em var(--mono);padding:1px 6px;border-radius:6px;background:var(--s2)}
+.doc-s table{width:100%;border-collapse:collapse;font-size:.95rem;display:block;overflow-x:auto}
+.doc-s th,.doc-s td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+.doc-s th{color:var(--tx);font-weight:650;background:var(--s1)}
+.doc-s td{color:var(--mu)}
+.doc-s td:first-child{color:var(--tx);white-space:nowrap}
+@media (max-width:560px){.doc-s td:first-child{white-space:normal}}
 .tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;counter-reset:t}
 .tips li{counter-increment:t;padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);display:grid;gap:8px;align-content:start}
 .tips li::before{content:counter(t,decimal-leading-zero);font:600 .8rem/1 var(--mono);color:var(--brt)}

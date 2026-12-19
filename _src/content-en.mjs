@@ -12,6 +12,52 @@ export default {
     description: 'Free S.M.A.R.T. goal builder that runs in your browser. Shape one goal: specific, measurable, achievable, relevant, time-bound, with your why and who you will become. Copy the card.',
     crumb: 'Goal builder',
   },
+  privacyPage: {
+    title: 'Privacy policy · The Key',
+    description: 'The Key collects nothing: no account, no analytics, no ads. Your goals and tasks stay on your phone. Optional AI sends only what you ask for, straight to the provider you choose.',
+    crumb: 'Privacy',
+    eyebrow: 'Privacy policy',
+    h1: 'The Key collects nothing.',
+    lead: 'Your goals, tasks and habits stay on your phone. The only time anything leaves your device is when <b>you</b> export a file or <b>you</b> turn on the optional AI features with your own key.',
+    updated: 'Last updated: 19 December 2026. Applies to The Key 2.0 and later, from GitHub, Google Play or any other source.',
+    sections: [
+      ['What we collect', `<p>Nothing. The Key has no accounts or sign-up, no analytics or telemetry, no crash-reporting service, no advertising or tracking SDKs, no third-party libraries in the app, and no servers run by the project.</p>
+<p>The maintainer cannot see your tasks, goals, habits, settings or keys, and has no way to.</p>`],
+      ['Where your data lives', `<ul>
+<li>Tasks, goals, habits, reviews and settings are stored as JSON in the app’s private storage on your device, with rotating local backups.</li>
+<li><b>Export</b> writes a file to a place you choose. What happens to that file afterwards is up to you and the service you put it in. <b>Import</b> reads a file you choose.</li>
+<li>Uninstalling the app or clearing its data deletes everything, including any AI keys.</li>
+<li>Android’s own device backup may include app data (never your AI keys), depending on your phone’s settings. That is handled by your device and your Google or manufacturer account, not by The Key.</li>
+</ul>`],
+      ['Permissions', `<table>
+<thead><tr><th scope="col">Permission</th><th scope="col">Why</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td>Notifications (Android 13+)</td><td>Reminders and the evening “plan tomorrow” nudge</td><td>Asked only when you turn reminders on</td></tr>
+<tr><td>Run at startup</td><td>Re-schedule your reminders after a reboot, a time change or an update</td><td>Automatically, no data involved</td></tr>
+<tr><td>Vibrate</td><td>Two short pulses when a focus timer ends</td><td>Only during a focus session</td></tr>
+<tr><td>Internet</td><td>Only for the AI provider you configure</td><td>Only when AI is on and you start an AI action</td></tr>
+</tbody></table>
+<p>The Key does not use your location, contacts, camera, microphone, photos, files (except a file you pick for export or import), accounts or advertising ID.</p>`],
+      ['Optional AI features', `<p>AI is <b>off by default</b>. If you turn it on:</p>
+<ul>
+<li><b>You choose the provider</b>: OpenAI, Anthropic, Google, OpenRouter, Groq, Mistral, DeepSeek, xAI, Together, Perplexity, a local Ollama or LM Studio server, or any OpenAI-compatible address.</li>
+<li><b>Your API key is stored only on your device.</b> It is never included in exports, never logged and never sent anywhere except to that provider.</li>
+<li><b>Requests go directly from your phone to the provider.</b> There is no proxy and no server in between.</li>
+<li><b>Only what the action needs is sent.</b> “Make this task S.M.A.R.T.” sends that task; “sort my tasks by …” sends the tasks being sorted; chat sends your message and the tasks needed to answer it. Your full database is not uploaded. <i>Share less with AI</i> in the settings limits this to titles.</li>
+<li><b>Encryption in transit.</b> The built-in cloud providers are reached over HTTPS. A plain <code>http://</code> address that you type yourself, such as a local server on your own network, is not encrypted.</li>
+<li><b>The AI cannot change anything by itself.</b> Changes proposed in the chat are applied only if you approve them; one-tap helpers apply when you tap them and offer Undo.</li>
+<li><b>What the provider does with the data</b> is governed by their privacy policy and your agreement with them. If you want nothing to leave your network, use a local model.</li>
+</ul>`],
+      ['Where you got the app', `<ul>
+<li><b>GitHub Releases or Obtainium:</b> GitHub counts downloads and keeps standard server logs under GitHub’s privacy statement.</li>
+<li><b>Google Play:</b> Google handles the install and updates under Google’s privacy policy. If you allowed it on your phone, Android also sends crash and “app not responding” diagnostics to Google; the maintainer then sees only aggregated statistics and stack traces, never your tasks or goals. The app contains no Google or Firebase library.</li>
+<li><b>This website</b> sets no cookies and loads nothing from other servers. Only your theme choice is saved, in your own browser. GitHub Pages, which hosts it, may keep standard server logs.</li>
+</ul>`],
+      ['Children', '<p>The Key is a general-audience productivity tool. It collects no data from anyone, including children.</p>'],
+      ['Changes and contact', `<p>Changes to this policy are made in public, in <a href="https://github.com/theomgdev/The_Key/blob/master/PRIVACY.md">PRIVACY.md</a>, and listed in the <a href="https://github.com/theomgdev/The_Key/blob/master/CHANGELOG.md">changelog</a>.</p>
+<p>Questions: open a thread in <a href="https://github.com/theomgdev/The_Key/discussions/categories/q-a">Discussions → Q&amp;A</a>. Security or privacy problems: report them privately as described in <a href="https://github.com/theomgdev/The_Key/blob/master/SECURITY.md">SECURITY.md</a>.</p>`],
+    ],
+  },
   ui: {
     skip: 'Skip to content',
     nav: [['#method', 'Method'], ['#science', 'Science'], ['#features', 'Features'], ['#ai', 'AI'], ['#builder', 'Goal builder'], ['#faq', 'FAQ']],
@@ -201,7 +247,7 @@ export default {
   footer: {
     tagline: 'Unlock the life you’re aiming for.',
     cols: [
-      ['App', [['https://github.com/theomgdev/The_Key/releases/latest', 'Download APK'], ['https://github.com/theomgdev/The_Key', 'Source code'], ['https://github.com/theomgdev/The_Key/releases', 'Release notes'], ['@builder', 'Goal builder']]],
+      ['App', [['https://github.com/theomgdev/The_Key/releases/latest', 'Download APK'], ['https://github.com/theomgdev/The_Key', 'Source code'], ['https://github.com/theomgdev/The_Key/releases', 'Release notes'], ['@builder', 'Goal builder'], ['@privacy', 'Privacy policy']]],
       ['Community', [['https://github.com/theomgdev/The_Key/discussions', 'Discussions'], ['https://github.com/theomgdev/The_Key/wiki', 'Wiki'], ['https://github.com/theomgdev/The_Key/issues', 'Report a bug']]],
     ],
     small: 'Independent open-source project. Not affiliated with Jim Rohn or his estate. Android is a trademark of Google LLC.',

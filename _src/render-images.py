@@ -57,6 +57,30 @@ def og(lang):
 '''
 
 
+def feature(lang):
+    """Google Play feature graphic, 1024x500. Text stays clear of the edges, where Play may crop."""
+    if lang == 'tr':
+        l1, l2 = 'Hedeflediğin hayatın', 'anahtarı.'
+        sub = 'Önce hedefler, sonra her gün tek bir Anahtar görev.'
+    else:
+        l1, l2 = 'Unlock the life', 'you’re aiming for.'
+        sub = 'Goals first, then one Key task a day.'
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
+<defs><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{BRASS}" stop-opacity=".24"/><stop offset="1" stop-color="{BRASS}" stop-opacity="0"/></radialGradient></defs>
+<rect width="1024" height="500" fill="{INK}"/>
+<circle cx="820" cy="250" r="360" fill="url(#g)"/>
+<g transform="translate(850 262) rotate(-6) scale(15) translate(-12 -12)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="7.6" cy="12" r="3.6" stroke="{LINE}" stroke-width=".55"/><path d="M11.2 12H19.6" stroke="{LINE}" stroke-width=".55"/>
+<path d="M14.6 12l1.5 2.6 3.1-2.6" stroke="{BRASS}" stroke-width=".65"/></g>
+<g transform="translate(80 82) scale(2.4)"><rect width="24" height="24" rx="5.5" fill="#161B22" stroke="{LINE}" stroke-width=".4"/>{KEY}</g>
+<text x="154" y="123" font-family="{SANS}" font-size="30" font-weight="750" fill="{IVORY}" letter-spacing="-0.6">The Key</text>
+<text x="78" y="250" font-family="{SANS}" font-size="64" font-weight="800" fill="{IVORY}" letter-spacing="-2.4">{l1}</text>
+<text x="80" y="325" font-family="{SANS}" font-style="italic" font-size="66" font-weight="400" fill="{BRASS}" letter-spacing="-1.1">{l2}</text>
+<text x="82" y="395" font-family="{SANS}" font-size="25" font-weight="500" fill="{MUTED}">{escape(sub)}</text>
+</svg>
+'''
+
+
 def write(name, svg):
     (ROOT / name).write_text(svg, encoding='utf-8')
     print('wrote', name)
@@ -78,3 +102,9 @@ if __name__ == '__main__':
     png('icon-192.png', icon(rx=5.5), 192)
     png('icon-512.png', icon(rx=5.5), 512)
     png('icon-maskable-512.png', icon(rx=0, scale=0.72), 512)
+    # Google Play: a full square icon (Play rounds the corners itself) and the feature graphic.
+    png('play-icon-512.png', icon(rx=0), 512)
+    for lang, base in (('en', 'feature-graphic'), ('tr', 'feature-graphic-tr')):
+        s = feature(lang)
+        write(base + '.svg', s)
+        png(base + '.png', s, 1024, 500)
