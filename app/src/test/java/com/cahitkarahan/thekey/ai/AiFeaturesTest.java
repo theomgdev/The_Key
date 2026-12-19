@@ -291,4 +291,18 @@ public class AiFeaturesTest {
         for (String l : full.split("\n")) if (l.startsWith("- ")) lines++;
         assertTrue(lines <= AiFeatures.MAX_SNAPSHOT);
     }
+
+    @Test public void cutNeverSplitsAnEmoji() {
+        String s = "Run 5k \uD83C\uDFC3\uD83C\uDFC3 every day";       // two runner emoji (surrogate pairs)
+        for (int max = 2; max < s.length(); max++) {
+            String c = AiFeatures.cut(s, max);
+            assertTrue(c.length() <= max);
+            for (int i = 0; i < c.length(); i++) {
+                char ch = c.charAt(i);
+                if (Character.isHighSurrogate(ch)) assertTrue(c, i + 1 < c.length() && Character.isLowSurrogate(c.charAt(i + 1)));
+                if (Character.isLowSurrogate(ch)) assertTrue(c, i > 0 && Character.isHighSurrogate(c.charAt(i - 1)));
+            }
+        }
+        assertEquals(s, AiFeatures.cut(s, s.length()));
+    }
 }

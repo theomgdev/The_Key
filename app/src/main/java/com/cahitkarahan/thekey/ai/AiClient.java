@@ -21,6 +21,7 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import javax.net.ssl.SSLException;
 
@@ -119,7 +120,7 @@ public final class AiClient {
             String type = conn.getContentType();
             if (sse && type != null && type.contains("event-stream")) return readSse(proto, conn, stream, cancel, key);
             // Non-stream answer (also when a server ignored "stream": true).
-            String text = fullText(proto, new JSONObject(readAll(conn.getInputStream())), key);
+            String text = fullText(proto, new JSONObject(readAll(in(conn))), key);
             if (sse && text.length() > 0) stream.onDelta(text);
             return text;
         } catch (IOException e) {
@@ -202,14 +203,15 @@ public final class AiClient {
 
     private static String readSse(String proto, HttpURLConnection conn, AiStream stream,
                                   AiCancel cancel, String key) throws IOException, AiException {
-        BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+        BufferedReader in = new BufferedReader(new InputStreamReader(in(conn), "UTF-8"));
         StringBuilder full = new StringBuilder(), data = new StringBuilder();
+        boolean[] ended = {false};
         String line;
         while (true) {
             if (cancel != null && cancel.cancelled) throw cancelled();
             line = in.readLine();
             if (line == null || line.length() == 0) {           // end of one event
-                if (data.length() > 0 && event(proto, data.toString(), full, stream, key)) break;
+                if (data.length() > 0 && event(proto, data.toString(), full, stream, key, ended)) { ended[0] = true; break; }
                 data.setLength(0);
                 if (line == null) break;
             } else if (line.startsWith("data:")) {
@@ -218,12 +220,17 @@ public final class AiClient {
             } // "event:", "id:", ": comment" lines: the JSON "type" field is enough
         }
         if (cancel != null && cancel.cancelled) throw cancelled();
+        // The connection closed before the provider said it was done: show what came, but say it is incomplete.
+        if (!ended[0]) throw new AiException(AiException.CUT_OFF, AiException.headline(AiException.CUT_OFF), null);
         return full.toString();
     }
 
-    /** Handles one SSE data payload. Returns true when the stream is finished. */
+    /**
+     * Handles one SSE data payload. Returns true when the stream is finished; sets ended[0]
+     * once the provider has said the answer is complete (a finish reason), even if more follows.
+     */
     private static boolean event(String proto, String data, StringBuilder full, AiStream stream,
-                                 String key) throws AiException {
+                                 String key, boolean[] ended) throws AiException {
         data = data.trim();
         if ("[DONE]".equals(data)) return true;
         JSONObject o;
@@ -234,13 +241,18 @@ public final class AiClient {
         if (AiProvider.ANTHROPIC.equals(proto)) {
             if ("message_stop".equals(type)) return true;
             JSONObject d = o.optJSONObject("delta");
+            if ("message_delta".equals(type) && d != null && str(d, "stop_reason") != null) ended[0] = true;
             if ("content_block_delta".equals(type) && d != null && "text_delta".equals(d.optString("type")))
                 sb.append(d.optString("text"));
         } else if (AiProvider.GEMINI.equals(proto)) {
             geminiText(o, sb);
+            JSONArray cs = o.optJSONArray("candidates");
+            JSONObject c0 = cs == null ? null : cs.optJSONObject(0);
+            if (c0 != null && str(c0, "finishReason") != null) ended[0] = true;
         } else {
             JSONArray ch = o.optJSONArray("choices");
             JSONObject c0 = ch == null ? null : ch.optJSONObject(0);
+            if (c0 != null && str(c0, "finish_reason") != null) ended[0] = true;
             JSONObject d = c0 == null ? null : c0.optJSONObject("delta");
             String t = d == null ? null : str(d, "content");
             if (t != null) sb.append(t);
@@ -300,7 +312,7 @@ public final class AiClient {
                 HttpURLConnection conn = send(c, url, "GET", null, h, null, key);
                 JSONObject r;
                 try {
-                    r = new JSONObject(readAll(conn.getInputStream()));
+                    r = new JSONObject(readAll(in(conn)));
                 } finally {
                     close(conn, null);
                 }
@@ -466,19 +478,57 @@ public final class AiClient {
             }
             if (code >= 200 && code < 300) return conn;
             String err = null;
-            try { err = readAll(conn.getErrorStream()); } catch (IOException ignored) { }
+            try { InputStream es = conn.getErrorStream(); err = readAll(es == null ? null : new Limited(es, 64 * 1024)); }
+            catch (IOException ignored) { }
             throw AiException.http(code, scrub(errorMessage(err), key));
         } catch (MalformedURLException e) {
-            throw new AiException(AiException.NETWORK, "Invalid address", null);
+            throw badUrl();
         } catch (IOException e) {
             close(conn, cancel);
             throw net(e, cancel);
         } catch (AiException e) {
             close(conn, cancel);
             throw e;
-        } catch (RuntimeException e) {                  // e.g. malformed URL host
+        } catch (RuntimeException e) {                  // e.g. malformed URL host, ftp:// (not HTTP)
             close(conn, cancel);
-            throw new AiException(AiException.NETWORK, "Invalid address", null);
+            throw badUrl();
+        }
+    }
+
+    private static AiException badUrl() {
+        return new AiException(AiException.BAD_URL, AiException.headline(AiException.BAD_URL), null);
+    }
+
+    /** Biggest answer read: far above any real reply or model list, low enough to never run out of memory. */
+    static final int MAX_BYTES = 8 * 1024 * 1024;
+
+    private static InputStream in(HttpURLConnection conn) throws IOException {
+        return new Limited(conn.getInputStream(), MAX_BYTES);
+    }
+
+    /** Thrown by {@link Limited} when a server sends more than we are willing to read. */
+    private static final class TooBig extends IOException {
+        private static final long serialVersionUID = 1L;
+    }
+
+    /** Stops a runaway or hostile server from filling the memory: fails after max bytes. */
+    private static final class Limited extends java.io.FilterInputStream {
+        private long left;
+
+        Limited(InputStream in, long max) { super(in); left = max; }
+
+        @Override public int read() throws IOException {
+            if (left <= 0) throw new TooBig();
+            int b = super.read();
+            if (b >= 0) left--;
+            return b;
+        }
+
+        @Override public int read(byte[] b, int off, int len) throws IOException {
+            if (left <= 0) throw new TooBig();
+            int n = super.read(b, off, (int) Math.min(len, left));
+            if (n > 0) left -= n;
+            return n;
         }
     }
 
@@ -529,6 +579,7 @@ public final class AiClient {
 
     private static AiException net(IOException e, AiCancel cancel) {
         if (cancel != null && cancel.cancelled) return cancelled();
+        if (e instanceof TooBig) return new AiException(AiException.BAD_RESPONSE, AiException.headline(AiException.BAD_RESPONSE), "answer too large");
         if (e instanceof SocketTimeoutException) return new AiException(AiException.TIMEOUT, AiException.headline(AiException.TIMEOUT), null);
         String why = e instanceof UnknownHostException ? "server not found"
                 : e instanceof ConnectException ? "could not reach the server"
@@ -571,7 +622,46 @@ public final class AiClient {
         }
         b = b.trim();
         while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
+        // People paste the full endpoint from a provider's docs; the paths are added here.
+        String l = b.toLowerCase(Locale.ROOT);
+        for (String tail : TAILS)
+            if (l.endsWith(tail)) { b = b.substring(0, b.length() - tail.length()); break; }
         return b;
+    }
+
+    private static final String[] TAILS = {"/chat/completions", "/messages", "/models"};
+
+    /**
+     * What is wrong with a typed server address: 0 fine (or empty: the preset's is used),
+     * {@link #URL_INVALID} not an http(s) address, {@link #URL_CLEARTEXT} plain http to a
+     * machine outside the local network, so the key and the data would cross the internet unencrypted.
+     */
+    public static int urlProblem(String url) {
+        if (url == null || url.trim().length() == 0) return 0;
+        String u = url.trim().toLowerCase(Locale.ROOT);
+        boolean http = u.startsWith("http://");
+        if (!http && !u.startsWith("https://")) return URL_INVALID;
+        String host = u.substring(http ? 7 : 8);
+        int end = 0;
+        if (host.startsWith("[")) end = host.indexOf(']') + 1;
+        else while (end < host.length() && ":/?#".indexOf(host.charAt(end)) < 0) end++;
+        host = host.substring(0, Math.max(0, end));
+        if (host.length() == 0 || host.indexOf(' ') >= 0 || host.indexOf('@') >= 0) return URL_INVALID;
+        return http && !local(host) ? URL_CLEARTEXT : 0;
+    }
+
+    public static final int URL_INVALID = 1, URL_CLEARTEXT = 2;
+
+    /** localhost, the emulator's host alias, private IPv4 ranges, link-local and mDNS names. */
+    static boolean local(String h) {
+        if (h.equals("localhost") || h.endsWith(".local") || h.endsWith(".lan") || h.equals("[::1]")
+                || h.startsWith("[fe80:") || h.startsWith("[fd") || h.startsWith("[fc")) return true;
+        String[] p = h.split("\\.");
+        if (p.length != 4) return false;
+        int[] n = new int[4];
+        try { for (int i = 0; i < 4; i++) n[i] = Integer.parseInt(p[i]); } catch (NumberFormatException e) { return false; }
+        return n[0] == 127 || n[0] == 10 || (n[0] == 192 && n[1] == 168) || (n[0] == 172 && n[1] >= 16 && n[1] <= 31)
+                || (n[0] == 169 && n[1] == 254) || (n[0] == 100 && n[1] >= 64 && n[1] <= 127);
     }
 
     private static String model(AiConfig c) {

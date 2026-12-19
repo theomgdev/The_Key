@@ -765,7 +765,9 @@ public final class AiFeatures {
     static String cut(String s, int max) {
         if (s == null) return "";
         if (s.length() <= max) return s;
-        return s.substring(0, Math.max(1, max - 1)).trim() + "\u2026";
+        int end = Math.max(1, max - 1);
+        if (Character.isHighSurrogate(s.charAt(end - 1))) end--;   // never split an emoji in half
+        return s.substring(0, end).trim() + "\u2026";
     }
 
     private static int indexOf(String[] arr, String v) {

@@ -502,6 +502,113 @@ public class AiClientTest {
         assertEquals(0.4, AiConfig.fromJson(new JSONObject()).temperature, 1e-9);
     }
 
+    // ---------------------------------------------------------------- robustness
+
+    @Test public void streamClosedEarlyIsCutOffButKeepsWhatCame() throws Exception {
+        contentType = "text/event-stream";
+        chunks = new String[]{sse("{\"choices\":[{\"delta\":{\"content\":\"Half an ans\"}}]}")};
+        Collect col = new Collect();
+        try {
+            AiClient.chat(cfg("groq", null, root + "/v1", "k", "m"), conv(), false, col, null);
+            fail();
+        } catch (AiException e) {
+            assertEquals(AiException.CUT_OFF, e.httpCode);
+        }
+        assertEquals(Arrays.asList("Half an ans"), col.got);
+    }
+
+    @Test public void finishReasonWithoutDoneIsComplete() throws Exception {
+        contentType = "text/event-stream";
+        chunks = new String[]{sse("{\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":null}]}"),
+                sse("{\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}")};
+        assertEquals("ok", AiClient.chat(cfg("custom", null, root + "/v1", "", "m"), conv(), false, new Collect(), null));
+    }
+
+    @Test public void anthropicStreamWithoutStopIsCutOff() throws Exception {
+        contentType = "text/event-stream";
+        chunks = new String[]{"event: content_block_delta\n" + sse("{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"a\"}}")};
+        try {
+            AiClient.chat(cfg("anthropic", null, root, "k", "c"), conv(), false, new Collect(), null);
+            fail();
+        } catch (AiException e) { assertEquals(AiException.CUT_OFF, e.httpCode); }
+        // stop_reason in message_delta counts as the end even if message_stop is lost
+        chunks = new String[]{"event: content_block_delta\n" + sse("{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"a\"}}"),
+                "event: message_delta\n" + sse("{\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"}}")};
+        assertEquals("a", AiClient.chat(cfg("anthropic", null, root, "k", "c"), conv(), false, new Collect(), null));
+    }
+
+    @Test public void hugeAnswerFailsCleanly() throws Exception {
+        StringBuilder mb = new StringBuilder();
+        for (int i = 0; i < 1024 * 64; i++) mb.append("xxxxxxxxxxxxxxxx");   // 1 MiB
+        String[] cs = new String[10];
+        cs[0] = "{\"choices\":[{\"message\":{\"content\":\"";
+        for (int i = 1; i < cs.length; i++) cs[i] = mb.toString();
+        chunks = cs;
+        try {
+            AiClient.chat(cfg("custom", null, root + "/v1", "", "m"), conv(), false, null, null);
+            fail();
+        } catch (AiException e) {
+            assertEquals(AiException.BAD_RESPONSE, e.httpCode);
+        }
+        contentType = "text/event-stream";                                   // one endless line
+        try {
+            AiClient.chat(cfg("custom", null, root + "/v1", "", "m"), conv(), false, new Collect(), null);
+            fail();
+        } catch (AiException e) {
+            assertEquals(AiException.BAD_RESPONSE, e.httpCode);
+        }
+    }
+
+    @Test public void badAddressesAreNotNetworkErrors() {
+        String[] bad = {"localhost:11434/v1", "ftp://example.com/v1", "http://exa mple.com/v1", "https://"};
+        for (String b : bad) {
+            try {
+                AiClient.chat(cfg("custom", null, b, "", "m"), conv(), false, null, null);
+                fail(b);
+            } catch (AiException e) {
+                assertTrue(b + " -> " + e.httpCode, e.httpCode == AiException.BAD_URL || e.httpCode == AiException.NETWORK);
+            }
+        }
+        try {
+            AiClient.chat(cfg("custom", null, "localhost:11434/v1", "", "m"), conv(), false, null, null);
+            fail();
+        } catch (AiException e) {
+            assertEquals(AiException.BAD_URL, e.httpCode);
+            assertEquals("Invalid server address", e.getMessage());
+        }
+    }
+
+    @Test public void pastedFullEndpointStillWorks() throws Exception {
+        chunks = new String[]{"{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}"};
+        AiClient.chat(cfg("custom", null, root + "/v1/chat/completions/", "", "m"), conv(), false, null, null);
+        assertEquals("/v1/chat/completions", lastPath);
+        chunks = new String[]{"{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]}"};
+        AiClient.chat(cfg("anthropic", null, root + "/v1/Messages", "k", "c"), conv(), false, null, null);
+        assertEquals("/v1/messages", lastPath);
+        assertEquals(root + "/v1", AiClient.base(cfg("custom", null, " " + root + "/v1/models// ", "", "m")));
+    }
+
+    @Test public void urlProblem() {
+        assertEquals(0, AiClient.urlProblem(""));
+        assertEquals(0, AiClient.urlProblem(null));
+        assertEquals(0, AiClient.urlProblem("https://api.example.com/v1"));
+        assertEquals(0, AiClient.urlProblem("HTTPS://API.example.com"));
+        assertEquals(0, AiClient.urlProblem("http://localhost:11434/v1"));
+        assertEquals(0, AiClient.urlProblem("http://192.168.1.20:1234/v1"));
+        assertEquals(0, AiClient.urlProblem("http://10.0.2.2:11434/v1"));
+        assertEquals(0, AiClient.urlProblem("http://172.20.0.5/v1"));
+        assertEquals(0, AiClient.urlProblem("http://my-pc.local:11434/v1"));
+        assertEquals(0, AiClient.urlProblem("http://[::1]:8080/v1"));
+        assertEquals(AiClient.URL_CLEARTEXT, AiClient.urlProblem("http://api.example.com/v1"));
+        assertEquals(AiClient.URL_CLEARTEXT, AiClient.urlProblem("http://172.32.0.1/v1"));
+        assertEquals(AiClient.URL_CLEARTEXT, AiClient.urlProblem("http://8.8.8.8/v1"));
+        assertEquals(AiClient.URL_INVALID, AiClient.urlProblem("api.example.com/v1"));
+        assertEquals(AiClient.URL_INVALID, AiClient.urlProblem("localhost:11434"));
+        assertEquals(AiClient.URL_INVALID, AiClient.urlProblem("https://"));
+        assertEquals(AiClient.URL_INVALID, AiClient.urlProblem("https:///v1"));
+        assertEquals(AiClient.URL_INVALID, AiClient.urlProblem("http://user@evil.com/v1"));
+    }
+
     @Test public void catalog() {
         AiProvider[] all = AiProvider.all();
         assertEquals(13, all.length);
