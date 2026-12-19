@@ -65,7 +65,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     private final List<Sheet> sheets = new ArrayList<Sheet>();
     private int insetTop, insetBottom;
     private Configuration lastConfig;
-    private boolean saveQueued, restartPending, shown;
+    private boolean saveQueued, restartPending, shown, resumed;
     /** Rolls the pages over to the new day when midnight passes with the app open. */
     private final Runnable midnight = new Runnable() {
         @Override public void run() { Prefs.put(Prefs.LAST_OPEN, Dates.now()); newDay(); nextMidnight(); }
@@ -410,7 +410,7 @@ public final class MainActivity extends Activity implements Store.Listener {
      * has a time. A "no" stays a no; Settings then shows how to turn notifications on.
      */
     private void askToNotify() {
-        if (Build.VERSION.SDK_INT < 33 || !Prefs.remind() || Prefs.b("notifAsked", false) || Alarms.canNotify(this)
+        if (Build.VERSION.SDK_INT < 33 || !resumed || isFinishing() || !Prefs.remind() || Prefs.b("notifAsked", false) || Alarms.canNotify(this)
                 || !Alarms.wanted(st)) return;
         Prefs.put("notifAsked", true);
         SettingsScreen.askNotifications(this);
@@ -482,6 +482,7 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
         U.Anim.on = animationsOn(); // the system switch may have changed while we were away
         long last = Prefs.l(Prefs.LAST_OPEN, 0);
         Prefs.put(Prefs.LAST_OPEN, Dates.now());
@@ -536,7 +537,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     @TargetApi(17)
     private static int densityDpi17(Configuration c) { return c.densityDpi; }
 
-    @Override protected void onPause() { super.onPause(); page.removeCallbacks(midnight); App.save(this); Widget.update(this); }
+    @Override protected void onPause() { super.onPause(); resumed = false; page.removeCallbacks(midnight); App.save(this); Widget.update(this); }
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
