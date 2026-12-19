@@ -153,6 +153,13 @@ public final class MainActivity extends Activity implements Store.Listener {
         String[] icons = {Icons.SUN, Icons.MOUNTAIN, Icons.PLAN, Icons.COMPASS, Icons.REVIEW};
         int[] labels = {R.string.tab_today, R.string.tab_goals, R.string.tab_plan, R.string.tab_compass, R.string.tab_review};
         for (int i = 0; i < 5; i++) nav.addView(navItem(i, icons[i], getString(labels[i])), U.weight(1));
+        // With the keyboard up the page is lifted by the keyboard minus the bar's height, and the bar shrinks
+        // when it drops the system-bar padding: measure again once its new height is known.
+        nav.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (b - t != ob - ot) padPage();
+            }
+        });
 
         fabView = new ImageView(this);
         fabView.setImageDrawable(Icons.get(Icons.PLUS, T.onAccent, 2.4f));
