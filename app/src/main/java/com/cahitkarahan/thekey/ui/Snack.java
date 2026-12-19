@@ -43,7 +43,8 @@ public final class Snack {
             });
             bar.addView(b);
         }
-        int w = Math.min(host.getWidth() > 0 ? host.getWidth() - U.dp(24) : U.MP, U.dp(560));
+        int room = host.getWidth() - host.getPaddingLeft() - host.getPaddingRight();
+        int w = Math.min(room > 0 ? room - U.dp(24) : U.MP, U.dp(560));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, U.WC, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         lp.bottomMargin = bottomPx + U.dp(12);
         host.addView(bar, lp);
