@@ -173,7 +173,7 @@ public final class GoalScreen extends Screen {
 
         if (g.status == Item.OPEN && p >= 1) {
             // everything is done: invite the moment instead of marking it silently
-            c.addView(U.tv(U.s(R.string.g_all_done), T.SMALL, T.teal), U.lp(U.MP, U.WC, 0, 12, 0, 6));
+            c.addView(U.tv(U.s(g.target > 0 ? R.string.g_target_hit : R.string.g_all_done), T.SMALL, T.teal), U.lp(U.MP, U.WC, 0, 12, 0, 6));
             c.addView(U.button(U.s(R.string.g_mark_achieved), 0, new Runnable() { @Override public void run() { achieve(); } }),
                     U.lp(U.MP, U.WC));
         } else if (g.status == Item.OPEN && p >= 0.7) {
@@ -273,6 +273,11 @@ public final class GoalScreen extends Screen {
 
     private Runnable editGoal() { return new Runnable() { @Override public void run() { a.edit(g, null); } }; }
 
+    /** Who and WOOP live under the editor's "More": open it there, or the tapped field is not on screen. */
+    private Runnable editGoalAll() {
+        return new Runnable() { @Override public void run() { com.cahitkarahan.thekey.ui.Editor.open(a, g, null, null).expanded(); } };
+    }
+
     private static Typeface serifItalic() { return Typeface.create(Typeface.SERIF, Typeface.ITALIC); }
 
     /** Rohn: reasons come first. The why gets the most room on the page. */
@@ -309,7 +314,7 @@ public final class GoalScreen extends Screen {
             w.setTypeface(serifItalic());
             c.addView(w, U.lp(U.MP, U.WC, 0, 8, 0, 0));
         } else c.addView(prompt(U.s(R.string.g_who_prompt)), U.lp(U.MP, U.WC, 0, 8, 0, 0));
-        U.tap(c, 18, editGoal());
+        U.tap(c, 18, editGoalAll());
         col.addView(c, U.lp(U.MP, U.WC, 0, 10, 0, 0));
     }
 
@@ -355,7 +360,7 @@ public final class GoalScreen extends Screen {
                 c.addView(r, U.lp(U.MP, U.WC, 0, 12, 0, 0));
             }
         }
-        U.tap(c, 18, editGoal());
+        U.tap(c, 18, editGoalAll());
         col.addView(c, U.lp(U.MP, U.WC, 0, 10, 0, 0));
     }
 

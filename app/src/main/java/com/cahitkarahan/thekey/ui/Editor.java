@@ -101,6 +101,12 @@ public final class Editor {
 
     public static Editor open(MainActivity a, Item it, Item parent, String text) { return new Editor(a, it, parent, text); }
 
+    /** Shows every field at once, as "More" does. */
+    public Editor expanded() {
+        if (!more) { more = true; syncTitle(); rebuildFields(); }
+        return this;
+    }
+
     /** Opens the editor for a new goal (used by the Goals page and onboarding). */
     public static Editor newGoal(MainActivity a, int horizon, String area) { return newGoal(a, horizon, area, null); }
 
