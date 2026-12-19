@@ -8,10 +8,13 @@ plugins {
 // VERSION holds "major.minor". CI passes the build number (GitHub run number),
 // which becomes the patch part and feeds a monotonically increasing versionCode.
 val baseVersion = rootProject.file("VERSION").readText().trim()
-val buildNumber = (System.getenv("THEKEY_BUILD_NUMBER") ?: "0").toInt()
+val buildNumber = System.getenv("THEKEY_BUILD_NUMBER").orEmpty().trim().ifEmpty { "0" }.toIntOrNull()
+    ?: throw GradleException("THEKEY_BUILD_NUMBER must be a whole number")
 val appVersionName = "$baseVersion.$buildNumber"
-// Old Play Store builds used versionCode 1..3, so stay above them.
+// The 2023 Play Store builds used versionCode 1..3, so stay above them. The release
+// workflow also checks that every new build number is above the last tag's.
 val appVersionCode = 100 + buildNumber
+check(buildNumber >= 0 && appVersionCode <= 2_100_000_000) { "versionCode $appVersionCode is out of range" }
 
 // ---- Release signing (from environment / CI secrets, never from the repo) ----
 val keystoreFile = System.getenv("THEKEY_KEYSTORE_FILE")?.let { file(it) }
@@ -84,6 +87,17 @@ android {
 
     packaging {
         resources.excludes += listOf("META-INF/**", "kotlin/**", "**.properties", "DebugProbesKt.bin")
+    }
+
+    // Google Play (App Bundle) delivery. Keep every language in the base APK: the in-app
+    // language switch (Settings → Language) needs the Turkish strings even when the
+    // phone is set to English, and language splits would only install the device's.
+    // Density splits stay on (they only drop launcher/notification icons for other
+    // screens); there is no native code, so the ABI split never produces anything.
+    bundle {
+        language { enableSplit = false }
+        density { enableSplit = true }
+        abi { enableSplit = true }
     }
 
     dependenciesInfo {
