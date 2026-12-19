@@ -72,6 +72,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Prefs.init(this);
+        setIntent(safe(getIntent()));
         if (BuildConfig.DEBUG && debugPrefs(getIntent())) return;
         T.apply(this, Prefs.theme(), Prefs.b(Prefs.MATERIAL_YOU, false));
         U.init(this);
@@ -95,9 +96,9 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
         else if (getIntent().getBooleanExtra("settings", false)) { getIntent().removeExtra("settings"); push(new SettingsScreen()); }
         if (BuildConfig.DEBUG) debugScreen(getIntent());
-        // After process death the system hands back the original intent: a share or a notification
-        // tap was already handled then, so only a fresh start acts on it.
-        if (b == null) handleIntent(getIntent());
+        // After process death, and when reopened from Recents, the system hands back the original
+        // intent: a share or a notification tap was already handled then, so only a fresh start acts on it.
+        if (b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) handleIntent(getIntent());
         Alarms.schedule(this);
         if (Build.VERSION.SDK_INT >= 33) registerBack();
     }
@@ -423,7 +424,12 @@ public final class MainActivity extends Activity implements Store.Listener {
         SettingsScreen.onPermission(this, req, perms, results);
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIntent(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); i = safe(i); setIntent(i); handleIntent(i); }
+
+    /** Another app can start this exported activity with extras we cannot unpack; drop them instead of crashing. */
+    private static Intent safe(Intent i) {
+        try { if (i != null) i.hasExtra("item"); return i; } catch (Throwable t) { return new Intent(); }
+    }
 
     @Override protected void onResume() {
         super.onResume();
@@ -479,8 +485,11 @@ public final class MainActivity extends Activity implements Store.Listener {
     private void handleIntent(Intent i) {
         if (i == null) return;
         if (Intent.ACTION_SEND.equals(i.getAction())) {
-            String text = i.getStringExtra(Intent.EXTRA_TEXT);
-            if (text != null) Editor.open(this, null, null, text.trim());
+            // Some apps send styled text, and browsers put the page title in the subject and only the link in the text.
+            CharSequence cs = i.getCharSequenceExtra(Intent.EXTRA_TEXT), sub = i.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+            String text = cs == null ? "" : cs.toString().trim(), subject = sub == null ? "" : sub.toString().trim();
+            if (subject.length() > 0 && !text.contains(subject) && text.indexOf(' ') < 0) text = (subject + " " + text).trim();
+            if (text.length() > 0) Editor.open(this, null, null, text);
         } else if ("com.cahitkarahan.thekey.ADD".equals(i.getAction())) {
             edit(null, null);
         } else if ("com.cahitkarahan.thekey.PLAN".equals(i.getAction())) {
@@ -490,7 +499,8 @@ public final class MainActivity extends Activity implements Store.Listener {
             Coach.planTomorrow(this);
         } else if (i.hasExtra("item")) {
             Item it = st.get(i.getLongExtra("item", 0));
-            if (it != null) edit(it, null);
+            if (it != null && it.kind == Item.GOAL) openGoal(it);
+            else if (it != null) edit(it, null);
         }
         i.setAction(null);
         i.removeExtra("item");
