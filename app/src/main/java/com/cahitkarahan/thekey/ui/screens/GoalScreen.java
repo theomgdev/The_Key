@@ -39,7 +39,9 @@ import java.util.List;
 public final class GoalScreen extends Screen {
     private final long id;
     private Item g;
-    private boolean showDone, refocus;
+    private boolean showDone, refocus, reorder;
+    /** An upward chevron; kept here so the shared icon set stays untouched. */
+    private static final String UP = "M5 15L12 8L19 15";
     private String draft = "";
     private View ringView;
 
@@ -402,10 +404,21 @@ public final class GoalScreen extends Screen {
             @Override public void run() { a.edit(null, g); }
         }));
         if (g.status == Item.OPEN) addField(col);
+        if (open.size() < 2) reorder = false;
         if (!open.isEmpty()) {
             LinearLayout list = list();
-            for (Item c : open) list.addView(Rows.item(a, c, 0));
+            for (int k = 0; k < open.size(); k++) list.addView(reorder ? moveRow(open, k) : Rows.item(a, open.get(k), 0));
             col.addView(list, U.lp(U.MP, U.WC, 0, 8, 0, 0));
+            // the first open step is the goal's "next step" everywhere, so its order is the person's to choose
+            if (open.size() >= 2 && g.status == Item.OPEN) {
+                TextView m = U.tv(U.s(reorder ? R.string.g_reorder_done : R.string.g_reorder), T.SMALL, T.accent);
+                m.setTypeface(U.medium);
+                m.setMinHeight(U.dp(44));
+                m.setGravity(Gravity.CENTER_VERTICAL);
+                U.pad(m, 8, 0, 8, 0);
+                U.tap(m, 10, new Runnable() { @Override public void run() { reorder = !reorder; refresh(); } });
+                col.addView(m);
+            }
         } else if (g.status == Item.OPEN) {
             TextView tip = U.tv(U.s(done.isEmpty() ? R.string.g_first_step_tip : R.string.g_next_step_tip), T.SMALL, T.muted);
             U.pad(tip, 6, 10, 6, 0);
@@ -477,6 +490,35 @@ public final class GoalScreen extends Screen {
         if (refocus) { refocus = false; U.showKeyboard(e); }
         bar.addView(U.iconBtn(Icons.PLUS, T.accent, U.s(R.string.g_add_step), add));
         col.addView(bar, U.lp(U.MP, U.WC, 0, 4, 0, 0));
+    }
+
+    /** A step row with up and down buttons, shown while reordering. */
+    private View moveRow(final List<Item> open, final int k) {
+        Item c = open.get(k);
+        LinearLayout r = U.h();
+        r.addView(Rows.item(a, c, Rows.COMPACT), U.weight(1));
+        View up = U.iconBtn(UP, T.text, U.s(R.string.g_move_up) + ": " + c.title, new Runnable() {
+            @Override public void run() { move(open, k, k - 1); }
+        });
+        View down = U.iconBtn(Icons.DOWN, T.text, U.s(R.string.g_move_down) + ": " + c.title, new Runnable() {
+            @Override public void run() { move(open, k, k + 1); }
+        });
+        if (k == 0) up.setVisibility(View.INVISIBLE);
+        if (k == open.size() - 1) down.setVisibility(View.INVISIBLE);
+        r.addView(up);
+        r.addView(down);
+        return r;
+    }
+
+    /** Moves one open step; the open steps get fresh, distinct orders (imported ones may share one). */
+    private void move(List<Item> open, int from, int to) {
+        if (to < 0 || to >= open.size()) return;
+        List<Item> l = new ArrayList<Item>(open);
+        l.add(to, l.remove(from));
+        double base = Double.MAX_VALUE;
+        for (Item c : l) base = Math.min(base, c.order);
+        for (int k = 0; k < l.size(); k++) { l.get(k).order = base + k * 0.001; st.touch(l.get(k)); }
+        st.changed();
     }
 
     private void subGoals(LinearLayout col) {
