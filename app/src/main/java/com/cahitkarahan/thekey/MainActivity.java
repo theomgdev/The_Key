@@ -65,7 +65,11 @@ public final class MainActivity extends Activity implements Store.Listener {
     private final List<Sheet> sheets = new ArrayList<Sheet>();
     private int insetTop, insetBottom;
     private Configuration lastConfig;
-    private boolean saveQueued;
+    private boolean saveQueued, restartPending;
+    /** Rolls the pages over to the new day when midnight passes with the app open. */
+    private final Runnable midnight = new Runnable() {
+        @Override public void run() { Prefs.put(Prefs.LAST_OPEN, Dates.now()); newDay(); nextMidnight(); }
+    };
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(App.localized(base)); }
 
@@ -94,7 +98,10 @@ public final class MainActivity extends Activity implements Store.Listener {
         int start = b != null ? b.getInt("tab", 0) : getIntent().getIntExtra("tab", 0);
         showTab(start >= 0 && start < tabs.length ? start : 0);
         if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
-        else if (getIntent().getBooleanExtra("settings", false)) { getIntent().removeExtra("settings"); push(new SettingsScreen()); }
+        else if (b != null ? b.getBoolean("settings") : getIntent().getBooleanExtra("settings", false)) {
+            getIntent().removeExtra("settings");
+            push(new SettingsScreen());
+        }
         if (BuildConfig.DEBUG) debugScreen(getIntent());
         // After process death, and when reopened from Recents, the system hands back the original
         // intent: a share or a notification tap was already handled then, so only a fresh start acts on it.
@@ -321,7 +328,11 @@ public final class MainActivity extends Activity implements Store.Listener {
         sheets.add(s);
         final Sheet.OnClose prev = s.onClose;
         s.onClose = new Sheet.OnClose() {
-            @Override public void closed() { sheets.remove(s); if (prev != null) prev.closed(); }
+            @Override public void closed() {
+                sheets.remove(s);
+                if (prev != null) prev.closed();
+                if (restartPending && sheets.isEmpty()) { restartPending = false; recreate(); }
+            }
         };
         return s;
     }
@@ -433,13 +444,22 @@ public final class MainActivity extends Activity implements Store.Listener {
 
     @Override protected void onResume() {
         super.onResume();
+        U.Anim.on = animationsOn(); // the system switch may have changed while we were away
         long last = Prefs.l(Prefs.LAST_OPEN, 0);
         Prefs.put(Prefs.LAST_OPEN, Dates.now());
-        if (last != 0 && Dates.startOfDay(last) != Dates.today()) {
-            if (Prefs.fade()) st.applyFading(Prefs.fadeDays(), Prefs.vanish());
-            st.tidyKeys();
-            refresh(current());
-        }
+        if (last != 0 && Dates.startOfDay(last) != Dates.today()) newDay();
+        nextMidnight();
+    }
+
+    private void newDay() {
+        if (Prefs.fade()) st.applyFading(Prefs.fadeDays(), Prefs.vanish());
+        st.tidyKeys();
+        refresh(current());
+    }
+
+    private void nextMidnight() {
+        page.removeCallbacks(midnight);
+        page.postDelayed(midnight, Dates.addDays(Dates.today(), 1) - Dates.now() + 1000);
     }
 
     /**
@@ -460,7 +480,9 @@ public final class MainActivity extends Activity implements Store.Listener {
                 || (Prefs.s(Prefs.LANG, "").length() == 0 && old.locale != null && !old.locale.equals(c.locale));
         if (looks) {
             App.save(this);
-            restart(tab, current() instanceof SettingsScreen);
+            // An open sheet may be the editor with typed text: rebuild once it closes, not under the user's fingers.
+            // recreate() keeps the task (a fresh start from the background may be refused) and saves the tab.
+            if (sheets.isEmpty()) recreate(); else restartPending = true;
             return;
         }
         if (old.orientation != c.orientation || old.screenWidthDp != c.screenWidthDp || old.screenHeightDp != c.screenHeightDp) {
@@ -476,9 +498,13 @@ public final class MainActivity extends Activity implements Store.Listener {
     @TargetApi(17)
     private static int densityDpi17(Configuration c) { return c.densityDpi; }
 
-    @Override protected void onPause() { super.onPause(); App.save(this); Widget.update(this); }
+    @Override protected void onPause() { super.onPause(); page.removeCallbacks(midnight); App.save(this); Widget.update(this); }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putInt("tab", tab); }
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("tab", tab);
+        out.putBoolean("settings", current() instanceof SettingsScreen);
+    }
 
     @Override protected void onDestroy() { if (st != null) st.unlisten(this); super.onDestroy(); }
 
