@@ -1,5 +1,6 @@
 package com.cahitkarahan.thekey.ui;
 
+import android.annotation.TargetApi;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Matrix;
@@ -8,6 +9,7 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 
 /**
  * Tiny stroked icon set drawn from SVG-like path strings on a 24x24 grid.
@@ -68,6 +70,18 @@ public final class Icons {
 
     public static Drawable get(String path, int color) { return new Icon(path, color, 2f); }
 
+    /** Arrows that point "forward" or "back" flip in right-to-left layouts, like the rest of the page. */
+    static boolean flips(String d) {
+        return (BACK.equals(d) || NEXT.equals(d) || UNDO.equals(d) || SEND.equals(d)) && rtl();
+    }
+
+    private static boolean rtl() { return Build.VERSION.SDK_INT >= 17 && U.ctx != null && rtl17(); }
+
+    @TargetApi(17)
+    private static boolean rtl17() {
+        return U.ctx.getResources().getConfiguration().getLayoutDirection() == android.view.View.LAYOUT_DIRECTION_RTL;
+    }
+
     public static Drawable get(String path, int color, float stroke) { return new Icon(path, color, stroke); }
 
     /** Filled variant (used for small solid marks like the brand key in the header). */
@@ -124,11 +138,13 @@ public final class Icons {
         final Path src, path = new Path();
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         final float stroke;
+        final boolean flip;
         final Matrix m = new Matrix();
 
         Icon(String d, int color, float stroke) {
             src = parse(d);
             this.stroke = stroke;
+            flip = flips(d);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
@@ -140,6 +156,7 @@ public final class Icons {
             m.reset();
             m.setScale(s, s);
             m.postTranslate(b.left + (b.width() - 24 * s) / 2f, b.top + (b.height() - 24 * s) / 2f);
+            if (flip) m.postScale(-1, 1, b.exactCenterX(), b.exactCenterY());
             src.transform(m, path);
             paint.setStrokeWidth(stroke * s);
         }
