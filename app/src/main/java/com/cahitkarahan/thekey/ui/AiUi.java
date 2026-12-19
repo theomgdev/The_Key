@@ -218,7 +218,15 @@ public final class AiUi {
     }
 
     /** AI settings in a sheet (used from error lines and the chat header). */
-    public static void settingsSheet(MainActivity a) { a.sheet().add(settingsSection(a)); }
+    public static void settingsSheet(final MainActivity a) {
+        Sheet s = a.sheet();
+        s.add(settingsSection(a));
+        // The page below may show the provider or model, or need AI that was just turned off.
+        final Sheet.OnClose prev = s.onClose;
+        s.onClose = new Sheet.OnClose() {
+            @Override public void closed() { if (prev != null) prev.closed(); a.refresh(a.current()); }
+        };
+    }
 
     // ------------------------------------------------------------------ small views
 
