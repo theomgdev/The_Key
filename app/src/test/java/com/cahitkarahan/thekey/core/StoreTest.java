@@ -1218,4 +1218,24 @@ public class StoreTest extends ClockTestBase {
         assertEquals(0, Store.check(o));
         assertEquals("", Store.read(new java.io.ByteArrayInputStream(new byte[0])));
     }
+
+    @Test
+    public void tonightsPlannedKeyBeatsAHabitKey() throws Exception {
+        // a habit made with "gym every monday 7am" keeps a time-of-day due next Monday
+        Item h = add(Item.HABIT, "gym");
+        h.repeat = "w:1";
+        h.due = at(2026, 12, 21, 7, 0);
+        h.key = true;
+        st.touch(h);
+        Item plan = task("write report");
+        plan.due = Dates.addDays(today, 1);
+        plan.key = true;
+        st.touch(plan);
+        assertTrue(h.key);
+        Dates.fixedNow = now + Dates.DAY; // next morning
+        assertSame("the plan made last night wins", plan, st.keyTask());
+        assertEquals(1, st.tidyKeys());
+        assertTrue(plan.key);
+        assertFalse(h.key);
+    }
 }

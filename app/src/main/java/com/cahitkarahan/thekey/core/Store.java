@@ -311,10 +311,13 @@ public final class Store {
         Item best = null;
         for (Item i : items) {
             if (!i.key || i.status != Item.OPEN || (i.kind != Item.TASK && i.kind != Item.HABIT) || keyDay(i) != today) continue;
-            if (best == null || (i.due > 0 ? Dates.startOfDay(i.due) : 0) > (best.due > 0 ? Dates.startOfDay(best.due) : 0)) best = i;
+            if (best == null || planned(i) > planned(best)) best = i;
         }
         return best;
     }
+
+    /** The day a Key was planned for; a habit's due is only its time of day, so it plans nothing. */
+    private static long planned(Item i) { return i.kind == Item.HABIT || i.due <= 0 ? 0 : Dates.startOfDay(i.due); }
 
     /** One Key per day: drop the extra Keys that a new day leaves behind. Returns how many were cleared. */
     public synchronized int tidyKeys() {
