@@ -38,7 +38,7 @@ import java.util.Set;
 public final class Alarms extends BroadcastReceiver {
     static final String PKG = "com.cahitkarahan.thekey.";
     static final String A_ITEM = PKG + "REMIND", A_MORNING = PKG + "MORNING", A_EVENING = PKG + "EVENING",
-            A_DONE = PKG + "REMIND_DONE", A_TOMORROW = PKG + "REMIND_TOMORROW";
+            A_DONE = PKG + "REMIND_DONE", A_TOMORROW = PKG + "REMIND_TOMORROW", A_TICK = PKG + "TICK";
     /** Opens the Plan tab (MainActivity already handles this action). */
     public static final String A_PLAN = PKG + "PLAN_TOMORROW";
     static final String CHANNEL = "reminders";
@@ -52,7 +52,10 @@ public final class Alarms extends BroadcastReceiver {
 
     @Override public void onReceive(Context c, Intent i) {
         try { handle(c, i); } catch (Throwable ignored) { }
-        schedule(c);
+        String act = i == null ? null : i.getAction();
+        // Boot, update, clock, time zone and language changes: the widget's "today" and wording may be stale too.
+        if (act != null && act.startsWith("android.")) Widget.update(c); // also re-arms the alarms
+        else schedule(c);
     }
 
     private static void handle(Context c, Intent i) {
@@ -92,7 +95,7 @@ public final class Alarms extends BroadcastReceiver {
         Set<String> before = new HashSet<String>();
         for (String s : p.getString(K_IDS, "").split(",")) if (s.length() > 0) before.add(s);
         Set<String> now = new HashSet<String>();
-        long t = Dates.now();
+        long t = Dates.now(), soonest = Long.MAX_VALUE;
         if (Prefs.remind()) {
             Store st = App.store(c);
             List<long[]> due = new ArrayList<long[]>();
@@ -107,13 +110,23 @@ public final class Alarms extends BroadcastReceiver {
                 long[] d = due.get(k);
                 set(am, d[0], itemIntent(c, d[1]), t);
                 now.add(String.valueOf(d[1]));
+                soonest = Math.min(soonest, d[0]);
             }
-            set(am, nextDaily(Prefs.morning(), p.getLong(K_LAST_M, 0)), daily(c, A_MORNING), t);
-            set(am, nextDaily(Prefs.evening(), p.getLong(K_LAST_E, 0)), daily(c, A_EVENING), t);
+            long m = nextDaily(Prefs.morning(), p.getLong(K_LAST_M, 0)), e = nextDaily(Prefs.evening(), p.getLong(K_LAST_E, 0));
+            set(am, m, daily(c, A_MORNING), t);
+            set(am, e, daily(c, A_EVENING), t);
+            soonest = Math.min(soonest, Math.min(m, e));
         } else {
             am.cancel(daily(c, A_MORNING));
             am.cancel(daily(c, A_EVENING));
         }
+        // A windowed alarm waits for Doze to end, which can be hours on a phone lying still (the morning note at
+        // 8:00 overnight). An allow-while-idle wake-up halfway to the next alarm reschedules everything on time,
+        // so the closest one is always upgraded to allow-while-idle in the last 20 minutes. A few wake-ups a day.
+        PendingIntent tick = daily(c, A_TICK);
+        if (Build.VERSION.SDK_INT >= 23 && soonest != Long.MAX_VALUE && soonest - t > 20 * Dates.MIN)
+            whileIdle(am, t + (soonest - t) / 2, tick);
+        else am.cancel(tick);
         for (String id : before) {
             if (now.contains(id)) continue;
             try { am.cancel(itemIntent(c, Long.parseLong(id))); } catch (NumberFormatException ignored) { }
@@ -324,12 +337,11 @@ public final class Alarms extends BroadcastReceiver {
 
     @TargetApi(26)
     private static Notification.Builder builder26(Context c, Context lc, NotificationManager nm) {
-        if (nm.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, lc.getString(R.string.sys_channel),
-                    NotificationManager.IMPORTANCE_DEFAULT);
-            ch.setDescription(lc.getString(R.string.sys_channel_d));
-            nm.createNotificationChannel(ch);
-        }
+        // Created every time: for an existing channel this only renames it, so it follows a language change.
+        NotificationChannel ch = new NotificationChannel(CHANNEL, lc.getString(R.string.sys_channel),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(lc.getString(R.string.sys_channel_d));
+        nm.createNotificationChannel(ch);
         return new Notification.Builder(c, CHANNEL);
     }
 
