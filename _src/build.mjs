@@ -25,7 +25,7 @@ const strip = (s) => String(s).replace(/<[^>]+>/g, '');
 // Inline boot script: applies saved theme before paint, flags JS for progressive enhancement.
 const BOOT = "(function(d){d.classList.add('js');try{var t=localStorage.getItem('tk-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)";
 const BOOT_HASH = createHash('sha256').update(BOOT).digest('base64');
-const CSP = `default-src 'none'; script-src 'self' 'sha256-${BOOT_HASH}'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
+const CSP = `default-src 'none'; script-src 'self' 'sha256-${BOOT_HASH}'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
 
 const LOGO = (cls = 'logo') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="5.5" class="logo-bg"/><g class="logo-k"><circle cx="7.6" cy="12" r="3.6"/><path d="M11.2 12H19.6"/><path d="M14.6 12l1.5 2.6 3.1-2.6"/></g><circle cx="7.6" cy="12" r="1.1" class="logo-dot"/></svg>`;
 
@@ -47,40 +47,28 @@ const SPRITE = `<svg class="sprite" aria-hidden="true" focusable="false"><defs>
 
 const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
 
-// ---------- Phone illustrations (decorative; summarised by aria-label) ----------
-const phone = (inner, label, cls = '') =>
-  `<div class="ph${cls ? ' ' + cls : ''}" role="img" aria-label="${esc(label)}"><div class="ph-scr"><div class="ph-bar"><span>9:41</span><i></i></div>${inner}</div></div>`;
+// A cut key and its registration marks, drawn around the real Today screen.
+function illustration() {
+  return `<svg class="cut" viewBox="0 0 600 600" aria-hidden="true">
+<defs>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(41)"><path d="M0 0V5" stroke="currentColor" stroke-width="2"/></pattern>
+<path id="key" fill-rule="evenodd" d="M-210 -128a128 128 0 1 0 120 172H76l26 27h31V38h24v51h31V64h40V45h35l48-48-49-49H-93a128 128 0 0 0-117-76ZM-232-61a61 61 0 1 1 0 122 61 61 0 1 1 0-122Z"/>
+</defs>
+<circle cx="300" cy="300" r="266" fill="none" stroke="currentColor" stroke-dasharray="1 6" stroke-width="1.5"/>
+<g transform="translate(313 293) rotate(-32) scale(.92)">
+<use href="#key" fill="url(#hatch)" transform="translate(-9 14)"/>
+<use href="#key" fill="#ff4a12" stroke="#191916" stroke-width="2"/>
+<g fill="none" stroke="#191916" stroke-width="1.4">
+<path d="M-72-29H257l13 13H-72M-88 24H99l6 6h23M-85-72a145 145 0 0 0-270 72M-350 36a145 145 0 0 0 142 109"/>
+<circle cx="-232" r="70"/><circle cx="-232" r="80" stroke-dasharray="2 4"/></g>
+</g>
+<path d="M82 98h24m-12-12v24M484 497h24m-12-12v24M274 26h52M274 574h52" stroke="currentColor" stroke-width="1.4"/></svg>`;
+}
 
-const phToday = (p) => `<div class="ph-h"><small>${p.day}</small><b>${p.title}</b></div>
-<div class="ph-key"><small>◆ ${p.keyLabel}</small><b>${p.key}</b><span class="ph-tag">${p.keyTag}</span></div>
-<div class="ph-sub">${p.focus}</div>
-<ul class="ph-list">${p.items.map(([t, d]) => `<li${d ? ' class="done"' : ''}><i></i>${t}</li>`).join('')}</ul>
-<div class="ph-habit"><span>${p.habit}</span><span class="ph-streak"><i></i><i></i><i></i><i class="miss"></i><i></i><i></i><i></i> ${p.streak}</span></div>
-<div class="ph-mini"><span>${p.goalLabel}</span><b>62%</b><div class="ph-prog"><i></i></div></div>
-<div class="ph-add"><span>${p.add}</span><span class="ph-chips">${p.chips.map((c) => `<em>${c}</em>`).join('')}</span></div>`;
-
-const phGoals = (p) => `<div class="ph-h"><b>${p.title}</b></div>
-<div class="ph-tabs">${p.tabs.map((t, i) => `<span${i === 0 ? ' class="on"' : ''}>${t}</span>`).join('')}</div>
-<div class="ph-goal"><b>${p.goal}</b>
-<div class="ph-smart"><span>S</span><span>M</span><span>A</span><span>R</span><span>T</span></div>
-<p><small>${p.why}</small>${p.whyText}</p><p><small>${p.become}</small>${p.becomeText}</p>
-<div class="ph-prog"><i></i></div><small class="ph-pl">${p.progress} · 62%</small></div>
-<ul class="ph-list">${p.steps.map(([t, d]) => `<li${d ? ' class="done"' : ''}><i></i>${t}</li>`).join('')}</ul>`;
-
-const phMatrix = (p) => `<div class="ph-h"><b>${p.title}</b></div>
-<div class="ph-mx">${p.q.map(([h, ...t], i) => `<div class="q${i + 1}"><small>${h}</small>${t.map((x) => `<span>${x}</span>`).join('')}</div>`).join('')}</div>`;
-
-const phChat = (p) => `<div class="ph-h"><b>${p.title}</b><small class="ph-via">${p.via}</small></div>
-<div class="ph-chat"><p class="me">${p.user}</p><div class="ai"><p>${p.ai}</p><ol>${p.order.map((o) => `<li>${o}</li>`).join('')}</ol>
-<div class="ph-btns"><span class="ok">${p.apply}</span><span>${p.keep}</span></div></div>
-<p class="me">${p.user2}</p><div class="ai short"><p>${p.ai2}</p></div></div>
-<div class="ph-foot">${icon('lock', 'ic ic-xs')} ${p.foot}</div>`;
-
-// ---------- Shared chrome ----------
 function head(c, { title, description, path, alt, root, ogImage, jsonld }) {
   const url = SITE + path;
   return `<!doctype html>
-<html lang="${c.lang}" data-theme="dark">
+<html lang="${c.lang}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -92,7 +80,7 @@ function head(c, { title, description, path, alt, root, ogImage, jsonld }) {
 ${alt ? `<link rel="alternate" hreflang="en" href="${SITE + alt.en}">
 <link rel="alternate" hreflang="tr" href="${SITE + alt.tr}">
 <link rel="alternate" hreflang="x-default" href="${SITE + alt.en}">` : ''}
-<meta name="theme-color" content="#0E1116">
+<meta name="theme-color" content="#f8f7f2">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${root}icon-32.png" type="image/png" sizes="32x32">
@@ -110,25 +98,26 @@ ${alt ? `<link rel="alternate" hreflang="en" href="${SITE + alt.en}">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(c.footer.tagline)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${root}assets/site.css">
+<link rel="stylesheet" href="${root}assets/site.css?v=ck1">
 <script>${BOOT}</script>
-<script src="${root}assets/site.js" defer></script>
+<script src="${root}assets/site.js?v=ck1" defer></script>
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head>`;
 }
 
-function header(c, { root, homeHref, otherHref, onHome }) {
-  const nav = c.ui.nav.map(([h, t]) => `<li><a href="${onHome ? h : homeHref + h}">${t}</a></li>`).join('');
+const CK = '<svg viewBox="0 0 76 42" width="49" height="28" aria-hidden="true"><path fill="currentColor" d="M32 10A18 18 0 1 0 32 32l-7-5a9.5 9.5 0 1 1 0-12zM31 3h9v13L52 3h11L47 20l16 19H51L40 25v14h-9z"/><circle cx="69" cy="34.5" r="4.8" fill="#ff4a12"/></svg>';
+function header(c, { homeHref, otherHref, onHome }) {
+  const tr = c.lang === 'tr';
+  const nav = [['#features', tr ? 'Ekranlar' : 'Screens'], ['#builder', tr ? 'Hedef oluştur' : 'Goal builder'], ['#faq', tr ? 'Sorular' : 'FAQ']];
   return `<a class="skip" href="#main">${c.ui.skip}</a>
 ${SPRITE}
 <header class="top"><div class="wrap top-in">
-<a class="brand" href="${homeHref || './'}" aria-label="The Key · ${esc(c.ui.home)}">${LOGO()}<span>The Key</span></a>
-<nav class="nav" aria-label="${esc(c.ui.navLabel)}"><ul>${nav}</ul></nav>
-<div class="top-act">
-<a class="lang" href="${otherHref}" hreflang="${c.other.lang}" lang="${c.other.lang}" title="${esc(c.ui.langSwitch)}"><span class="sr">${c.other.name}</span><span aria-hidden="true">${c.other.label}</span></a>
-<button class="theme" type="button" aria-label="${esc(c.ui.theme)}" aria-pressed="false" data-theme-toggle>${icon('sun', 'ic ic-sun')}${icon('moon', 'ic ic-moon')}</button>
-<a class="btn btn-sm" href="${DL}">${icon('dl')}<span>${c.ui.download}</span></a>
-</div></div></header>`;
+<a class="brand" href="https://theomgdev.github.io/${tr ? 'tr/' : ''}" aria-label="Cahit Karahan">${CK}<span>Cahit Karahan</span></a>
+<a class="wordmark" href="${homeHref}">The Key</a>
+<nav class="nav" aria-label="${esc(c.ui.navLabel)}">${nav.map(([h,t]) => `<a href="${onHome ? h : homeHref + h}">${t}</a>`).join('')}</nav>
+<a class="lang" href="${otherHref}" hreflang="${c.other.lang}" lang="${c.other.lang}" title="${esc(c.ui.langSwitch)}" aria-label="${c.other.name}">${c.other.label}</a>
+<button class="theme" type="button" aria-label="${tr ? 'Koyu tema' : 'Dark theme'}" aria-pressed="false" data-theme-toggle>${icon('sun','ic ic-sun')}${icon('moon','ic ic-moon')}</button>
+</div></header>`;
 }
 
 function footer(c, { builderHref, privacyHref, otherHref }) {
@@ -149,7 +138,10 @@ function builderForm(c) {
   const data = ['copied', 'copyFail', 'score', 'days', 'day', 'today', 'past', 'tWhy', 'tBecome', 'tBy', 'tMade', 'empty']
     .map((k) => ` data-t-${k.toLowerCase()}="${esc(g[k])}"`).join('');
   return `<div class="gb"${data} data-gb>
-<form class="gb-form" novalidate>
+<form id="edit" class="gb-form" novalidate autocomplete="off">
+<div class="gb-tools"><button type="button" data-act="example">${c.lang === 'tr' ? 'Kitap örneğini doldur' : 'Load the book example'}</button>
+<a href="#plan">${c.lang === 'tr' ? 'Planı gör' : 'View plan'} ↓</a></div>
+<noscript>${c.lang === 'tr' ? 'Canlı önizleme ve kopyalama için JavaScript gerekli.' : 'Enable JavaScript for live preview and copying.'}</noscript>
 <fieldset><legend><span>1</span>${g.legend1}</legend>
 <div class="fld"><label for="gb-goal">${g.goal}</label><input id="gb-goal" name="goal" type="text" placeholder="${esc(g.goalPh)}" autocomplete="off" maxlength="120"></div>
 <fieldset class="seg"><legend>${g.horizon}</legend>${g.horizons.map(([v, t], i) => `<label><input type="radio" name="horizon" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>
@@ -162,7 +154,7 @@ ${field('s')}${field('m')}${field('a')}${field('r')}${field('t', 'date')}
 <div class="fld"><label for="gb-become">${g.become}</label><input id="gb-become" name="become" type="text" placeholder="${esc(g.becomePh)}" autocomplete="off" maxlength="160"></div>
 </fieldset>
 </form>
-<div class="gb-side">
+<div class="gb-side" id="plan" tabindex="-1">
 <article class="gb-card" aria-label="${esc(g.cardLabel)}">
 <div class="gb-top"><span class="gb-hz" data-o="hz">${g.horizons[0][1]}</span><span class="gb-due" data-o="due"></span></div>
 <h3 class="gb-title is-empty" data-o="goal">${g.empty}</h3>
@@ -172,17 +164,12 @@ ${field('s')}${field('m')}${field('a')}${field('r')}${field('t', 'date')}
 <div class="gb-meter" aria-hidden="true"><i data-o="meter"></i></div>
 <p class="gb-score" data-o="score"></p>
 </article>
-<div class="gb-actions"><button class="btn" type="button" data-act="copy">${icon('check')}<span>${g.copy}</span></button><button class="btn btn-ghost" type="button" data-act="reset">${g.reset}</button></div>
+<div class="gb-actions"><button class="btn" type="button" data-act="copy">${icon('check')}<span>${g.copy}</span></button><button class="btn btn-ghost" type="button" data-act="reset">${g.reset}</button><a href="#edit">${c.lang==='tr'?'Düzenle':'Edit'} ↑</a></div>
 <p class="gb-status" role="status" aria-live="polite" data-o="status"></p>
 </div>
 </div>`;
 }
 
-const sec = (id, eyebrow, h2, lead, body, cls = '') => `<section id="${id}" class="sec${cls ? ' ' + cls : ''}" aria-labelledby="${id}-h"><div class="wrap">
-<header class="sec-h reveal"><p class="eb">${eyebrow}</p><h2 id="${id}-h">${h2}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}</header>
-${body}</div></section>`;
-
-// ---------- JSON-LD ----------
 const appLd = (c, path) => ({
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -191,7 +178,7 @@ const appLd = (c, path) => ({
   description: c.home.description,
   url: SITE + path,
   image: SITE + 'icon-512.png',
-  screenshot: SITE + (c.lang === 'tr' ? 'og-image-tr.png' : 'og-image.png'),
+  screenshot: SITE + 'assets/screens/today-light-' + c.lang + '.png',
   applicationCategory: 'ProductivityApplication',
   applicationSubCategory: 'Goal setting & to-do list',
   operatingSystem: 'Android 4.0 or later',
@@ -202,7 +189,7 @@ const appLd = (c, path) => ({
   installUrl: DL,
   codeRepository: REPO,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-  author: { '@type': 'Person', name: 'theomgdev', url: 'https://theomgdev.github.io/' },
+  author: { '@type': 'Person', name: 'Cahit Karahan', url: 'https://theomgdev.github.io/' },
   featureList: c.features.list.join(', '),
 });
 const faqLd = (c) => ({
@@ -216,94 +203,63 @@ const siteLd = (c) => ({ '@context': 'https://schema.org', '@type': 'WebSite', n
 // ---------- Pages ----------
 function home(c) {
   const p = PATHS[c.lang];
-  const root = c.lang === 'en' ? '' : '../';
-  const otherHref = c.lang === 'en' ? 'tr/' : '../';
-  const builderHref = c.lang === 'en' ? 'goal-builder/' : 'hedef-olusturucu/';
-  const m = c.method, s = c.science, f = c.features, ai = c.ai, t = c.tiny, pr = c.privacy, b = c.builder, q = c.faq, cm = c.community;
-  const ph = c.phones;
-  const shotPhones = {
-    today: phone(phToday(ph.today), f.shots[0][1] + ': ' + f.shots[0][2]),
-    goals: phone(phGoals(ph.goals), f.shots[1][1] + ': ' + f.shots[1][2], 'ph-light'),
-    matrix: phone(phMatrix(ph.matrix), f.shots[2][1] + ': ' + f.shots[2][2]),
-    chat: phone(phChat(ph.chat), f.shots[3][1] + ': ' + f.shots[3][2]),
-  };
-  const ticks = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-  const privIcons = ['lock', 'eye', 'code', 'globe'];
-  const comIcons = ['gh', 'chat', 'bug', 'book'];
-
-  return `${head(c, { title: c.home.title, description: c.home.description, path: p.home, alt: { en: PATHS.en.home, tr: PATHS.tr.home }, root, ogImage: c.lang === 'tr' ? 'og-image-tr.png' : 'og-image.png', jsonld: [siteLd(c), appLd(c, p.home), faqLd(c)] })}
+  const tr = c.lang === 'tr';
+  const root = tr ? '../' : '';
+  const otherHref = tr ? '../' : 'tr/';
+  const builderHref = tr ? 'hedef-olusturucu/' : 'goal-builder/';
+  const privacyHref = tr ? 'gizlilik/' : 'privacy/';
+  const t = (english,turkish) => tr ? turkish : english;
+  const screens = [
+    ['goals', t('Goals','Hedefler'), t('Pick a goal. Keep the reason you care about it next to your progress.','Hedefini seç. Nedenini de yaz ki ne kadar yol aldığını görürken ne için başladığını hatırla.')],
+    ['matrix', t('Priorities','Öncelikler'), t('Sort the list by urgency and importance. Schedule what can wait.','İşlerini aciliyetine ve önemine göre ayır. Bekleyebilecek olanları takvime koy.')],
+    ['review', t('Weekly review','Haftalık değerlendirme'), t('Look back at the last seven days before choosing what to work on next.','Gelecek haftayı planlamadan önce son yedi günde neler yaptığına bak.')]
+  ];
+  const image = 'today-light-' + c.lang;
+  const details = (q,a,id='') => `<details${id ? ` id="${id}"` : ''}><summary>${q}</summary><div>${a}</div></details>`;
+  return `${head(c, { title: c.home.title, description: c.home.description, path: p.home, alt: { en: PATHS.en.home, tr: PATHS.tr.home }, root, ogImage: tr ? 'og-image-tr.png' : 'og-image.png', jsonld: [siteLd(c), appLd(c, p.home), faqLd(c)] })}
 <body>
-${header(c, { root, homeHref: './', otherHref, onHome: true })}
+${header(c, { homeHref: './', otherHref, onHome: true })}
 <main id="main">
-<section class="hero" aria-labelledby="hero-h"><div class="wrap hero-in">
-<div class="hero-copy">
-<p class="eb">${c.hero.eyebrow}</p>
-<h1 id="hero-h">${c.hero.h1}</h1>
-<p class="lead">${c.hero.lead}</p>
-<div class="ctas"><a class="btn btn-lg" href="${DL}">${icon('dl')}<span>${c.hero.cta}</span></a><a class="btn btn-ghost btn-lg" href="${REPO}">${icon('gh')}<span>${c.hero.cta2}</span></a></div>
-<p class="hero-note"><span class="pip"></span>${c.hero.note}</p>
-<p class="hero-tip">${c.hero.obtainium}</p>
+<section class="hero wrap" aria-labelledby="hero-h">
+<div class="intro">
+<p class="eb">${t('Goals & tasks for Android','Android için hedef ve görev takibi')}</p>
+<h1 id="hero-h">The Key<span>.</span></h1>
+<p class="hook">${t('What matters today?', 'Bugün en önemli işin ne?')}</p>
+<p class="lead">${t('“Write my first book” is a goal. “Draft the opening scene of chapter four” is something I can do today. I built The Key to keep the two together.', '“İlk kitabımı yazmak” bir hedef. “Dördüncü bölümün açılış sahnesini yazmak” ise bugün yapabileceğim bir iş. The Key’i ikisini bir arada tutmak için geliştirdim.')}</p>
+<div class="ctas"><a class="btn" href="${DL}">${icon('dl')}${t('Get the APK','APK’yı indir')}</a><a class="line" href="#builder">${t('Try it here','Burada dene')} ${icon('arrow')}</a></div>
+<p class="fine">${t('Free and open source. On GitHub, pick the .apk under Assets.', 'Ücretsiz ve açık kaynaklı. GitHub’da Assets altındaki .apk dosyasını seç.')}</p>
 </div>
-<div class="hero-art">
-<svg class="bigkey" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7.6" cy="12" r="3.6" pathLength="1"/><path d="M11.2 12H19.6" pathLength="1"/><path class="bit" d="M14.6 12l1.5 2.6 3.1-2.6" pathLength="1"/></svg>
-${phone(phToday(ph.today), c.hero.phoneLabel, 'ph-hero')}
-</div>
-</div>
-<ul class="strip wrap" aria-label="${esc(c.hero.note)}">${c.strip.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul>
+<div class="art">
+${illustration()}
+<a class="phone" href="${root}assets/screens/${image}.png" aria-label="${t('Enlarge the Today screen','Bugün ekranını büyüt')}">
+<img fetchpriority="high" src="${root}assets/screens/${image}.png" data-day="${root}assets/screens/${image}.png" data-night="${root}assets/screens/today-dark-${c.lang}.png" alt="${t('Today’s Key task is to draft the opening scene of chapter four.', 'Bugünün anahtar görevi, dördüncü bölümün açılış sahnesini yazmak.')}"></a>
+</div></section>
+<div id="tiny" class="facts wrap">${[t('No account','Hesap gerektirmez'),t('Works offline','Çevrimdışı çalışır'),t('No ads or tracking','Reklam ve takip yok'),'Android 4.0+','EN / TR'].map(a=>`<span>${a}</span>`).join('')}</div>
+<section id="features" class="wrap sec">
+<div class="section-head"><div><p class="eb">${t('Inside The Key','The Key’in içinde')}</p>
+<h2>${t('From a goal to a week of work.', 'Bir hedeften bir haftalık plana.')}</h2></div>
+<p>${t('Tap a screen to see it full size.', 'Büyütmek için ekrana dokun. Bu üç görüntü İngilizce sürümden.')}</p></div>
+<div class="screens">${screens.map(([id,title,copy],i) => `<article><h3><small>0${i+1}</small> ${title}</h3><p>${copy}</p>
+<a href="${root}assets/screens/${id}-light-en.png"><img loading="lazy" alt="${title} · ${t('Full screenshot','Tam ekran görüntüsü')}" src="${root}assets/screens/${id}-light-en.png">${icon('arrow')}</a></article>`).join('')}</div>
+${details(c.features.listTitle, `<ul class="list">${c.features.list.map(v=>`<li>${v}</li>`).join('')}</ul>`)}
 </section>
-
-${sec('method', m.eyebrow, m.h2, m.lead, `<ol class="flow">${m.steps.map(([h, d], i) => `<li class="step reveal"><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${h}</h3><p>${d}</p></div></li>`).join('')}</ol>
-<p class="fine">${m.disclaimer}</p>`, 'sec-method')}
-
-${sec('science', s.eyebrow, s.h2, s.lead, `<div class="cards">${s.cards.map(([h, cite, idea, app]) => `<article class="card reveal"><h3>${h}</h3><p class="cite">${cite}</p><p>${idea}</p><p class="in-app"><span>${s.label}</span>${app}</p></article>`).join('')}</div>`)}
-
-${sec('features', f.eyebrow, f.h2, f.lead, `<div class="shots">${f.shots.map(([k, h, d]) => `<figure class="shot reveal">${shotPhones[k]}<figcaption><h3>${h}</h3><p>${d}</p></figcaption></figure>`).join('')}</div>
-<div class="box reveal"><h3>${f.listTitle}</h3><ul class="ticks">${f.list.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul></div>`, 'sec-features')}
-
-${sec('ai', ai.eyebrow, ai.h2, ai.lead, `<div class="ai-grid">
-<div class="reveal"><ul class="ticks ticks-1">${ai.can.map((x) => `<li>${icon('check')}${x}</li>`).join('')}</ul></div>
-<div class="reveal">
-<div class="route" role="group" aria-label="${esc(ai.flow.phone + ' → ' + ai.flow.provider)}">
-<div class="node"><b>${ai.flow.phone}</b><small>${icon('lock', 'ic ic-xs')} ${ai.flow.phoneSub}</small></div>
-<div class="wire" aria-hidden="true"><i></i></div>
-<div class="node"><b>${ai.flow.provider}</b><small>${ai.flow.providerSub}</small></div>
-<div class="node node-x"><b><s>${ai.flow.us}</s></b><small>${ai.flow.usSub}</small></div>
-</div>
-<h3 class="mini-h">${ai.providersTitle}</h3>
-<ul class="chips">${ai.providers.map((x) => `<li>${x}</li>`).join('')}</ul>
-<p class="note">${ai.note}</p>
-</div></div>`, 'sec-ai')}
-
-${sec('tiny', t.eyebrow, t.h2, t.lead, `<div class="tiny-grid">
-<figure class="bars reveal"><figcaption class="sr">${t.barsLabel}</figcaption>
-<div class="bar-row"><span class="bl">${t.old}</span><div class="bar"><i class="b-old"></i></div><span class="bv">${t.oldSize}</span></div>
-<div class="bar-row is-now"><span class="bl">${t.now}</span><div class="bar"><i class="b-new"></i></div><span class="bv">${t.nowSize}</span></div>
-</figure>
-<div class="range reveal"><h3>${t.rangeTitle}</h3><p>${t.rangeSub}</p>
-<ol class="ruler" aria-hidden="true">${ticks.map((v) => `<li><span>${v === 4 ? '4.0' : v}</span></li>`).join('')}</ol></div>
-<ul class="stats reveal">${t.stats.map(([n, l]) => `<li><b>${n}</b><span>${l}</span></li>`).join('')}</ul>
-</div>`)}
-
-${sec('privacy', pr.eyebrow, pr.h2, '', `<ul class="priv">${pr.items.map(([h, d], i) => `<li class="reveal">${icon(privIcons[i], 'ic ic-lg')}<h3>${h}</h3><p>${d}</p></li>`).join('')}</ul>`, 'sec-privacy')}
-
-${sec('builder', b.eyebrow, b.h2, b.lead, `${builderForm(c)}
-<p class="more"><a href="${builderHref}">${b.more} ${icon('arrow')}</a></p>`, 'sec-builder')}
-
-${sec('faq', q.eyebrow, q.h2, '', `<div class="faq">${q.items.map(([qq, a]) => `<details class="reveal"><summary>${qq}</summary><p>${a}</p></details>`).join('')}</div>`)}
-
-${sec('community', cm.eyebrow, cm.h2, cm.lead, `<ul class="links">${cm.cards.map(([u, h, d], i) => `<li class="reveal"><a href="${u}">${icon(comIcons[i], 'ic ic-lg')}<b>${h}</b><span>${d}</span>${icon('arrow', 'ic go')}</a></li>`).join('')}</ul>`)}
-
-<section class="final" aria-labelledby="final-h"><div class="wrap final-in reveal">
-${LOGO('logo logo-xl')}
-<h2 id="final-h">${c.final.h2}</h2><p class="lead">${c.final.lead}</p>
-<div class="ctas"><a class="btn btn-lg" href="${DL}">${icon('dl')}<span>${c.hero.cta}</span></a><a class="btn btn-ghost btn-lg" href="${REPO}">${icon('gh')}<span>${c.hero.cta2}</span></a></div>
-<p class="hero-note"><span class="pip"></span>${c.hero.note}</p>
+<section class="sheet" id="builder"><div class="wrap sec">
+<p class="eb">${t('Try the goal builder','Hedef oluşturucuyu dene')}</p>
+<h2>${t('What do you want to finish?', 'Neyi bitirmek istiyorsun?')}</h2>
+<p class="lead">${t('Start with one sentence. Copy the plan before you leave. This page never saves or sends your answers.', 'Tek cümleyle başla. Çıkmadan önce planını kopyala. Bu sayfa yanıtlarını kaydetmez ve hiçbir yere göndermez.')}</p>
+${builderForm(c)}
+<a class="line" href="${builderHref}">${t('Open the standalone builder and writing tips','Hedef oluşturucuyu ve yazım ipuçlarını ayrı sayfada aç')} ${icon('arrow')}</a>
+</div></section>
+<section id="faq" class="wrap sec split"><div><p class="eb">${t('Before you install','Kurulumdan önce')}</p><h2>${t('Good to know.', 'Merak edilenler.')}</h2>
+<p><a class="line" href="${privacyHref}">${t('Privacy policy','Gizlilik politikası')} ${icon('arrow')}</a></p></div>
+<div>${c.faq.items.map(([q,a],i)=>details(q,`<p>${a}</p>`,({3:'privacy',4:'ai',8:'community'})[i])).join('')}
+${details(t('How does the goal method work?', 'Hedef belirleme yöntemi nasıl işliyor?'), `<p>${t('I adapted Jim Rohn’s exercise. Pick a time horizon, write down why the goal matters and describe the person you want to become. Then choose one step you can schedule.', 'Jim Rohn’un bir alıştırmasını uyarladım. Bir zaman aralığı seç, hedefin senin için neden önemli olduğunu ve nasıl biri olmak istediğini yaz. Sonra takvime koyabileceğin bir adım seç.')}</p>`, 'method')}
+${details(t('What informed the design?', 'Tasarımda hangi çalışmalardan yararlandın?'), `<ul>${c.science.cards.slice(0,6).map(([name,source,,example])=>`<li><b>${name}</b> (${source})<br>${example}</li>`).join('')}</ul>`, 'science')}
 </div></section>
 </main>
-${footer(c, { builderHref, privacyHref: c.lang === 'en' ? 'privacy/' : 'gizlilik/', otherHref })}
+${footer(c, { builderHref, privacyHref, otherHref })}
 </body>
-</html>
-`;
+</html>`;
 }
 
 function builderPage(c) {
@@ -329,15 +285,15 @@ function builderPage(c) {
 ${header(c, { root, homeHref, otherHref, onHome: false })}
 <main id="main">
 <section class="sec sec-builder sec-first" aria-labelledby="gbp-h"><div class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${homeHref}">The Key</a></li><li aria-current="page">${c.builderPage.crumb}</li></ol></nav>
+<nav class="crumbs" aria-label="${c.lang==='tr'?'Sayfa yolu':'Breadcrumb'}"><ol><li><a href="${homeHref}">The Key</a></li><li aria-current="page">${c.builderPage.crumb}</li></ol></nav>
 <header class="sec-h"><p class="eb">${c.builder.eyebrow}</p><h1 id="gbp-h">${x.h1}</h1><p class="lead">${x.lead}</p></header>
 ${builderForm(c)}
 </div></section>
 <section class="sec" aria-labelledby="tips-h"><div class="wrap">
 <header class="sec-h"><h2 id="tips-h">${x.tipsTitle}</h2></header>
-<ol class="tips">${x.tips.map(([h, d]) => `<li class="reveal"><h3>${h}</h3><p>${d}</p></li>`).join('')}</ol>
+<ol class="tips">${x.tips.map(([h, d]) => `<li class="tip"><h3>${h}</h3><p>${d}</p></li>`).join('')}</ol>
 </div></section>
-<section class="final" aria-labelledby="final-h"><div class="wrap final-in reveal">
+<section class="final" aria-labelledby="final-h"><div class="wrap final-in">
 ${LOGO('logo logo-xl')}
 <h2 id="final-h">${x.cta}</h2><p class="lead">${x.ctaLead}</p>
 <div class="ctas"><a class="btn btn-lg" href="${DL}">${icon('dl')}<span>${c.hero.cta}</span></a><a class="btn btn-ghost btn-lg" href="${homeHref}">${c.ui.home} ${icon('arrow')}</a></div>
@@ -367,13 +323,13 @@ function privacyPage(c) {
   };
   const page = { '@context': 'https://schema.org', '@type': 'WebPage', name: x.title, url: SITE + p.privacy, inLanguage: c.lang, description: x.description };
   const toc = x.sections.map(([h], i) => `<li><a href="#p${i + 1}">${h}</a></li>`).join('');
-  const body = x.sections.map(([h, html], i) => `<section class="doc-s" aria-labelledby="p${i + 1}"><h2 id="p${i + 1}">${h}</h2>${html}</section>`).join('\n');
+  const body = x.sections.map(([h, html], i) => `<section class="doc-s" aria-labelledby="p${i + 1}"><h2 id="p${i + 1}">${h}</h2>${html.replace('<table>', `<table tabindex="0" aria-label="${esc(h)}">`)}</section>`).join('\n');
   return `${head(c, { title: x.title, description: x.description, path: p.privacy, alt: { en: PATHS.en.privacy, tr: PATHS.tr.privacy }, root, ogImage: c.lang === 'tr' ? 'og-image-tr.png' : 'og-image.png', jsonld: [crumbs, page] })}
 <body>
 ${header(c, { root, homeHref, otherHref, onHome: false })}
 <main id="main">
 <section class="sec sec-first" aria-labelledby="pp-h"><div class="wrap doc">
-<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${homeHref}">The Key</a></li><li aria-current="page">${x.crumb}</li></ol></nav>
+<nav class="crumbs" aria-label="${c.lang==='tr'?'Sayfa yolu':'Breadcrumb'}"><ol><li><a href="${homeHref}">The Key</a></li><li aria-current="page">${x.crumb}</li></ol></nav>
 <header class="sec-h"><p class="eb">${x.eyebrow}</p><h1 id="pp-h">${x.h1}</h1><p class="lead">${x.lead}</p><p class="fine">${x.updated}</p></header>
 <nav class="doc-toc" aria-label="${esc(x.eyebrow)}"><ol>${toc}</ol></nav>
 ${body}
@@ -389,7 +345,7 @@ ${footer(c, { builderHref, privacyHref: './', otherHref })}
 function notFound() {
   const base = '/The_Key/';
   return `<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -397,9 +353,9 @@ function notFound() {
 <title>${en.notFound.title}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${base}assets/site.css">
+<link rel="stylesheet" href="${base}assets/site.css?v=ck1">
 <script>${BOOT}</script>
-<script src="${base}assets/site.js" defer></script>
+<script src="${base}assets/site.js?v=ck1" defer></script>
 </head>
 <body>
 ${SPRITE}
@@ -440,3 +396,16 @@ out('privacy/index.html', privacyPage(en));
 out('tr/gizlilik/index.html', privacyPage(tr));
 out('404.html', notFound());
 out('sitemap.xml', sitemap());
+function social(tr) {
+  const key = illustration().replace('<svg ', '<svg x="603" y="18" width="590" height="590" ');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" color="#191916" fill="#191916">
+<rect width="1200" height="630" fill="#f8f7f2"/>
+<g transform="translate(74 64)">${CK}</g>
+<text x="137" y="86" font-family="Mona,Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="-1">Cahit Karahan</text>
+<text x="70" y="334" font-family="Mona,Arial,sans-serif" font-size="142" font-weight="800" letter-spacing="-9">The Key<tspan fill="#ff4a12">.</tspan></text>
+<text x="76" y="408" font-family="Lit,Georgia,serif" font-style="italic" font-size="41" letter-spacing="-1.5">${tr ? 'Bugün en önemli işin ne?' : 'What matters today?'}</text>
+<text x="76" y="550" fill="#a93108" font-family="JB,monospace" font-size="20" letter-spacing="1">${tr ? 'ANDROID İÇİN HEDEF VE GÖREV TAKİBİ' : 'GOALS &amp; TASKS FOR ANDROID'}</text>
+${key}</svg>`;
+}
+out('og-image.svg', social(false));
+out('og-image-tr.svg', social(true));

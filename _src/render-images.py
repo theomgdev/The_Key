@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the site's brand images: favicon, app icons and Open Graph cards (SVG + PNG).
+"""Draw the site's brand images: favicon, app icons and Play feature graphics (SVG + PNG).
 
 Run from anywhere:  python3 _src/render-images.py   (needs: pip install cairosvg)
 """
@@ -23,38 +23,6 @@ def icon(size=512, rx=5.5, scale=1.0):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="{size}" height="{size}">'
             f'<rect width="24" height="24" rx="{rx}" fill="{INK}"/>'
             f'<g transform="translate({off:.3f} {off:.3f}) scale({scale})">{KEY}</g></svg>')
-
-
-def og(lang):
-    if lang == 'tr':
-        l1, l2 = 'Hedeflediğin hayatın', 'anahtarı.'
-        sub = 'Android için ücretsiz, açık kaynak hedef ve yapılacaklar uygulaması'
-        chips = ['Ücretsiz ve açık kaynak', '300 KB altı', 'Android 4.0–16', 'Reklam ve takip yok']
-    else:
-        l1, l2 = 'Unlock the life', 'you’re aiming for.'
-        sub = 'A free, open-source goal & to-do app for Android'
-        chips = ['Free & open source', 'Under 300 KB', 'Android 4.0–16', 'No ads, no tracking']
-    x, parts = 72, []
-    for c in chips:
-        w = int(len(c) * 10.6 + 44)
-        parts.append(f'<g transform="translate({x} 520)"><rect width="{w}" height="46" rx="23" fill="#161B22" stroke="{LINE}"/>'
-                     f'<text x="{w / 2}" y="29.5" text-anchor="middle" font-family="{SANS}" font-size="18" font-weight="600" fill="{IVORY}">{escape(c)}</text></g>')
-        x += w + 12
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-<defs><radialGradient id="g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{BRASS}" stop-opacity=".22"/><stop offset="1" stop-color="{BRASS}" stop-opacity="0"/></radialGradient></defs>
-<rect width="1200" height="630" fill="{INK}"/>
-<circle cx="960" cy="260" r="420" fill="url(#g)"/>
-<g transform="translate(1015 335) rotate(-6) scale(19) translate(-12 -12)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="7.6" cy="12" r="3.6" stroke="{LINE}" stroke-width=".5"/><path d="M11.2 12H19.6" stroke="{LINE}" stroke-width=".5"/>
-<path d="M14.6 12l1.5 2.6 3.1-2.6" stroke="{BRASS}" stroke-width=".6"/></g>
-<g transform="translate(72 64) scale(2.5)"><rect width="24" height="24" rx="5.5" fill="#161B22" stroke="{LINE}" stroke-width=".4"/>{KEY}</g>
-<text x="150" y="107" font-family="{SANS}" font-size="30" font-weight="750" fill="{IVORY}" letter-spacing="-0.6">The Key</text>
-<text x="70" y="268" font-family="{SANS}" font-size="82" font-weight="800" fill="{IVORY}" letter-spacing="-3.2">{l1}</text>
-<text x="72" y="360" font-family="{SANS}" font-style="italic" font-size="84" font-weight="400" fill="{BRASS}" letter-spacing="-1.4">{l2}</text>
-<text x="74" y="438" font-family="{SANS}" font-size="27" font-weight="500" fill="{MUTED}">{escape(sub)}</text>
-{''.join(parts)}
-</svg>
-'''
 
 
 def feature(lang):
@@ -93,10 +61,6 @@ def png(name, svg, w, h=None):
 
 if __name__ == '__main__':
     write('favicon.svg', icon(rx=5.5))
-    for lang, base in (('en', 'og-image'), ('tr', 'og-image-tr')):
-        s = og(lang)
-        write(base + '.svg', s)
-        png(base + '.png', s, 1200, 630)
     png('icon-32.png', icon(rx=5.5), 32)
     png('apple-touch-icon.png', icon(rx=0), 180)
     png('icon-192.png', icon(rx=5.5), 192)

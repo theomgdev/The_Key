@@ -5,7 +5,7 @@ export default {
   other: { lang: 'tr', label: 'TR', name: 'Türkçe' },
   home: {
     title: 'The Key: free, open-source goal & to-do app for Android',
-    description: "Turn big dreams into today's one thing. The Key is a free, open-source goal & to-do app for Android inspired by Jim Rohn: S.M.A.R.T. goals, habits, reviews. Under 300 KB.",
+    description: 'Choose one task for today and track goals and habits offline. The Key is free and open source on Android. Try the goal builder in your browser.',
   },
   builderPage: {
     title: 'S.M.A.R.T. goal builder: write a goal with a why · The Key',
@@ -60,7 +60,6 @@ export default {
   },
   ui: {
     skip: 'Skip to content',
-    nav: [['#method', 'Method'], ['#science', 'Science'], ['#features', 'Features'], ['#ai', 'AI'], ['#builder', 'Goal builder'], ['#faq', 'FAQ']],
     navLabel: 'Main',
     theme: 'Switch light or dark theme',
     download: 'Download',
@@ -68,31 +67,11 @@ export default {
     langSwitch: 'Bu sayfayı Türkçe oku',
   },
   hero: {
-    eyebrow: 'Version 2.0 · Android goal & to-do app',
-    h1: 'Unlock the life <span class="se">you’re aiming for.</span>',
-    lead: 'The Key turns a ten-year dream into the one thing worth doing today. A calm goal and to-do app built on Jim Rohn’s goal-setting method and on what behavioural science knows about actually following through.',
     cta: 'Download the APK',
     cta2: 'View the source',
     note: 'Free & open source · under 300 KB · Android 4.0–16',
     obtainium: 'Tip: add the repo to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> to get updates on their own.',
     phoneLabel: 'Illustration of the Today screen: the Key task “Outline chapter 3”, a short focus list, a habit streak and the quick-add bar.',
-  },
-  strip: ['No account', 'No ads', 'No trackers', 'Works offline', 'English & Türkçe'],
-  method: {
-    eyebrow: '01 · The method',
-    h2: 'A plan that starts with <span class="se">who you want to be.</span>',
-    lead: 'Jim Rohn taught a simple order for setting goals. The Key walks you through it, gently, one door at a time. Skip anything; come back when you’re ready.',
-    steps: [
-      ['Evaluate & reflect', 'Look honestly at where you stand today: health, money, work, people, growth. No judgement, just a starting point.'],
-      ['Dream on four horizons', 'Write freely what you want in <b>1, 3, 5 and 10 years</b>. Big and small, things to have, to do and to learn.'],
-      ['Find your why', 'Reasons come first. A strong why carries you on the days when motivation doesn’t show up.'],
-      ['Decide who you’ll become', 'Every goal asks you to grow. Name the person you’ll turn into on the way. That part lasts.'],
-      ['Make it S.M.A.R.T.', 'Specific, measurable, achievable, relevant, time-bound. A wish becomes something you can start.'],
-      ['Plan tomorrow tonight', 'Close the day by choosing tomorrow’s one Key task. Wake up knowing where to begin.'],
-      ['Stay accountable', 'Measurable progress you can see, and one tap to share it with the partner who keeps you honest.'],
-      ['Review & refine', 'A short weekly review: what moved, what stuck, what to drop. Plans change; direction stays.'],
-    ],
-    disclaimer: 'The Key is an independent project, not affiliated with Jim Rohn or his estate.',
   },
   science: {
     eyebrow: '02 · The science',
@@ -111,16 +90,7 @@ export default {
     ],
   },
   features: {
-    eyebrow: '03 · Inside the app',
-    h2: 'Calm on day one. <span class="se">Deep when you want it.</span>',
-    lead: 'Start with a simple list. Grow into goals, habits and reviews at your own pace. Illustrations below are drawn for this page, not screenshots.',
-    shots: [
-      ['today', 'Today', 'One Key task, a short focus list, your habits, and a quick-add bar that understands “tomorrow 6 pm”.'],
-      ['goals', 'Goals', 'Why, who you’re becoming, S.M.A.R.T. checks and measurable progress, sorted by 1–10 year horizon.'],
-      ['matrix', 'Views', 'Smart priority, by day, Eisenhower matrix, by goal and by area, plus sorts like quickest first: same tasks, new angle.'],
-      ['chat', 'Ask AI', 'Chat to add, edit or finish tasks. Every change the chat proposes waits for your OK.'],
-    ],
-    listTitle: 'Everything in the box',
+    listTitle: 'All features',
     list: [
       'Today view with “the Key task”', 'Natural-language quick add (EN/TR)', 'Goals with why, who-I-become & S.M.A.R.T.',
       'Measurable progress & steps', 'Habits with forgiving streaks', 'Smart priority & Eisenhower matrix',
@@ -128,64 +98,7 @@ export default {
       'Weekly review', 'Focus timer', 'Optional fading tasks', 'Reminders & home-screen widget', 'Dark and light themes', 'Optional AI with your own key',
     ],
   },
-  phones: {
-    today: {
-      day: 'Thursday', title: 'Today', keyLabel: 'The Key task', key: 'Outline chapter 3', keyTag: 'Write my book · 5 y',
-      focus: 'Focus', items: [['Plan tomorrow tonight', true], ['Call Dad about Sunday', false], ['20-minute run', false]],
-      goalLabel: 'Half marathon · 1 y', habit: 'Morning pages', streak: '12 days', add: 'call mom tomorrow 6pm #family', chips: ['Tomorrow 18:00', 'Family'],
-    },
-    goals: {
-      title: 'Goals', tabs: ['1 y', '3 y', '5 y', '10 y'], goal: 'Run a half marathon', why: 'Why', whyText: 'Feel strong and light at forty.',
-      become: 'Becoming', becomeText: 'Someone who keeps promises to myself.', progress: '13 of 21 km',
-      steps: [['Run 5 km without stopping', true], ['Sign up for the spring race', false], ['Long run every Sunday', false]],
-    },
-    matrix: {
-      title: 'Eisenhower', q: [['Do now', 'Tax form', 'Reply to the landlord'], ['Schedule', 'Book the course', 'Plan the trip'], ['Delegate', 'Fix the sink'], ['Drop', 'Doomscrolling', 'Reorganise apps']],
-    },
-    chat: {
-      title: 'Ask AI', via: 'Claude · your key', user: 'Sort my list by highest return.',
-      ai: 'Here’s an order by likely return:', order: ['Finish the portfolio', 'Email 3 past clients', 'Tidy the desk'],
-      user2: 'What should I do now?', ai2: 'Outline chapter 3. It’s your Key task, and you have a free hour.',
-      apply: 'Done', keep: 'Back to Smart', foot: 'Sorting only changes the view. Chat edits wait for your OK',
-    },
-  },
-  ai: {
-    eyebrow: '04 · Optional AI',
-    h2: 'Bring your own key. <span class="se">Keep your own data.</span>',
-    lead: 'AI is off until you add a key. Then it can help where thinking is hard: shaping goals, splitting them up, and choosing what comes next.',
-    can: [
-      'Make a task S.M.A.R.T.', 'Break a goal into steps', 'Prioritise your list', 'Sort by anything in plain words: “most prestige first”, “highest return”',
-      'Group tasks into areas', 'Chat to add, edit or complete tasks, with your approval first', 'Talk through your week in chat', 'Answer “what should I do now?”',
-    ],
-    providersTitle: 'Works with',
-    providers: ['OpenAI', 'Anthropic Claude', 'Google Gemini', 'OpenRouter', 'Groq', 'Mistral', 'DeepSeek', 'xAI', 'Together', 'Perplexity', 'Ollama (local)', 'LM Studio (local)', 'Any OpenAI-compatible URL'],
-    flow: { phone: 'Your phone', phoneSub: 'key stored on device', provider: 'Provider you chose', providerSub: 'direct HTTPS request', us: 'Our servers', usSub: 'there are none' },
-    note: 'Your key never leaves your phone except to reach the provider you picked. Run a local model with Ollama or LM Studio and nothing leaves your network at all.',
-  },
-  tiny: {
-    eyebrow: '05 · Tiny & universal',
-    h2: 'Smaller than a photo. <span class="se">Runs on almost anything.</span>',
-    lead: 'Version 2.0 was rebuilt with zero third-party libraries. It installs in a blink, starts instantly and leaves your storage alone.',
-    old: 'Version 1', oldSize: '3.2 MB', now: 'Version 2.0', nowSize: 'under 300 KB', barsLabel: 'App size',
-    rangeTitle: 'Android 4.0 to Android 16', rangeSub: 'minSdk 14 · targetSdk 36, from 2011 phones to this year’s flagships.',
-    stats: [['0', 'third-party libraries'], ['100%', 'works offline'], ['2', 'languages: English, Türkçe'], ['0', 'accounts needed']],
-  },
-  privacy: {
-    eyebrow: '06 · Privacy',
-    h2: 'Your goals are <span class="se">yours alone.</span>',
-    items: [
-      ['Stays on your device', 'Tasks, goals and notes are stored on your phone. No sign-up, no cloud copy.'],
-      ['Nothing is watching', 'No ads, no analytics, no tracking SDKs. There aren’t any libraries to hide them in.'],
-      ['Open to inspection', 'Every line of code is public. Read it, build it yourself, or ask someone you trust to check.'],
-      ['This website, too', 'No cookies, no fonts or scripts from other servers. Only your theme choice is saved, in your own browser. GitHub, which hosts the page, may keep standard server logs.'],
-    ],
-  },
-  builder: {
-    eyebrow: '07 · Try it now',
-    h2: 'Build one goal <span class="se">right here.</span>',
-    lead: 'A small taste of the app. Shape a goal, add your why, and copy the card. Everything runs in your browser; nothing is sent or saved.',
-    more: 'Open the full-page goal builder',
-  },
+  builder: { eyebrow: 'The Key · In your browser' },
   gb: {
     legend1: 'The goal', legend2: 'Make it S.M.A.R.T.', legend3: 'Your reasons',
     goal: 'What do you want?', goalPh: 'Run a half marathon',
@@ -204,7 +117,7 @@ export default {
   },
   builderExtra: {
     h1: 'S.M.A.R.T. goal builder',
-    lead: 'Turn a wish into a goal you can start this week. Fill in what you can; the card updates as you type. It runs fully in your browser: nothing is sent, nothing is saved.',
+    lead: 'Start with one step you can take this week. Your plan updates as you type. Nothing is sent or saved, so copy it before you leave.',
     tipsTitle: 'How to write a goal that sticks',
     tips: [
       ['Start with the why', 'Reasons make the hard days possible. If the why is thin, the goal will be too.'],
@@ -216,7 +129,7 @@ export default {
       ['Name who you’ll become', 'The person you grow into is the reward that stays after the finish line.'],
     ],
     cta: 'Track it in The Key',
-    ctaLead: 'Goals, steps, progress and reviews, in a free app smaller than a photo.',
+    ctaLead: 'Choose the .apk file under Assets on GitHub. Track your steps and progress offline on Android.',
   },
   faq: {
     eyebrow: '08 · Questions',
@@ -226,26 +139,15 @@ export default {
       ['How do I install it?', 'Download the APK from the <a href="https://github.com/theomgdev/The_Key/releases/latest">latest release</a> and open it on your phone. Android may ask you to allow installs from your browser or file manager once. To get new versions on their own, add the repository to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>.'],
       ['Which phones does it run on?', 'Anything from Android 4.0 (Ice Cream Sandwich, 2011) to Android 16. The app is under 300 KB, so it’s also at home on old or low-storage phones.'],
       ['Do I need an account or internet?', 'No. The Key works fully offline and keeps your data on your device. The internet is only used if you turn on AI with your own key.'],
+      ['Can AI change my list?', 'AI is off by default. If you connect a provider, you can ask it to split a goal into steps, prioritize tasks or review your week. Chat suggestions need your approval. One-tap changes have an Undo option.'],
       ['Does the AI cost money?', 'The Key doesn’t charge anything. If you use a cloud provider, you use your own key and that provider’s pricing; many have free tiers. Local models through Ollama or LM Studio are free.'],
       ['Where does my API key go?', 'It’s stored on your phone and sent only to the provider you chose, directly. There’s no server of ours in between, because there’s no server of ours at all.'],
       ['Which languages are supported?', 'English and Turkish, including natural-language quick add in both. More translations are welcome. See how to help below.'],
       ['How can I help?', 'Report bugs, suggest ideas, translate, or send code. Everything happens in the open on GitHub.'],
     ],
   },
-  community: {
-    eyebrow: '09 · Community',
-    h2: 'Built in the open. <span class="se">Come build with us.</span>',
-    lead: 'The Key is shaped by the people who use it. Every idea, bug report and translation makes the next door easier to open.',
-    cards: [
-      ['https://github.com/theomgdev/The_Key', 'Source code', 'Read, fork, build. Stars help others find it.'],
-      ['https://github.com/theomgdev/The_Key/discussions', 'Discussions', 'Ideas, questions, show how you plan.'],
-      ['https://github.com/theomgdev/The_Key/issues', 'Issues', 'Found a bug? Tell us what happened.'],
-      ['https://github.com/theomgdev/The_Key/wiki', 'Wiki', 'Guides, the method in depth, tips.'],
-    ],
-  },
-  final: { h2: 'Your next door is <span class="se">one step away.</span>', lead: 'Free, tiny, private. Install in under a minute.' },
   footer: {
-    tagline: 'Unlock the life you’re aiming for.',
+    tagline: 'Goals and tasks for Android.',
     cols: [
       ['App', [['https://github.com/theomgdev/The_Key/releases/latest', 'Download APK'], ['https://github.com/theomgdev/The_Key', 'Source code'], ['https://github.com/theomgdev/The_Key/releases', 'Release notes'], ['@builder', 'Goal builder'], ['@privacy', 'Privacy policy']]],
       ['Community', [['https://github.com/theomgdev/The_Key/discussions', 'Discussions'], ['https://github.com/theomgdev/The_Key/wiki', 'Wiki'], ['https://github.com/theomgdev/The_Key/issues', 'Report a bug']]],

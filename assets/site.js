@@ -1,14 +1,19 @@
-/* The Key website: theme toggle, reveal-on-scroll, S.M.A.R.T. goal builder. No dependencies, nothing leaves the browser. */
+/* The Key website: theme toggle, S.M.A.R.T. goal builder. No dependencies, nothing leaves the browser. */
 (function () {
   'use strict';
   var d = document, root = d.documentElement;
 
-  /* Theme: dark by default; the choice is the only thing stored (localStorage). */
+  /* Theme: light by default; the choice is the only thing stored (localStorage). */
   function setTheme(t, save) {
     root.setAttribute('data-theme', t);
     var meta = d.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#F6F1E7' : '#0E1116');
-    d.querySelectorAll('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(t === 'light')); });
+    if (meta) meta.setAttribute('content', t === 'light' ? '#f8f7f2' : '#191916');
+    d.querySelectorAll('[data-theme-toggle]').forEach(function (b) { b.setAttribute('aria-pressed', String(t === 'dark')); });
+    var shot = d.querySelector('[data-day]');
+    if (shot) {
+      shot.src = t === 'dark' ? shot.dataset.night : shot.dataset.day;
+      shot.parentNode.href = shot.src;
+    }
     if (save) try { localStorage.setItem('tk-theme', t); } catch (e) {}
   }
   setTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
@@ -17,18 +22,14 @@
     if (b) setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
   });
 
-  /* Reveal on scroll (CSS turns it off for reduced motion). */
-  var items = d.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    items.forEach(function (el) { io.observe(el); });
-  } else items.forEach(function (el) { el.classList.add('in'); });
-
   /* Goal builder */
   var gb = d.querySelector('[data-gb]');
   if (!gb) return;
+  // Let long plans scroll with the form until their final controls are in view.
+  if ('ResizeObserver' in window) {
+    var plan = d.getElementById('plan');
+    new ResizeObserver(function () { plan.style.setProperty('--plan-height', plan.offsetHeight + 'px'); }).observe(plan);
+  }
   var form = gb.querySelector('form'), lang = root.lang || 'en';
   var T = function (k) { return gb.getAttribute('data-t-' + k) || ''; };
   var out = {};
@@ -69,6 +70,8 @@
     out.become.hidden = !be; out.become.textContent = '';
     if (be) { var b = d.createElement('b'); b.textContent = T('tbecome') + ': '; out.become.appendChild(b); out.become.appendChild(d.createTextNode(be)); }
     if (why) filled++; if (be) filled++;
+    gb.querySelector('[data-act=example]').disabled = filled > 0 || form.elements.horizon.value !== '1';
+    gb.querySelector('[data-act=copy]').disabled = !filled;
     out.meter.style.width = (filled / 8 * 100) + '%';
     out.score.textContent = T('score').replace('{n}', filled);
   }
@@ -96,12 +99,25 @@
   gb.addEventListener('click', function (e) {
     var a = e.target.closest('[data-act]'); if (!a) return;
     if (a.getAttribute('data-act') === 'reset') { form.reset(); update(); say(''); form.elements.goal.focus(); return; }
+    if (a.getAttribute('data-act') === 'example') {
+      var target = new Date();
+      target.setMonth(target.getMonth() + 6);
+      var sample = lang === 'tr'
+        ? ['İlk kitabımı yazmak', 'Romanımın ilk taslağını bitireceğim.', '12 bölüm, toplam 48.000 kelime', 'Bugün dördüncü bölümün açılış sahnesini yaz.', 'Yıllardır anlattığım hikâyeyi tamamlamak istiyorum.', 'Kendi adımı bir kitabın sırtında görmek istiyorum.', 'Her gün yazmaya zaman ayıran biri']
+        : ['Write my first book', 'Finish the first draft of my novel.', '12 chapters, 48,000 words', 'Draft the opening scene of chapter four today.', 'I want to finish the story I’ve been telling for years.', 'I want to see my name on the spine of a book.', 'Someone who makes time to write every day'];
+      ['goal','s','m','a','r','why','become'].forEach(function (k,i) { form.elements[k].value = sample[i]; });
+      form.elements.t.value = [target.getFullYear(),String(target.getMonth()+1).padStart(2,'0'),String(target.getDate()).padStart(2,'0')].join('-');
+      update();
+      d.getElementById('plan').focus({preventScroll:true});
+      if (window.matchMedia('(max-width:840px)').matches) d.getElementById('plan').scrollIntoView();
+      return;
+    }
     var text = asText();
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(function () { say(T('copied')); }, function () { say(fallbackCopy(text) ? T('copied') : T('copyfail')); });
     } else say(fallbackCopy(text) ? T('copied') : T('copyfail'));
   });
-  form.addEventListener('input', update);
+  form.addEventListener('input', function () { update(); out.status.textContent = ''; });
   form.addEventListener('change', update);
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   update();
