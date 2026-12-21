@@ -1,7 +1,7 @@
 # The Key — website
 
 This `web` branch holds the source of the public website for **The Key**, a free, open-source goal & to-do app for Android.
-GitHub Pages serves it from the branch root at **https://theomgdev.github.io/The_Key/**.
+GitHub Pages serves it from the branch root at **https://thekey.cahitkarahan.com/**.
 
 > Looking for the app? The Android source lives on the [`master` branch](https://github.com/theomgdev/The_Key/tree/master), and builds are on the [Releases page](https://github.com/theomgdev/The_Key/releases/latest).
 

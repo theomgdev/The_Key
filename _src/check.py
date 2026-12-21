@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
-        return super().translate_path(path.removeprefix('/The_Key'))
+        return super().translate_path(path)
 
     def log_message(self, *args):
         pass
@@ -16,7 +16,7 @@ class Handler(SimpleHTTPRequestHandler):
 os.chdir(root)
 server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
 Thread(target=server.serve_forever, daemon=True).start()
-base = f'http://127.0.0.1:{server.server_port}/The_Key/'
+base = f'http://127.0.0.1:{server.server_port}/'
 errors = []
 with sync_playwright() as p:
     browser = p.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))

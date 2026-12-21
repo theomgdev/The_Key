@@ -8,11 +8,11 @@ import en from './content-en.mjs';
 import tr from './content-tr.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://theomgdev.github.io/The_Key/';
+const SITE = 'https://thekey.cahitkarahan.com/';
 const REPO = 'https://github.com/theomgdev/The_Key';
 const DL = REPO + '/releases/latest';
 const VERSION = '2.0';
-const UPDATED = new Date().toISOString().slice(0, 10);
+const UPDATED = '2026-12-21';
 
 const PATHS = {
   en: { home: '', builder: 'goal-builder/', privacy: 'privacy/' },
@@ -112,7 +112,7 @@ function header(c, { homeHref, otherHref, onHome }) {
   return `<a class="skip" href="#main">${c.ui.skip}</a>
 ${SPRITE}
 <header class="top"><div class="wrap top-in">
-<a class="brand" href="https://theomgdev.github.io/${tr ? 'tr/' : ''}" aria-label="Cahit Karahan">${CK}<span>Cahit Karahan</span></a>
+<a class="brand" href="https://cahitkarahan.com/${tr ? 'tr/' : ''}" aria-label="Cahit Karahan">${CK}<span>Cahit Karahan</span></a>
 <a class="wordmark" href="${homeHref}">The Key</a>
 <nav class="nav" aria-label="${esc(c.ui.navLabel)}">${nav.map(([h,t]) => `<a href="${onHome ? h : homeHref + h}">${t}</a>`).join('')}</nav>
 <a class="lang" href="${otherHref}" hreflang="${c.other.lang}" lang="${c.other.lang}" title="${esc(c.ui.langSwitch)}" aria-label="${c.other.name}">${c.other.label}</a>
@@ -189,7 +189,7 @@ const appLd = (c, path) => ({
   installUrl: DL,
   codeRepository: REPO,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-  author: { '@type': 'Person', name: 'Cahit Karahan', url: 'https://theomgdev.github.io/' },
+  author: { '@type': 'Person', name: 'Cahit Karahan', url: 'https://cahitkarahan.com/' },
   featureList: c.features.list.join(', '),
 });
 const faqLd = (c) => ({
@@ -343,7 +343,7 @@ ${footer(c, { builderHref, privacyHref: './', otherHref })}
 
 // 404 can be served at any depth, so it uses absolute paths under the project path.
 function notFound() {
-  const base = '/The_Key/';
+  const base = '/';
   return `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
