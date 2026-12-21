@@ -211,6 +211,19 @@ public final class GoalsScreen extends Screen {
             bars.addView(cell, U.weight(1));
         }
         c.addView(bars);
+        // The introduction keeps up to two more interests after the first goal.
+        org.json.JSONArray focus = st.meta.optJSONArray("focusAreas");
+        if (filter == null && focus != null) {
+            U.Flow suggestions = new U.Flow();
+            for (int i = 1; i < Math.min(3, focus.length()); i++) {
+                final String area = focus.optString(i);
+                int index = Areas.index(area);
+                if (index < 0 || n[index] > 0) continue;
+                suggestions.addView(U.chip(U.s(R.string.g_add_in_area, Fmt.areaName(area)), false,
+                        () -> Editor.newGoal(a, Item.H_1Y, area)));
+            }
+            if (suggestions.getChildCount() > 0) c.addView(suggestions, U.lp(U.MP, U.WC, 0, 6, 0, 2));
+        }
         col.addView(c, U.lp(U.MP, U.WC, 0, 8, 0, 0));
     }
 

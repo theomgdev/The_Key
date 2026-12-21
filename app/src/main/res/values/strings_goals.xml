@@ -16,6 +16,7 @@
     <string name="g_all_achieved">Every goal here is achieved. What comes next?</string>
     <string name="g_only_someday">Only someday goals for now. Is one ready to become real?</string>
     <string name="g_add_goal">Add a goal</string>
+    <string name="g_add_in_area">+ %1$s goal</string>
     <string name="g_someday_n">Someday · %1$d</string>
     <string name="g_revisit">Revisit</string>
     <string name="g_someday_tip">Dreams wait here without pressure. When one feels ready, give it this year.</string>

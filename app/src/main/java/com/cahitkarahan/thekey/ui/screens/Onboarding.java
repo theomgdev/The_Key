@@ -2,6 +2,7 @@ package com.cahitkarahan.thekey.ui.screens;
 
 import android.graphics.Typeface;
 import android.graphics.Rect;
+import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -53,10 +54,43 @@ public final class Onboarding extends Screen {
     private ScrollView scroller;
     private final List<EditText> fields = new ArrayList<EditText>();
 
+    public Onboarding() { this(null); }
+
+    public Onboarding(Bundle saved) {
+        if (saved == null) return;
+        step = saved.getInt("step");
+        areas.addAll(saved.getStringArrayList("areas"));
+        goal = saved.getString("goal");
+        why = saved.getString("why");
+        first = saved.getString("first");
+        horizon = saved.getInt("horizon");
+        minutes = saved.getInt("minutes");
+        detail = saved.getInt("detail");
+        remind = saved.getBoolean("remind");
+        remindSet = true;
+    }
+
+    /** Activity recreation (font, theme or process changes) must not commit a half-written goal. */
+    public Bundle draft() {
+        // Leave room in Android's saved state transaction even after a very large paste.
+        if (goal.length() + why.length() + first.length() > 64000) return null;
+        Bundle b = new Bundle();
+        b.putInt("step", step);
+        b.putStringArrayList("areas", new ArrayList<String>(areas));
+        b.putString("goal", goal);
+        b.putString("why", why);
+        b.putString("first", first);
+        b.putInt("horizon", horizon);
+        b.putInt("minutes", minutes);
+        b.putInt("detail", detail);
+        b.putBoolean("remind", remind);
+        return b;
+    }
+
     @Override public String title() { return ""; }
 
     @Override public View build() {
-        if (detail < 0) detail = Prefs.detail();
+        if (detail < 0) detail = Math.max(0, Math.min(2, Prefs.detail()));
         if (!remindSet) { remind = Prefs.remind(); remindSet = true; }
         fields.clear();
         LinearLayout page = U.v();
@@ -122,7 +156,6 @@ public final class Onboarding extends Screen {
             }
             return super.dispatchTouchEvent(e);
         }
-
     }
 
     @Override public boolean onBack() {
@@ -399,6 +432,7 @@ public final class Onboarding extends Screen {
     private void feelStep(LinearLayout col) {
         col.addView(heading(U.s(R.string.ob_feel_t)), U.lp(U.MP, U.WC, 0, 12, 0, 18));
         col.addView(modeCard(0, Icons.LEAF, U.s(R.string.ob_simple), U.s(R.string.ob_simple_d)), U.lp(U.MP, U.WC, 0, 0, 0, 10));
+        col.addView(modeCard(1, Icons.PLAN, U.s(R.string.set_detail_1), U.s(R.string.set_detail_d1)), U.lp(U.MP, U.WC, 0, 0, 0, 10));
         col.addView(modeCard(2, Icons.SLIDERS, U.s(R.string.ob_expert), U.s(R.string.ob_expert_d)), U.lp(U.MP, U.WC));
 
         // Evening nudge: the "plan tomorrow tonight" ritual, quiet unless tomorrow is still empty.

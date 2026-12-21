@@ -106,11 +106,13 @@ public final class MainActivity extends Activity implements Store.Listener {
             snack(getString(st.recovered == 1 ? R.string.data_restored : R.string.data_unreadable), null, null);
             st.recovered = 0;
         }
-        if (!Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty()) push(new Onboarding());
-        else if (b != null ? b.getBoolean("settings") : fresh && getIntent().getBooleanExtra("settings", false)) {
+        boolean firstRun = !Prefs.b(Prefs.ONBOARDED, false) && st.items.isEmpty();
+        Bundle intro = b == null ? null : b.getBundle("intro");
+        if (!firstRun && (b != null ? b.getBoolean("settings") : fresh && getIntent().getBooleanExtra("settings", false))) {
             getIntent().removeExtra("settings");
             push(new SettingsScreen());
         }
+        if (firstRun || intro != null) push(new Onboarding(intro));
         if (BuildConfig.DEBUG && b == null) debugScreen(getIntent());
         if (fresh) handleIntent(getIntent());
         Alarms.schedule(this);
@@ -605,7 +607,8 @@ public final class MainActivity extends Activity implements Store.Listener {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt("tab", tab);
-        out.putBoolean("settings", current() instanceof SettingsScreen);
+        out.putBoolean("settings", stack.size() > 0 && stack.get(0) instanceof SettingsScreen);
+        if (current() instanceof Onboarding) out.putBundle("intro", ((Onboarding) current()).draft());
     }
 
     @Override protected void onDestroy() {

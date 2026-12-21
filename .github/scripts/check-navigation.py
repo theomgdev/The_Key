@@ -71,12 +71,23 @@ def run():
     swipe(reverse=True)
     tap(begin)
     tap("Sağlık" if tr else "Health")
+    tap("Para" if tr else "Money")
     tap(forward)
     for value in ("WalkGoal", "FirstWalk"):
         visible(forward, False)
         shell("input", "text", value)
         visible(forward)
         capture(value)
+        if value == "WalkGoal":
+            try:
+                shell("settings", "put", "system", "font_scale", "2.0")
+                time.sleep(2)
+                visible(value)
+                visible(forward)
+                capture("large-text")
+            finally:
+                shell("settings", "put", "system", "font_scale", "1.0")
+                time.sleep(2)
         tap(forward)
     visible(finish)
     swipe()  # No implicit save.
@@ -89,6 +100,9 @@ def run():
     shell("am", "force-stop", pkg)
     shell("am", "start", "-W", "-n", activity)
     visible("FirstWalk")
+    tap("Hedefler" if tr else "Goals")
+    visible("+ Para hedefi" if tr else "+ Money goal")
+    capture("goals")
     tap("Bakış" if tr else "Review")
     tap("Haftalık değerlendirmeyi başlat" if tr else "Start weekly review")
     for step in range(1, 7):

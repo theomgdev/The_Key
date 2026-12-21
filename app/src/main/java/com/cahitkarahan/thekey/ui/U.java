@@ -157,7 +157,8 @@ public final class U {
     public static final class Flow extends ViewGroup {
         private final int gap = U.dp(8);
 
-        public Flow() { super(ctx); }
+        public Flow() { this(ctx); }
+        public Flow(Context context) { super(context); }
 
         @Override protected void onMeasure(int ws, int hs) {
             int max = MeasureSpec.getSize(ws), x = 0, y = 0, line = 0;

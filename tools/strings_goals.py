@@ -17,6 +17,7 @@ S = {
     "g_all_achieved": ("Every goal here is achieved. What comes next?", "Buradaki her hedefe ulaştın. Sırada ne var?"),
     "g_only_someday": ("Only someday goals for now. Is one ready to become real?", "Şimdilik sadece bir gün hedefleri var. Biri gerçeğe dönüşmeye hazır mı?"),
     "g_add_goal": ("Add a goal", "Hedef ekle"),
+    "g_add_in_area": ("+ %1$s goal", "+ %1$s hedefi"),
     "g_someday_n": ("Someday · %1$d", "Bir gün · %1$d"),
     "g_revisit": ("Revisit", "Göz at"),
     "g_someday_tip": ("Dreams wait here without pressure. When one feels ready, give it this year.",

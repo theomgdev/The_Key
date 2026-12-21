@@ -16,6 +16,7 @@
     <string name="g_all_achieved">Buradaki her hedefe ulaştın. Sırada ne var?</string>
     <string name="g_only_someday">Şimdilik sadece bir gün hedefleri var. Biri gerçeğe dönüşmeye hazır mı?</string>
     <string name="g_add_goal">Hedef ekle</string>
+    <string name="g_add_in_area">+ %1$s hedefi</string>
     <string name="g_someday_n">Bir gün · %1$d</string>
     <string name="g_revisit">Göz at</string>
     <string name="g_someday_tip">Hayaller burada baskısız bekler. Biri hazır hissettirdiğinde ona bu yılı ver.</string>

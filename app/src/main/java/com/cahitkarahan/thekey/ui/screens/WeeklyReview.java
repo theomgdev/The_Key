@@ -217,17 +217,16 @@ public final class WeeklyReview extends Screen {
                 U.pad(w, 52, 0, 8, 6);
                 c.addView(w);
             }
-            LinearLayout chips = U.h();
-            U.pad(chips, 50, 0, 0, 0);
+            U.Flow chips = new U.Flow();
             chips.addView(U.chip(U.s(R.string.rv_keep), kept.contains(g.id), new Runnable() {
                 @Override public void run() {
                     if (!kept.remove(g.id)) kept.add(g.id);
                     refresh();
                 }
-            }), U.lp(U.WC, U.WC, 0, 0, 8, 0));
+            }));
             chips.addView(U.chip(U.s(R.string.rv_adjust), false, new Runnable() {
                 @Override public void run() { a.edit(g, null); }
-            }), U.lp(U.WC, U.WC, 0, 0, 8, 0));
+            }));
             chips.addView(U.chip(U.s(R.string.rv_drop), false, new Runnable() {
                 @Override public void run() {
                     g.status = Item.DROPPED;
@@ -239,7 +238,7 @@ public final class WeeklyReview extends Screen {
                     });
                 }
             }));
-            c.addView(chips);
+            c.addView(chips, U.lp(U.MP, U.WC, 50, 0, 0, 0));
             col.addView(c, U.lp(U.MP, U.WC, 0, 0, 0, 10));
         }
     }
