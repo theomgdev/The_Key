@@ -53,6 +53,7 @@ public final class Onboarding extends Screen {
     private TextView next;
     private ScrollView scroller;
     private final List<EditText> fields = new ArrayList<EditText>();
+    private int restoreFocus = -1;
 
     public Onboarding() { this(null); }
 
@@ -65,6 +66,7 @@ public final class Onboarding extends Screen {
         first = saved.getString("first");
         horizon = saved.getInt("horizon");
         minutes = saved.getInt("minutes");
+        restoreFocus = saved.getInt("focus", -1);
         detail = saved.getInt("detail");
         remind = saved.getBoolean("remind");
         remindSet = true;
@@ -82,6 +84,9 @@ public final class Onboarding extends Screen {
         b.putString("first", first);
         b.putInt("horizon", horizon);
         b.putInt("minutes", minutes);
+        for (int i = 0; i < fields.size(); i++) {
+            if (fields.get(i).hasFocus()) b.putInt("focus", i);
+        }
         b.putInt("detail", detail);
         b.putBoolean("remind", remind);
         return b;
@@ -117,7 +122,15 @@ public final class Onboarding extends Screen {
             moved = false;
             U.enter(body, 0);
             scroll.post(() -> U.say(scroll, U.s(R.string.ob_progress, step + 1, STEPS)));
+        } else if (restoreFocus >= 0 && restoreFocus < fields.size()) {
+            // A larger font can push the active field entirely behind the still-open keyboard.
+            EditText active = fields.get(restoreFocus);
+            scroll.post(() -> {
+                active.requestFocus();
+                active.requestRectangleOnScreen(new Rect(0, 0, active.getWidth(), active.getHeight()), true);
+            });
         } else if (y > 0) scroll.post(() -> scroll.scrollTo(0, y));
+        restoreFocus = -1;
         return root;
     }
 
@@ -270,7 +283,7 @@ public final class Onboarding extends Screen {
         key.setImageDrawable(Icons.get(Icons.KEY, T.accent, 2.4f));
         key.setContentDescription(U.s(R.string.app_name));
         halo.addView(key, U.flp(U.dp(84), U.dp(84), Gravity.CENTER));
-        col.addView(halo, U.lp(U.dp(160), U.dp(160), 0, 36, 0, 28));
+        col.addView(halo, U.lp(U.dp(160), U.dp(160), 0, 20, 0, 20));
         if (U.Anim.on) {
             // A key turning in a lock: one small motion, once.
             key.setRotation(-40);
