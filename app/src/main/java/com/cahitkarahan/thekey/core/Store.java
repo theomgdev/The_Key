@@ -51,7 +51,7 @@ public final class Store {
             if (tmp.exists()) f = tmp; else return false;
         }
         try {
-            fromJson(new JSONObject(read(f)));
+            loadFile(f);
             return true;
         } catch (Exception e) {
             // Corrupt file: keep it aside (the next save would overwrite it) and fall back to the newest backup.
@@ -60,11 +60,18 @@ public final class Store {
             f.renameTo(bad);
             File[] b = backups();
             for (int i = b.length - 1; i >= 0; i--) {
-                try { fromJson(new JSONObject(read(b[i]))); recovered = 1; return true; } catch (Exception ignored) {}
+                try { loadFile(b[i]); recovered = 1; return true; } catch (Exception ignored) {}
             }
             recovered = 2;
             return false;
         }
+    }
+
+    private void loadFile(File file) throws Exception {
+        JSONObject data = new JSONObject(read(file));
+        // An empty array is valid. A missing or malformed one should trigger backup recovery.
+        data.getJSONArray("items");
+        fromJson(data);
     }
 
     public synchronized void fromJson(JSONObject o) {
@@ -152,6 +159,8 @@ public final class Store {
             if (!b.exists() || b.length() == 0) {
                 File tmp = new File(dir, "backup.tmp"); // outside backups/, so it is never listed as one
                 writeSynced(tmp, json);
+                // Some filesystems cannot rename over an existing file. Only remove an empty backup.
+                if (b.isFile() && b.length() == 0) b.delete();
                 if (!tmp.renameTo(b)) tmp.delete();
             }
             File[] all = backups();

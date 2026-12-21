@@ -1025,6 +1025,24 @@ public class StoreTest extends ClockTestBase {
     }
 
     @Test
+    public void missingItemArrayIsNotAnEmptyStore() throws Exception {
+        task("kept");
+        st.save();
+        write(st.file(), "{}");
+        write(new File(dir, "backups/thekey-2026-12-17.json"), "{\"items\":null}");
+        Store other = new Store(dir);
+        assertTrue(other.load());
+        assertEquals(1, other.recovered);
+        assertEquals(Arrays.asList("kept"), titles(other.items));
+        assertEquals("{}", Store.read(new File(dir, "thekey.json.bad")));
+        // An intentionally empty list, including an older format without app metadata, is valid.
+        write(st.file(), "{\"items\":[]}");
+        assertTrue(other.load());
+        assertEquals(0, other.recovered);
+        assertTrue(other.items.isEmpty());
+    }
+
+    @Test
     public void emptyDailyBackupIsRewritten() throws Exception {
         // a crash while writing today's backup used to leave it empty for the whole day
         write(new File(dir, "backups/thekey-2026-12-16.json"), "");
