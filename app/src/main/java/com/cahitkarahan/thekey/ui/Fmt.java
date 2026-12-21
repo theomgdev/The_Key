@@ -59,7 +59,7 @@ public final class Fmt {
     }
 
     // Older fonts can show an empty square for newer emoji. Resolve once, without a font bundle.
-    private static final String[] AREA_ICONS = {"♥", "$", "⌂", "★", "☺", "↑", "◆", "◎", "♪"};
+    private static final String[] AREA_ICONS = {"♥", "$", "▲", "★", "&", "↑", "◆", "◎", "♪"};
     static {
         if (android.os.Build.VERSION.SDK_INT >= 23) {
             android.graphics.Paint paint = new android.graphics.Paint();
