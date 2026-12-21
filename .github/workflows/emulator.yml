@@ -11,6 +11,7 @@ on:
       - "VERSION"
       - ".github/workflows/emulator.yml"
       - ".github/scripts/emulator-screens.sh"
+      - ".github/scripts/check-navigation.py"
   workflow_dispatch:
 
 permissions:
@@ -122,7 +123,8 @@ jobs:
           disk-size: 2048M
           force-avd-creation: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          # API 16 produced black frames and SurfaceFlinger GL errors with SwiftShader.
+          emulator-options: -no-window -gpu ${{ matrix.api-level == 16 && 'off' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: ${{ matrix.animations-off }}
           # The action runs each script line separately, so all logic lives in one script.
           script: bash .github/scripts/emulator-screens.sh ${{ matrix.api-level }} apk/app-debug.apk out/api${{ matrix.api-level }}
@@ -143,7 +145,7 @@ jobs:
           disk-size: 2048M
           force-avd-creation: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.api-level == 16 && 'off' || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: ${{ matrix.animations-off }}
           script: |
             rm -rf out/api${{ matrix.api-level }}

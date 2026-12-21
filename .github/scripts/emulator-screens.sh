@@ -181,6 +181,20 @@ shoot() {
   capture "$dest"
 }
 
+# Use a clean CI emulator, never clear a developer's local data. Run before demo seeding.
+if [ "${GITHUB_ACTIONS:-}" = true ] && { [ "$api" = 28 ] || [ "$api" = 35 ]; }; then
+  lang=en
+  if [ "$api" = 35 ]; then
+    lang=tr
+    adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
+  fi
+  if ! python3 .github/scripts/check-navigation.py "$lang" "$out"; then
+    app_failure "Navigation failed ($lang); see the navigation screenshot and view hierarchy"
+  fi
+  adb shell pm clear "$pkg"
+  clear_dialogs
+fi
+
 # ---- 1. Every screen, dark and light ----------------------------------------------
 for theme in $themes; do
   for screen in $screens; do
