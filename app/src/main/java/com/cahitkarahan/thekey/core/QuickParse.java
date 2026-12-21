@@ -65,8 +65,8 @@ public final class QuickParse {
         else if (cut("!!")) r.importance = 4;
         else if (cut("!")) r.importance = 3;
         // --- duration ---
-        if (cut("~(\\d+(?:[.,]\\d+)?)\\s*(h|hr|hrs|hours?|sa|saat)")) r.minutes = (int) Math.round(num(g1) * 60);
-        else if (cut("~(\\d+)\\s*(m|min|mins|minutes?|dk|dakika)?")) r.minutes = Integer.parseInt(g1);
+        if (find("~(\\d+(?:[.,]\\d+)?)\\s*(h|hr|hrs|hours?|sa|saat)")) duration(60);
+        else if (find("~(\\d+)\\s*(m|min|mins|minutes?|dk|dakika)?")) duration(1);
         // --- key task ---
         if (cut("\\*|🔑")) r.key = true;
         // --- tags / area ---
@@ -81,6 +81,11 @@ public final class QuickParse {
         }
         m.appendTail(sb);
         s = sb.toString();
+        // An explicit "saat 10.05" is a clock even when both numbers form a valid date.
+        final String at = "(?:at\\s+|@|saat\\s+)", suf = "(?:['’]?[dt][ae])?";
+        String explicit = at + "(\\d{1,2})[:.](\\d{2})\\s*(am|pm)?" + suf + "(?!\\.\\d)";
+        boolean hasClock = find(explicit);
+        int[] t = hasClock ? readClock() : null;
         // --- date ---
         long day = 0;
         if (cut("today|bugün|bugun")) day = Dates.today();
@@ -95,8 +100,8 @@ public final class QuickParse {
         else if (cut("(\\d{1,3})\\s+(?:gün|gun)\\s+sonra")) day = Dates.addDays(Dates.today(), Integer.parseInt(g1));
         else if (cut("in\\s+(\\d{1,2})\\s+weeks?")) day = Dates.addDays(Dates.today(), 7 * Integer.parseInt(g1));
         else if (cut("(\\d{1,2})\\s+hafta\\s+sonra")) day = Dates.addDays(Dates.today(), 7 * Integer.parseInt(g1));
-        else if (cut("(\\d{4}-\\d{2}-\\d{2})")) day = Dates.parseYmd(g1);
-        else if (find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && !decimal() && (day = dm(g1, g2, g3)) != 0) drop();
+        else if (find("(\\d{4}-\\d{2}-\\d{2})") && (day = Dates.parseYmd(g1)) != 0) drop();
+        else if ((!hasClock || t != null) && find("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?") && !decimal() && (day = dm(g1, g2, g3)) != 0) drop();
         else if (r.repeat.length() == 0) {
             for (int d = 0; d < 7; d++) {
                 // "sun cream", "SAT prep", "wed in June": the short forms that are also words count
@@ -113,18 +118,23 @@ public final class QuickParse {
         int hh = -1, mm = 0;
         // Turkish writes 10.30 as well as 10:30 and adds a suffix: 15:30'da, saat 9'da, akşam 8'de.
         // An impossible time ("25:10") stays in the title instead of being dropped.
-        final String at = "(?:at\\s+|@|saat\\s+)", suf = "(?:['’]?[dt][ae])?";
-        int[] t = clock(at + "(\\d{1,2})[:.](\\d{2})\\s*(am|pm)?" + suf);
         if (t == null) t = clock("(\\d{1,2}):(\\d{2})\\s*(am|pm)?" + suf);
         // a bare 14.30 is a time only next to a day ("yarın 14.30"); "pay 12.50", "yarın 12.50 TL" stay numbers
         String dot = "(\\d{1,2})\\.(\\d{2})\\s*(am|pm)?" + suf;
         if (t == null && (day != 0 || r.due != 0) && find(dot) && !UNIT.matcher(s.substring(mEnd).trim()).matches()) t = clock(dot);
         if (t != null) { hh = t[0]; mm = t[1]; }
-        else if (cut("(?:at\\s+|@)?(\\d{1,2})\\s*(am|pm)")) { hh = ampm(Integer.parseInt(g1), g2); }
-        else if (cut(at + "(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); }
-        else if (cut("(?:akşam|aksam)\\s+(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); if (hh < 12) hh += 12; }
-        else if (cut("(?:sabah)\\s+(\\d{1,2})" + suf)) { hh = Integer.parseInt(g1); }
-        if (hh > 23 || mm > 59) hh = -1;
+        else if (find("(?:at\\s+|@)?(\\d{1,2})\\s*(am|pm)")) {
+            hh = ampm(Integer.parseInt(g1), g2);
+        } else if (find(at + "(\\d{1,2})" + suf + "(?!\\.\\d)")) {
+            hh = Integer.parseInt(g1);
+        } else if (find("(?:akşam|aksam)\\s+(\\d{1,2})" + suf)) {
+            hh = Integer.parseInt(g1);
+            if (hh < 12) hh += 12;
+        } else if (find("sabah\\s+(\\d{1,2})" + suf)) {
+            hh = Integer.parseInt(g1);
+        }
+        if (hh > 23) hh = -1;
+        if (t == null && hh >= 0) drop();
         if (hh < 0 && defaultHour > 0 && day != 0) hh = defaultHour;
         defaultHour = 0;
         if (hh >= 0) {
@@ -176,19 +186,32 @@ public final class QuickParse {
 
     /** A valid hh:mm match, removed from the text, as {hour, minute}; null leaves the text alone. */
     private static int[] clock(String regex) {
-        if (!find(regex)) return null;
+        return find(regex) ? readClock() : null;
+    }
+
+    private static int[] readClock() {
         int h = ampm(Integer.parseInt(g1), g3), m = Integer.parseInt(g2);
-        if (h > 23 || m > 59) return null;
+        if (h < 0 || h > 23 || m > 59) return null;
         drop();
         return new int[]{h, m};
     }
 
     private static int ampm(int h, String ap) {
         if (ap == null) return h;
+        if (h < 1 || h > 12) return -1;
         ap = ap.toLowerCase(Locale.ROOT);
         if (ap.equals("pm") && h < 12) return h + 12;
         if (ap.equals("am") && h == 12) return 0;
         return h;
+    }
+
+    // Live preview also parses pasted text. Keep unrepresentable durations verbatim.
+    private static void duration(int scale) {
+        long minutes = Math.round(num(g1) * scale);
+        if (minutes > 0 && minutes <= Integer.MAX_VALUE) {
+            r.minutes = (int) minutes;
+            drop();
+        }
     }
 
     private static double num(String x) {

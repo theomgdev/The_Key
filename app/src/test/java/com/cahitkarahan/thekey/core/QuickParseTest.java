@@ -15,6 +15,34 @@ public class QuickParseTest extends ClockTestBase {
 
     private static QuickParse.Result p(String s) { return QuickParse.parse(s); }
 
+    @Test public void oversizedDurationsStayInTitle() {
+        for (String s : Arrays.asList("oku ~2147483648dk", "read ~999999999999999999999",
+                "read ~100000000h")) {
+            QuickParse.Result r = p(s);
+            assertEquals(0, r.minutes);
+            assertEquals(s, r.title);
+        }
+    }
+
+    @Test public void explicitClockBeatsCalendarDate() {
+        QuickParse.Result r = p("ara saat 10.05");
+        assertAt(at(2026, 12, 16, 10, 5), r);
+        assertEquals("ara", r.title);
+        r = p("call at 10.05 on Friday");
+        assertAt(at(2026, 12, 18, 10, 5), r);
+        assertEquals("call", r.title);
+        assertDay(day(2027, 5, 10), p("ara 10.05"));
+    }
+
+    @Test public void invalidDatesAndHoursAreNotSilentlyRemoved() {
+        for (String s : Arrays.asList("meeting 2027-02-29", "toplantı saat 27", "call at 25.05",
+                "call at 12.90", "call 26pm", "meet 14:00pm")) {
+            QuickParse.Result r = p(s);
+            assertEquals(s, r.title);
+            assertEquals(0, r.due);
+        }
+    }
+
     private void assertDay(long expectedDay, QuickParse.Result r) {
         assertEquals(Dates.ymd(expectedDay) + " vs " + Dates.ymd(r.due), expectedDay, r.due);
         assertFalse(r.dueTime);
