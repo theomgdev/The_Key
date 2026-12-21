@@ -329,6 +329,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         s.a = this;
         s.st = st;
         boolean isTab = stack.isEmpty();
+        header.setVisibility(s instanceof Onboarding ? View.GONE : View.VISIBLE);
         nav.setVisibility(isTab ? View.VISIBLE : View.GONE);
         backBtn.setVisibility(isTab ? View.GONE : View.VISIBLE);
         header.setPadding(U.dp(isTab ? 16 : 4), U.dp(8), U.dp(8), U.dp(4));

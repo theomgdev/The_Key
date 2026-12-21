@@ -98,7 +98,7 @@
     <string name="set_privacy">Privacy</string>
     <string name="set_privacy_d">No accounts, no tracking, no ads. Your data stays on this phone.</string>
     <string name="set_replay">Replay the introduction</string>
-    <string name="set_replay_d">The five calm steps from your first day.</string>
+    <string name="set_replay_d">Finish to add a goal and set a new Key for today.</string>
     <string name="set_no_app">No app on this phone can open that link.</string>
     <string name="set_footer">“Discipline is the bridge between goals and accomplishment.” Jim Rohn</string>
     <string name="ob_skip">Skip</string>
@@ -109,7 +109,7 @@
     <string name="ob_method">Set goals that pull you forward, know why they matter, and take one small step every day.</string>
     <string name="ob_noaccount">No account. Everything stays on your phone.</string>
     <string name="ob_areas_t">Where do you want your life to go?</string>
-    <string name="ob_areas_d">Pick up to three areas to start with. The rest can wait; you can add them any time.</string>
+    <string name="ob_areas_d">Choose one to three areas. Start with the one you want to set a goal for.</string>
     <string name="ob_areas_count">%1$d of 3 picked</string>
     <string name="ob_goal_t">Name one goal</string>
     <string name="ob_goal_d">Make it clear enough that you\'ll know the day it\'s done.</string>

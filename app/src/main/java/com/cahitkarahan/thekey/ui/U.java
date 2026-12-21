@@ -153,6 +153,37 @@ public final class U {
         return d;
     }
 
+    /** Wrapping row of chips (there is no flow layout on API 14). */
+    public static final class Flow extends ViewGroup {
+        private final int gap = U.dp(8);
+
+        public Flow() { super(ctx); }
+
+        @Override protected void onMeasure(int ws, int hs) {
+            int max = MeasureSpec.getSize(ws), x = 0, y = 0, line = 0;
+            for (int i = 0; i < getChildCount(); i++) {
+                View v = getChildAt(i);
+                v.measure(MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                if (x > 0 && x + v.getMeasuredWidth() > max) { x = 0; y += line + gap; line = 0; }
+                x += v.getMeasuredWidth() + gap;
+                line = Math.max(line, v.getMeasuredHeight());
+            }
+            setMeasuredDimension(max, y + line);
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            int max = r - l, x = 0, y = 0, line = 0;
+            for (int i = 0; i < getChildCount(); i++) {
+                View v = getChildAt(i);
+                int w = v.getMeasuredWidth(), h = v.getMeasuredHeight();
+                if (x > 0 && x + w > max) { x = 0; y += line + gap; line = 0; }
+                v.layout(x, y, x + w, y + h);
+                x += w + gap;
+                line = Math.max(line, h);
+            }
+        }
+    }
+
     public static ScrollView scroll(View child) {
         ScrollView s = new ScrollView(ctx);
         s.setFillViewport(true);

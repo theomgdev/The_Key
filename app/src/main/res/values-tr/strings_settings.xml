@@ -98,7 +98,7 @@
     <string name="set_privacy">Gizlilik</string>
     <string name="set_privacy_d">Hesap yok, takip yok, reklam yok. Verilerin bu telefonda kalır.</string>
     <string name="set_replay">Tanıtımı yeniden izle</string>
-    <string name="set_replay_d">İlk günündeki beş sakin adım.</string>
+    <string name="set_replay_d">Tamamlarsan bir hedef eklenir ve bugünün Anahtarı değişir.</string>
     <string name="set_no_app">Bu telefonda o bağlantıyı açabilecek bir uygulama yok.</string>
     <string name="set_footer">“Disiplin, hedeflerle başarı arasındaki köprüdür.” Jim Rohn</string>
     <string name="ob_skip">Geç</string>
@@ -109,7 +109,7 @@
     <string name="ob_method">Seni ileri çeken hedefler koy, neden önemli olduklarını bil ve her gün küçük bir adım at.</string>
     <string name="ob_noaccount">Hesap yok. Her şey telefonunda kalır.</string>
     <string name="ob_areas_t">Hayatının nereye gitmesini istiyorsun?</string>
-    <string name="ob_areas_d">Başlamak için en fazla üç alan seç. Diğerleri bekleyebilir, istediğin zaman eklersin.</string>
+    <string name="ob_areas_d">Bir ila üç alan seç. İlk hedefini hangi alanda belirlemek istiyorsan önce onu seç.</string>
     <string name="ob_areas_count">3 alandan %1$d tanesi seçildi</string>
     <string name="ob_goal_t">Bir hedef belirle</string>
     <string name="ob_goal_d">Bittiği günü anlayacağın kadar net olsun.</string>

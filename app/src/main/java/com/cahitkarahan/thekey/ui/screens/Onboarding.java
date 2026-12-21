@@ -1,9 +1,11 @@
 package com.cahitkarahan.thekey.ui.screens;
 
 import android.graphics.Typeface;
+import android.graphics.Rect;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
@@ -48,14 +50,17 @@ public final class Onboarding extends Screen {
     private int horizon = Item.H_1Y, minutes = 5, detail = -1;
     private boolean remind = true, remindSet;
     private TextView next;
+    private ScrollView scroller;
+    private final List<EditText> fields = new ArrayList<EditText>();
 
     @Override public String title() { return ""; }
 
     @Override public View build() {
         if (detail < 0) detail = Prefs.detail();
         if (!remindSet) { remind = Prefs.remind(); remindSet = true; }
+        fields.clear();
         LinearLayout page = U.v();
-        U.pad(page, 24, 0, 24, 20);
+        U.pad(page, 24, 0, 24, 12);
         page.addView(top(), U.lp(U.MP, U.WC));
 
         LinearLayout body = U.v();
@@ -66,17 +71,58 @@ public final class Onboarding extends Screen {
         else feelStep(body);
         page.addView(body, U.lp(U.MP, U.WC, 0, 8, 0, 0));
 
-        View spacer = new View(U.ctx);
-        page.addView(spacer, new LinearLayout.LayoutParams(U.MP, 0, 1f));
-        page.addView(bottom(), U.lp(U.MP, U.WC, 0, 24, 0, 0));
-        final ScrollView s = U.scroll(page);
+        // Only the content scrolls. An unconstrained spacer can push the actions off screen.
+        final int y = moved || scroller == null ? 0 : scroller.getScrollY();
+        final ScrollView scroll = new StepScroll();
+        scroller = scroll;
+        scroll.addView(page, new FrameLayout.LayoutParams(U.MP, U.WC));
+        LinearLayout root = U.v();
+        root.addView(scroll, new LinearLayout.LayoutParams(U.MP, 0, 1f));
+        root.addView(bottom(), U.lp(U.MP, U.WC));
         if (moved) {
             moved = false;
             U.enter(body, 0);
-            // The shell restores the old scroll position on refresh; a new step should start at the top.
-            s.postDelayed(new Runnable() { @Override public void run() { s.scrollTo(0, 0); } }, 16);
+            scroll.post(() -> U.say(scroll, U.s(R.string.ob_progress, step + 1, STEPS)));
+        } else if (y > 0) scroll.post(() -> scroll.scrollTo(0, y));
+        return root;
+    }
+
+    /** Leave text selection, vertical scrolling and multi-touch to Android. */
+    private final class StepScroll extends ScrollView {
+        private float x, y;
+        private boolean candidate;
+
+        StepScroll() { super(U.ctx); }
+
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            int action = e.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                x = e.getX();
+                y = e.getY();
+                candidate = true;
+                Rect bounds = new Rect();
+                for (EditText field : fields) {
+                    if (field.getGlobalVisibleRect(bounds) && bounds.contains((int) e.getRawX(), (int) e.getRawY())) {
+                        candidate = false;
+                    }
+                }
+            }
+            float dx = e.getX() - x, dy = Math.abs(e.getY() - y);
+            if (e.getPointerCount() > 1 || (dy > U.dp(24) && dy > Math.abs(dx))) candidate = false;
+            if (action == MotionEvent.ACTION_UP && candidate && Math.abs(dx) >= U.dp(64)
+                    && Math.abs(dx) > 2 * dy) {
+                // Cancel a pressed tile before changing steps. Never swipe to skip or save.
+                MotionEvent cancel = MotionEvent.obtain(e);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                if (dx > 0 && step > 0) go(step - 1);
+                else if (dx < 0 && step < STEPS - 1 && canGoOn()) go(step + 1);
+                return true;
+            }
+            return super.dispatchTouchEvent(e);
         }
-        return s;
+
     }
 
     @Override public boolean onBack() {
@@ -109,7 +155,7 @@ public final class Onboarding extends Screen {
         TextView skip = U.tv(U.s(R.string.ob_skip), T.SMALL, T.muted);
         skip.setTypeface(U.medium);
         skip.setGravity(Gravity.CENTER);
-        skip.setMinHeight(U.dp(44));
+        skip.setMinHeight(U.dp(48));
         U.pad(skip, 14, 0, 14, 0);
         U.tap(skip, 18, new Runnable() { @Override public void run() { skip(); } });
         l.addView(skip);
@@ -118,10 +164,10 @@ public final class Onboarding extends Screen {
 
     private View bottom() {
         LinearLayout l = U.h();
+        U.pad(l, 20, 8, 20, 12);
         if (step > 0) {
             l.addView(U.button(U.s(R.string.ob_back), 2, new Runnable() { @Override public void run() { go(step - 1); } }));
         }
-        l.addView(new View(U.ctx), U.weight(1));
         int label = step == 0 ? R.string.ob_begin : step == STEPS - 1 ? R.string.ob_finish : R.string.ob_next;
         next = U.button(U.s(label), 0, new Runnable() {
             @Override public void run() {
@@ -129,8 +175,8 @@ public final class Onboarding extends Screen {
                 if (step == STEPS - 1) finish(next); else go(step + 1);
             }
         });
-        U.pad(next, 26, 10, 26, 10);
-        l.addView(next);
+        U.pad(next, 10, 10, 10, 10);
+        l.addView(next, U.weight(1));
         paintNext();
         return l;
     }
@@ -164,6 +210,7 @@ public final class Onboarding extends Screen {
 
     private EditText field(String hint, String value, boolean multi, final int which) {
         EditText e = U.field(hint, multi);
+        fields.add(e);
         e.setText(value);
         e.setSelection(value.length());
         e.addTextChangedListener(new TextWatcher() {
@@ -199,7 +246,7 @@ public final class Onboarding extends Screen {
 
         TextView name = U.label(U.s(R.string.app_name));
         name.setTextColor(T.accent);
-        col.addView(name);
+        col.addView(name, U.lp(U.WC, U.WC));
         TextView tag = heading(U.s(R.string.ob_tagline));
         tag.setGravity(Gravity.CENTER);
         col.addView(tag, U.lp(U.WC, U.WC, 0, 10, 0, 0));
@@ -280,16 +327,13 @@ public final class Onboarding extends Screen {
         col.addView(g, U.lp(U.MP, U.WC));
 
         col.addView(U.label(U.s(R.string.ob_when)), U.lp(U.MP, U.WC, 4, 18, 0, 8));
-        LinearLayout hs = U.h();
+        U.Flow hs = new U.Flow();
         for (final int h : HORIZONS) {
             hs.addView(U.chip(Fmt.horizon(h), horizon == h, new Runnable() {
                 @Override public void run() { horizon = h; refresh(); }
-            }), U.lp(U.WC, U.WC, 0, 0, 8, 0));
+            }));
         }
-        android.widget.HorizontalScrollView hsv = new android.widget.HorizontalScrollView(U.ctx);
-        hsv.setHorizontalScrollBarEnabled(false);
-        hsv.addView(hs);
-        col.addView(hsv);
+        col.addView(hs);
 
         // The why, with Rohn's line: reasons first, then methods.
         LinearLayout q = U.h();
@@ -314,7 +358,7 @@ public final class Onboarding extends Screen {
 
     /** Focus once the field is on screen; asking before it is attached does nothing on older phones. */
     private static void focusLater(final EditText e) {
-        e.postDelayed(new Runnable() { @Override public void run() { U.showKeyboard(e); } }, 260);
+        e.postDelayed(new Runnable() { @Override public void run() { if (e.getWindowToken() != null) U.showKeyboard(e); } }, 260);
     }
 
     // ---- step 4: a tiny first step, today ----
@@ -331,11 +375,11 @@ public final class Onboarding extends Screen {
         col.addView(f, U.lp(U.MP, U.WC));
 
         col.addView(U.label(U.s(R.string.ob_takes)), U.lp(U.MP, U.WC, 4, 18, 0, 8));
-        LinearLayout ms = U.h();
+        U.Flow ms = new U.Flow();
         for (final int m : MINUTES) {
             ms.addView(U.chip(Fmt.minutes(m), minutes == m, new Runnable() {
                 @Override public void run() { minutes = m; refresh(); }
-            }), U.lp(U.WC, U.WC, 0, 0, 8, 0));
+            }));
         }
         col.addView(ms);
 

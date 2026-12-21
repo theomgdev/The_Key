@@ -5,7 +5,6 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -57,6 +56,7 @@ public final class WeeklyReview extends Screen {
     }
 
     private void go(int s) {
+        U.hideKeyboard(a.overlay);
         step = Math.max(0, Math.min(STEPS - 1, s));
         stepChanged = true;
         refresh();
@@ -64,7 +64,7 @@ public final class WeeklyReview extends Screen {
 
     @Override public View build() {
         LinearLayout col = U.v();
-        U.pad(col, 16, 4, 16, 32);
+        U.pad(col, 16, 4, 16, 12);
         col.addView(dots(), U.lp(U.MP, U.WC, 0, 6, 0, 16));
         TextView h = U.title(U.s(TITLES[step]), T.H1);
         col.addView(h);
@@ -76,8 +76,10 @@ public final class WeeklyReview extends Screen {
             case 4: reflect(col); break;
             default: finished(col, h); break;
         }
-        nav(col);
-        return keepScroll(col);
+        LinearLayout root = U.v();
+        root.addView(keepScroll(col), new LinearLayout.LayoutParams(U.MP, 0, 1f));
+        nav(root);
+        return root;
     }
 
     /** Keeps the scroll while things change inside a step, starts at the top on a new step. */
@@ -90,9 +92,7 @@ public final class WeeklyReview extends Screen {
             final int yy = y;
             s.post(new Runnable() { @Override public void run() { s.scrollTo(0, yy); } });
         }
-        FrameLayout f = new FrameLayout(U.ctx);
-        f.addView(s, new FrameLayout.LayoutParams(U.MP, U.MP));
-        return f;
+        return s;
     }
 
     private View dots() {
@@ -109,12 +109,11 @@ public final class WeeklyReview extends Screen {
     }
 
     private void nav(LinearLayout col) {
-        col.addView(U.space(24));
         LinearLayout r = U.h();
+        U.pad(r, 16, 8, 16, 12);
         if (step > 0 && step < STEPS - 1) {
             r.addView(U.button(U.s(R.string.rv_prev), 2, new Runnable() { @Override public void run() { go(step - 1); } }));
         }
-        r.addView(U.grow());
         if (step < STEPS - 1) {
             r.addView(U.button(U.s(step == STEPS - 2 ? R.string.rv_finish : R.string.rv_next), 0, new Runnable() {
                 @Override public void run() {
@@ -122,9 +121,9 @@ public final class WeeklyReview extends Screen {
                     if (step + 1 == STEPS - 1) Prefs.put(Prefs.WEEK_REVIEWED, Dates.now());
                     go(step + 1);
                 }
-            }));
+            }), U.weight(1));
         } else {
-            r.addView(U.button(U.s(R.string.done), 0, new Runnable() { @Override public void run() { a.pop(); } }));
+            r.addView(U.button(U.s(R.string.done), 0, new Runnable() { @Override public void run() { a.pop(); } }), U.weight(1));
         }
         col.addView(r, U.lp(U.MP, U.WC));
     }

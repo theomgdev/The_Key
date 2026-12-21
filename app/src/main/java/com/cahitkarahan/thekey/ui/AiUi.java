@@ -1,7 +1,6 @@
 package com.cahitkarahan.thekey.ui;
 
 import android.annotation.TargetApi;
-import android.content.Context;
 import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Handler;
@@ -1149,7 +1148,7 @@ public final class AiUi {
                 box.addView(U.tv(U.s(R.string.ai_no_models), T.SMALL, T.muted));
                 return;
             }
-            Flow f = new Flow(U.ctx);
+            U.Flow f = new U.Flow();
             String cur = model.getText().toString().trim();
             int shown = 0;
             for (final String m : models) {
@@ -1225,36 +1224,5 @@ public final class AiUi {
     abstract static class Watch implements TextWatcher {
         @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
         @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
-    }
-
-    /** Wrapping row of chips (there is no flow layout on API 14). */
-    static final class Flow extends ViewGroup {
-        private final int gap = U.dp(8);
-
-        Flow(Context c) { super(c); }
-
-        @Override protected void onMeasure(int ws, int hs) {
-            int max = MeasureSpec.getSize(ws), x = 0, y = 0, line = 0;
-            for (int i = 0; i < getChildCount(); i++) {
-                View v = getChildAt(i);
-                v.measure(MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                if (x > 0 && x + v.getMeasuredWidth() > max) { x = 0; y += line + gap; line = 0; }
-                x += v.getMeasuredWidth() + gap;
-                line = Math.max(line, v.getMeasuredHeight());
-            }
-            setMeasuredDimension(max, y + line);
-        }
-
-        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-            int max = r - l, x = 0, y = 0, line = 0;
-            for (int i = 0; i < getChildCount(); i++) {
-                View v = getChildAt(i);
-                int w = v.getMeasuredWidth(), h = v.getMeasuredHeight();
-                if (x > 0 && x + w > max) { x = 0; y += line + gap; line = 0; }
-                v.layout(x, y, x + w, y + h);
-                x += w + gap;
-                line = Math.max(line, h);
-            }
-        }
     }
 }
