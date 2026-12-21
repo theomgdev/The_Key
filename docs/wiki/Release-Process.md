@@ -161,7 +161,7 @@ Only the account owner can do these steps. None can be automated, and some accep
 6. **Fill in the store listing** (*Grow users* → *Store presence* → *Main store listing*), in English and Turkish:
    - App name, short and full description: copy them from [`fastlane/metadata/android/en-US/`](https://github.com/theomgdev/The_Key/tree/master/fastlane/metadata/android/en-US) and `tr-TR/`.
    - Images: run `bash .github/scripts/fetch-store-assets.sh`, then upload the icon, the feature graphic and the phone screenshots it copies into `fastlane/metadata/android/<locale>/images/`.
-   - *Store settings*: category **Productivity**, a contact e-mail (shown publicly) and the website `https://theomgdev.github.io/The_Key/`.
+   - *Store settings*: category **Productivity**, a contact e-mail (shown publicly) and the website `https://thekey.cahitkarahan.com/`.
 
 7. **Complete *Policy and programs* → *App content*.** Answers that match the app are below: [privacy policy](#privacy-policy-url), [data safety](#data-safety-answers), [content rating](#content-rating-questionnaire), [target audience](#target-audience), [app access](#app-access). Ads: **No**. Government app, financial features, health app, news app: **No**.
 
@@ -173,8 +173,8 @@ Only the account owner can do these steps. None can be automated, and some accep
 
 ### Privacy policy URL
 
-- English: `https://theomgdev.github.io/The_Key/privacy/`
-- Turkish: `https://theomgdev.github.io/The_Key/tr/gizlilik/`
+- English: `https://thekey.cahitkarahan.com/privacy/`
+- Turkish: `https://thekey.cahitkarahan.com/tr/gizlilik/`
 
 Both are generated on the `web` branch from the same content as [PRIVACY.md](https://github.com/theomgdev/The_Key/blob/master/PRIVACY.md); change them together.
 

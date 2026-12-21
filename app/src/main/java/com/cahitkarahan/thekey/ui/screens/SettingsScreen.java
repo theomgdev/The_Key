@@ -59,7 +59,7 @@ public final class SettingsScreen extends Screen {
     /** Request codes; MainActivity forwards results to {@link #onResult} and {@link #onPermission}. */
     public static final int REQ_EXPORT = 7101, REQ_IMPORT = 7102, REQ_NOTIF = 7103;
     private static final String REPO = "https://github.com/theomgdev/The_Key",
-            SITE = "https://theomgdev.github.io/The_Key/";
+            SITE = "https://thekey.cahitkarahan.com/";
     private static final String BACKUP_PREFIX = "thekey-backup-";
     /** A shield with a check, for the privacy row (kept here: Icons.java is shared). */
     private static final String SHIELD = "M12 3L19.5 6V11.5C19.5 16 16.3 19.6 12 21C7.7 19.6 4.5 16 4.5 11.5V6ZM9 12L11.2 14.2L15.2 10";
@@ -272,7 +272,7 @@ public final class SettingsScreen extends Screen {
             @Override public void run() { a.push(new Onboarding()); }
         }));
         add(card, row(Icons.LINK, T.accent, U.s(R.string.set_github), "github.com/theomgdev/The_Key", chevron(), link(REPO)));
-        add(card, row(Icons.GLOBE, T.accent, U.s(R.string.set_site), "theomgdev.github.io/The_Key", chevron(), link(SITE)));
+        add(card, row(Icons.GLOBE, T.accent, U.s(R.string.set_site), "thekey.cahitkarahan.com", chevron(), link(SITE)));
         add(card, row(Icons.FLAG, T.accent, U.s(R.string.set_bug), U.s(R.string.set_bug_d), chevron(), link(REPO + "/issues/new/choose")));
 
         TextView quote = U.tv(U.s(R.string.set_footer), T.SMALL, T.faint);

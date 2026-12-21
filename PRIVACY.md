@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-12-19 · Applies to The Key 2.0 and later, from GitHub, Google Play or any other source · Also on the web: [English](https://theomgdev.github.io/The_Key/privacy/), [Türkçe](https://theomgdev.github.io/The_Key/tr/gizlilik/)_
+_Last updated: 2026-12-19 · Applies to The Key 2.0 and later, from GitHub, Google Play or any other source · Also on the web: [English](https://thekey.cahitkarahan.com/privacy/), [Türkçe](https://thekey.cahitkarahan.com/tr/gizlilik/)_
 
 **Short version: The Key does not collect anything. Your data stays on your phone.** The only time anything leaves your device is when *you* export a file or *you* turn on the optional AI features with your own key.
 
@@ -58,7 +58,7 @@ The app behaves the same whatever the source, but the store or site you download
 
 - **GitHub Releases / Obtainium:** GitHub counts downloads and keeps standard server logs under [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 - **Google Play:** Google handles the install and updates under Google's privacy policy. If you allowed it on your phone, Android also sends crash and "app not responding" diagnostics to Google; the maintainer then sees only aggregated statistics and stack traces in Play Console, never your tasks or goals. The app contains no Google or Firebase library.
-- **The website** (theomgdev.github.io/The_Key) sets no cookies and loads nothing from other servers; GitHub Pages may keep standard server logs.
+- **The website** (thekey.cahitkarahan.com) sets no cookies and loads nothing from other servers; GitHub Pages may keep standard server logs.
 
 ## Children
 
