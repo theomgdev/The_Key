@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- First launch and weekly review keep their navigation buttons visible while the content scrolls. The introduction also accepts horizontal swipes. Only the final button saves a goal.
+- The introduction restores drafts when Android recreates the screen and shows the Standard detail option. Goals offers shortcuts for the other areas you picked.
+- Quick add treats “saat 10.05” as a time, keeps invalid dates and times in the title, and handles pasted durations that are too large to store.
+- Recovery skips files missing their item list and can replace an empty daily backup on filesystems that block renaming over an existing file.
+
 ### Added
 - Google Play readiness: every release also ships a signed Android App Bundle (`TheKey-<version>.aab`) and the R8 `mapping.txt`; an optional workflow step uploads the bundle to a Google Play track once the owner adds a service account key. Store listing text in English and Turkish under `fastlane/metadata/android/`.
 - Privacy policy pages on the website (English and Turkish), for the Play listing.

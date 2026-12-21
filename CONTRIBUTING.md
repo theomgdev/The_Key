@@ -117,6 +117,7 @@ Also keep in mind:
 
 - **Unit tests** (`app/src/test`) run on the JVM: parsers (quick add EN/TR), scoring, streak logic, date math, store round-trips, migrations, AI response parsing. New logic needs tests.
 - **Emulator smoke tests** run in CI on API 16, 19, 21, 24, 28, 30, 33, 35 and 36: every screen is opened in dark and light themes, screenshots are taken, and the job fails on any crash of our package.
+- **First-run navigation** runs before demo data on disposable CI emulators in English (API 28) and Turkish (API 35). It checks visible controls, swipes, required fields, font changes, saving and reopening the first task, goal shortcuts and all six weekly review steps. For failures, inspect the `navigation/` directory in that API's screenshot artifact. The CI script clears the debug package after this test.
 - Run `./gradlew testDebugUnitTest lintDebug` before pushing.
 
 ## Commits and pull requests
