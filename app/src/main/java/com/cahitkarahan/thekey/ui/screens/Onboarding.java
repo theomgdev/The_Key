@@ -337,7 +337,7 @@ public final class Onboarding extends Screen {
         t.setMinimumHeight(U.dp(84));
         U.pad(t, 6, 12, 6, 12);
         U.bg(t, U.round(on ? T.a(color, T.dark ? 46 : 40) : T.surface, 18, on ? color : T.line));
-        TextView e = U.tv(Areas.EMOJI[i], 26, T.text);
+        TextView e = U.tv(Fmt.areaIcon(i), 26, T.text);
         e.setGravity(Gravity.CENTER);
         t.addView(e);
         TextView n = U.tv(name, T.SMALL, on ? T.text : T.muted);

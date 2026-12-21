@@ -58,10 +58,23 @@ public final class Fmt {
         return h >= 0 && h < n.length ? n[h] : "";
     }
 
+    // Older fonts can show an empty square for newer emoji. Resolve once, without a font bundle.
+    private static final String[] AREA_ICONS = {"♥", "$", "⌂", "★", "☺", "↑", "◆", "◎", "♪"};
+    static {
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            android.graphics.Paint paint = new android.graphics.Paint();
+            for (int i = 0; i < AREA_ICONS.length; i++) {
+                if (paint.hasGlyph(Areas.EMOJI[i])) AREA_ICONS[i] = Areas.EMOJI[i];
+            }
+        }
+    }
+
+    public static String areaIcon(int i) { return AREA_ICONS[i]; }
+
     public static String area(String key) {
         int i = Areas.index(key);
         if (i < 0) return key == null ? "" : key;
-        return Areas.EMOJI[i] + " " + U.arr(R.array.areas)[i];
+        return areaIcon(i) + " " + U.arr(R.array.areas)[i];
     }
 
     public static String areaName(String key) {

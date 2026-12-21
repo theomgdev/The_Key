@@ -197,7 +197,7 @@ public final class GoalsScreen extends Screen {
             int h = n[i] == 0 ? U.dp(4) : U.dp(10) + (int) (U.dp(30) * n[i] / (float) max);
             well.addView(bar, U.flp(U.MP, h, Gravity.BOTTOM));
             cell.addView(well, U.lp(U.dp(14), U.dp(40)));
-            TextView e = U.tv(Areas.EMOJI[i], T.SMALL, T.text);
+            TextView e = U.tv(Fmt.areaIcon(i), T.SMALL, T.text);
             e.setGravity(Gravity.CENTER);
             cell.addView(e, U.lp(U.WC, U.WC, 0, 6, 0, 0));
             View dot = new View(U.ctx);
@@ -253,7 +253,7 @@ public final class GoalsScreen extends Screen {
 
     private View areaHeader(String key, int n) {
         int i = Areas.index(key);
-        return header(i < 0 ? null : Areas.EMOJI[i], i < 0 ? T.faint : Areas.COLORS[i],
+        return header(i < 0 ? null : Fmt.areaIcon(i), i < 0 ? T.faint : Areas.COLORS[i],
                 i < 0 ? U.s(R.string.g_no_area) : Fmt.areaName(key), n);
     }
 
