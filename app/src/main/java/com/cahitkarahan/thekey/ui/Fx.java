@@ -90,13 +90,10 @@ public final class Fx {
         }
         if (pts > 0) floatPoints(a.overlay, pts, at != null ? at
                 : new float[]{a.overlay.getWidth() / 2f, a.overlay.getHeight() * 0.72f});
-        if (pts > 0 && achs.isEmpty() && level == 0) Sound.play(a, pts >= Rewards.P_TASK + Rewards.P_KEY ? Sound.CHIME : Sound.TICK);
-        if (sweep && level == 0) {
-            confetti(a.overlay);
-            Sound.play(a, Sound.CHIME);
-            a.snack(Txt.s("rw_sweep"), null, null);
-        }
-        if (!achs.isEmpty() && level == 0) Sound.play(a, Sound.CHIME);
+        // One sound per moment: a door rises (played by its sheet), a sweep or an achievement chimes, a step ticks.
+        if (level == 0) Sound.play(a, sweep || !achs.isEmpty() || pts >= Rewards.P_TASK + Rewards.P_KEY ? Sound.CHIME : Sound.TICK);
+        // The clean sweep shows at the top, so the Undo message at the bottom stays.
+        if (sweep) { achs.add(0, -1); if (level == 0) confetti(a.overlay); }
         if (level > 0) {
             final int lv = level;
             a.overlay.postDelayed(new Runnable() { @Override public void run() { levelUp(a, lv); } }, 450);
@@ -132,20 +129,25 @@ public final class Fx {
         U.elevate(b, 10);
         U.pad(b, 12, 10, 16, 10);
         int k = achs.get(idx);
-        b.addView(badge(k, true, 40));
+        if (k < 0) {
+            ImageView star = U.icon(Icons.STAR, T.accent, 40);
+            U.bg(star, U.oval(T.a(T.accent, 40)));
+            U.pad(star, 9);
+            b.addView(star);
+        } else b.addView(badge(k, true, 40));
         LinearLayout t = U.v();
-        TextView l = U.tv(Txt.s("rw_unlocked"), T.TINY, T.accent);
+        TextView l = U.tv(Txt.s(k < 0 ? "rw_today" : "rw_unlocked"), T.TINY, T.accent);
         l.setTypeface(U.medium);
         l.setAllCaps(true);
         t.addView(l);
-        TextView n = U.title(Txt.arr("rw_ach_names")[k], T.BODY);
+        TextView n = U.title(k < 0 ? Txt.s("rw_sweep") : Txt.arr("rw_ach_names")[k], T.BODY);
         U.ell(n, 2);
         t.addView(n);
         b.addView(t, U.lp(0, U.WC, 12, 0, 0, 0));
         ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = 1;
         final boolean last = idx == achs.size() - 1 || idx == 2;
         if (idx == 2 && achs.size() > 3) b.addView(U.badge("+" + (achs.size() - 3), T.accent));
-        b.setContentDescription(Txt.s("rw_unlocked") + ": " + n.getText());
+        b.setContentDescription(l.getText() + ": " + n.getText());
         final Runnable hide = new Runnable() {
             @Override public void run() {
                 if (b.getParent() == null) return;

@@ -27,7 +27,7 @@ concurrency:
 
 env:
   # Release APK size budget: 300 KB.
-  APK_BUDGET_BYTES: "407200" # TEMP: measuring, revert before merge
+  APK_BUDGET_BYTES: "307200"
   THEKEY_BUILD_NUMBER: ${{ github.run_number }}
 
 jobs:
