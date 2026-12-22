@@ -723,9 +723,11 @@ public final class MainActivity extends Activity implements Store.Listener {
         if (i == null) return;
         if (i.getBooleanExtra("tk_demo", false)) {
             try {
+                // Credit the demo week afresh and quietly: the old ledger must go before the demo's own
+                // change runs a sync, or every demo item would count as newly earned (and open a door).
+                st.meta.remove("rw");
                 Class.forName("com.cahitkarahan.thekey.Demo").getMethod("seed", Store.class).invoke(null, st);
                 Prefs.put(Prefs.ONBOARDED, true);
-                st.meta.remove("rw"); // credit the demo week afresh, quietly
                 Rewards.sync(st, Prefs.l(Prefs.WEEK_REVIEWED, 0));
                 App.save(this);
             } catch (Throwable ignored) { }
