@@ -46,7 +46,7 @@ public final class TrophyScreen extends Screen {
             LinearLayout card = U.v();
             U.bg(card, U.round(T.surface, 18, T.line));
             U.pad(card, 6, 10, 6, 6);
-            LinearLayout row = null;
+            LinearLayout row = U.h();
             int n = 0;
             for (int k = 0; k < Rewards.ACH.length; k++) {
                 if (Rewards.GROUP[k] != gi) continue;

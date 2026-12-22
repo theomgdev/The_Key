@@ -378,7 +378,7 @@ public final class Rewards {
             if (e != null && t.equals(e.optString(2)) && e.optInt(0) > 0) out.add(new Entry(e.optInt(0), e.optInt(1), e.optLong(3)));
         }
         java.util.Collections.sort(out, new java.util.Comparator<Entry>() {
-            public int compare(Entry a, Entry b) { return b.points - a.points; }
+            @Override public int compare(Entry a, Entry b) { return b.points - a.points; }
         });
         return out;
     }
