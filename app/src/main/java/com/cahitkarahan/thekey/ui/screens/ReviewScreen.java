@@ -174,8 +174,9 @@ public final class ReviewScreen extends Screen {
         t.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView v = U.title(value, T.H2);
         v.setTextColor(color);
+        v.setGravity(Gravity.CENTER);
         U.ell(v, 1);
-        t.addView(v);
+        t.addView(v, U.lp(U.MP, U.WC));
         TextView l = U.tv(label, T.TINY, T.muted);
         l.setGravity(Gravity.CENTER);
         U.ell(l, 2);

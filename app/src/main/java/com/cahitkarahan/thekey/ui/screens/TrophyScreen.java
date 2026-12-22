@@ -100,11 +100,12 @@ public final class TrophyScreen extends Screen {
         LinearLayout t = U.v();
         t.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView a1 = U.title(v, T.H3);
+        a1.setGravity(Gravity.CENTER);
         U.ell(a1, 1);
-        t.addView(a1);
+        t.addView(a1, U.lp(U.MP, U.WC));
         TextView l = U.tv(label, T.TINY, T.muted);
         l.setGravity(Gravity.CENTER);
-        t.addView(l);
+        t.addView(l, U.lp(U.MP, U.WC));
         t.setContentDescription(v + " " + label);
         return t;
     }
