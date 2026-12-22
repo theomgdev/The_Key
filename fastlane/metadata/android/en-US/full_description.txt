@@ -24,6 +24,7 @@ HABITS, VIEWS AND REVIEW
 • Habits every day, on weekdays, every few days, weekly, monthly or yearly, with forgiving streaks: one missed day pauses the streak instead of zeroing it ("never miss twice")
 • Smart order with a transparent score, a By day view, the Eisenhower matrix, by goal and by area, plus 14 built-in sort orders
 • Compass lists: Turn-ons, Turn-offs and Rules & advice
+• Quiet rewards: points, doors and 40 achievements for real progress only, and an evening harvest of the day's wins
 • Weekly review and fresh-start prompts on Mondays and the first of the month
 
 OPTIONAL AI, WITH YOUR OWN KEY
