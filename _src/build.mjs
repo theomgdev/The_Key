@@ -252,7 +252,7 @@ ${builderForm(c)}
 </div></section>
 <section id="faq" class="wrap sec split"><div><p class="eb">${t('Before you install','Kurulumdan önce')}</p><h2>${t('Good to know.', 'Merak edilenler.')}</h2>
 <p><a class="line" href="${privacyHref}">${t('Privacy policy','Gizlilik politikası')} ${icon('arrow')}</a></p></div>
-<div>${c.faq.items.map(([q,a],i)=>details(q,`<p>${a}</p>`,({3:'privacy',4:'ai',8:'community'})[i])).join('')}
+<div>${c.faq.items.map(([q,a],i)=>details(q,`<p>${a}</p>`,({3:'privacy',4:'ai',7:'rewards',9:'community'})[i])).join('')}
 ${details(t('How does the goal method work?', 'Hedef belirleme yöntemi nasıl işliyor?'), `<p>${t('I adapted Jim Rohn’s exercise. Pick a time horizon, write down why the goal matters and describe the person you want to become. Then choose one step you can schedule.', 'Jim Rohn’un bir alıştırmasını uyarladım. Bir zaman aralığı seç, hedefin senin için neden önemli olduğunu ve nasıl biri olmak istediğini yaz. Sonra takvime koyabileceğin bir adım seç.')}</p>`, 'method')}
 ${details(t('What informed the design?', 'Tasarımda hangi çalışmalardan yararlandın?'), `<ul>${c.science.cards.slice(0,6).map(([name,source,,example])=>`<li><b>${name}</b> (${source})<br>${example}</li>`).join('')}</ul>`, 'science')}
 </div></section>
@@ -376,7 +376,7 @@ function sitemap() {
   const groups = [['home', 1.0], ['builder', 0.7], ['privacy', 0.3]];
   const urls = [];
   for (const [k, pr] of groups) for (const l of ['en', 'tr']) {
-    urls.push(`<url><loc>${SITE + PATHS[l][k]}</loc><lastmod>${UPDATED}</lastmod><changefreq>monthly</changefreq><priority>${pr.toFixed(1)}</priority>
+    urls.push(`<url><loc>${SITE + PATHS[l][k]}</loc><lastmod>${k==='home'?'2026-12-22':UPDATED}</lastmod><changefreq>monthly</changefreq><priority>${pr.toFixed(1)}</priority>
 <xhtml:link rel="alternate" hreflang="en" href="${SITE + PATHS.en[k]}"/><xhtml:link rel="alternate" hreflang="tr" href="${SITE + PATHS.tr[k]}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE + PATHS.en[k]}"/></url>`);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>
