@@ -36,7 +36,9 @@ public final class Harvest {
         big.setTextColor(T.accent);
         big.setGravity(Gravity.CENTER);
         s.add(big);
-        s.add(U.tv(U.plural(R.plurals.rw_wins_today, day[1]), T.SMALL, T.muted));
+        TextView wins = U.tv(U.plural(R.plurals.rw_wins_today, day[1]), T.SMALL, T.muted);
+        wins.setGravity(Gravity.CENTER);
+        s.add(wins, U.lp(U.MP, U.WC));
         if (U.Anim.on && day[0] > 0) countUp(big, day[0]);
 
         // the next door
