@@ -14,6 +14,9 @@ import java.util.Locale;
 public final class Fmt {
     private Fmt() {}
 
+    /** A whole number with the locale's thousands separator (1,240 / 1.240). */
+    public static String num(long n) { return java.text.NumberFormat.getIntegerInstance().format(n); }
+
     public static String day(long day) {
         int d = Dates.daysFromToday(day);
         if (d == 0) return U.s(R.string.today);

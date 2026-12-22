@@ -118,7 +118,7 @@ public final class WeeklyReview extends Screen {
             r.addView(U.button(U.s(step == STEPS - 2 ? R.string.rv_finish : R.string.rv_next), 0, new Runnable() {
                 @Override public void run() {
                     if (step == STEPS - 2) saveJournal();
-                    if (step + 1 == STEPS - 1) Prefs.put(Prefs.WEEK_REVIEWED, Dates.now());
+                    if (step + 1 == STEPS - 1) { Prefs.put(Prefs.WEEK_REVIEWED, Dates.now()); a.rewards(); }
                     go(step + 1);
                 }
             }), U.weight(1));

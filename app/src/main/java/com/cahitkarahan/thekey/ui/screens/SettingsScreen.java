@@ -165,6 +165,10 @@ public final class SettingsScreen extends Screen {
                 Prefs.streaks(), pref(Prefs.STREAKS)));
         add(card, toggleRow(Icons.STAR, T.teal, U.s(R.string.set_celebrate), U.s(R.string.set_celebrate_d),
                 Prefs.celebrate(), pref(Prefs.CELEBRATE)));
+        add(card, toggleRow(Icons.TROPHY, T.teal, U.s(R.string.set_rewards), U.s(R.string.set_rewards_d),
+                Prefs.rewards(), pref(Prefs.REWARDS)));
+        add(card, toggleRow(Icons.BELL, T.teal, U.s(R.string.set_sounds), U.s(R.string.set_sounds_d),
+                Prefs.sounds(), pref(Prefs.SOUNDS)));
 
         final boolean fade = Prefs.fade();
         add(card, toggleRow(Icons.GHOST, T.teal, U.s(R.string.set_fade), U.plural(R.plurals.set_fade_desc, Prefs.fadeDays()),

@@ -14,11 +14,14 @@ import com.cahitkarahan.thekey.core.Areas;
 import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Item;
 import com.cahitkarahan.thekey.core.Repeat;
+import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.core.Score;
 import com.cahitkarahan.thekey.core.Store;
 import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.ui.Editor;
 import com.cahitkarahan.thekey.ui.Fmt;
+import com.cahitkarahan.thekey.ui.Fx;
+import com.cahitkarahan.thekey.ui.Ring;
 import com.cahitkarahan.thekey.ui.Icons;
 import com.cahitkarahan.thekey.ui.Rows;
 import com.cahitkarahan.thekey.ui.Screen;
@@ -59,6 +62,7 @@ public final class ReviewScreen extends Screen {
         for (Item i : st.items) ids.put(i.id, i);
         LinearLayout col = U.v();
         U.pad(col, 16, 4, 16, 40);
+        if (Prefs.rewards()) journey(col);
         weekCard(col);
         reviewCard(col);
         wins(col);
@@ -66,6 +70,36 @@ public final class ReviewScreen extends Screen {
         habits(col);
         horizon(col);
         return U.scroll(col);
+    }
+
+    // ---- the journey: door, points, the trophy room --------------------------------------
+
+    private void journey(LinearLayout col) {
+        long xp = Rewards.xp(st);
+        int lv = Rewards.levelOf(xp);
+        long from = Rewards.doorAt(lv), to = Rewards.doorAt(lv + 1);
+        LinearLayout c = U.h();
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        U.bg(c, U.round(T.surface, 18, T.a(T.accent, 110)));
+        U.pad(c, 14, 12, 10, 12);
+        Ring r = new Ring(U.ctx, T.accent).stroke(3.5f).label(String.valueOf(lv));
+        r.set((float) (xp - from) / Math.max(1, to - from));
+        c.addView(r, U.lp(U.dp(46), U.dp(46)));
+        LinearLayout t = U.v();
+        TextView d = U.title(Fx.door(lv) + " · " + Fx.rank(lv), T.BODY);
+        U.ell(d, 1);
+        t.addView(d);
+        t.addView(Fx.bar((float) (xp - from) / Math.max(1, to - from)), U.lp(U.MP, U.dp(6), 0, 6, 0, 6));
+        TextView s = U.tv(U.s(R.string.rw_journey_line, Fmt.num(Rewards.day(st, Dates.today())[0]), Rewards.earnedCount(st), Rewards.ACH.length),
+                T.SMALL, T.muted);
+        U.ell(s, 1);
+        t.addView(s);
+        c.addView(t, U.lp(0, U.WC, 12, 0, 4, 0));
+        ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = 1;
+        c.addView(U.icon(Icons.NEXT, T.muted, 18));
+        c.setContentDescription(d.getText() + ". " + s.getText());
+        U.tap(c, 18, new Runnable() { @Override public void run() { a.push(new TrophyScreen()); } });
+        col.addView(c, U.lp(U.MP, U.WC, 0, 8, 0, 0));
     }
 
     // ---- the week in numbers ----------------------------------------------------------
