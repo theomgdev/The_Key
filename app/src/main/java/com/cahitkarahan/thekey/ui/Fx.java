@@ -78,7 +78,11 @@ public final class Fx {
 
     /** Shows what a sync returned. at = where the tap was, in overlay coordinates (or null). */
     public static void show(final MainActivity a, List<Rewards.Event> ev, float[] at) {
-        if (ev.isEmpty() || !Prefs.rewards()) return;
+        if (ev.isEmpty()) return;
+        if (!Prefs.rewards()) { // rewards off: only the tick of something done, if sounds are on
+            for (Rewards.Event e : ev) if (e.kind == Rewards.E_POINTS) { Sound.play(a, Sound.TICK); break; }
+            return;
+        }
         int pts = 0, level = 0;
         boolean sweep = false;
         final List<Integer> achs = new ArrayList<Integer>();
