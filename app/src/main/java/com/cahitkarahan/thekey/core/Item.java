@@ -60,6 +60,8 @@ public final class Item {
     public double order;
     /** The Key task: the one thing that makes the day a win. */
     public boolean key;
+    /** Finished while it was the Key task (complete() clears {@link #key} on tasks). */
+    public boolean keyDone;
     /** Opt-in fading (loss aversion). 0 = never fades. */
     public int fadeDays;
     /** Accountability partner (free text name). */
@@ -112,6 +114,7 @@ public final class Item {
             if (touched != 0) o.put("to", touched);
             putD(o, "o", order);
             if (key) o.put("key", true);
+            if (keyDone) o.put("kd", true);
             if (fadeDays != 0) o.put("f", fadeDays);
             if (postponed != 0) o.put("pp", postponed);
             if (spent != 0) o.put("sp", spent);
@@ -160,6 +163,7 @@ public final class Item {
         i.created = o.optLong("cr"); i.updated = o.optLong("up"); i.completed = o.optLong("co"); i.touched = o.optLong("to");
         i.order = o.optDouble("o", 0);
         i.key = o.optBoolean("key");
+        i.keyDone = o.optBoolean("kd");
         i.fadeDays = o.optInt("f");
         i.postponed = o.optInt("pp");
         i.spent = o.optInt("sp");

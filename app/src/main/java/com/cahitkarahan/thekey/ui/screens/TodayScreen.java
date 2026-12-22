@@ -14,7 +14,9 @@ import com.cahitkarahan.thekey.R;
 import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Item;
 import com.cahitkarahan.thekey.core.QuickParse;
+import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.sys.Prefs;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.Coach;
 import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Icons;
@@ -281,6 +283,7 @@ public final class TodayScreen extends Screen {
     private void eveningCard(LinearLayout col) {
         int h = Dates.hour(Dates.now());
         if (h < Prefs.evening() - 3) return;
+        harvestCard(col);
         long tomorrow = Dates.addDays(Dates.today(), 1);
         int planned = 0;
         for (Item i : st.openTasks()) if (i.due > 0 && Dates.startOfDay(i.due) == tomorrow) planned++;
@@ -295,6 +298,31 @@ public final class TodayScreen extends Screen {
         r.addView(U.icon(Icons.NEXT, T.muted, 18));
         c.addView(r);
         U.tap(c, 18, new Runnable() { @Override public void run() { Coach.planTomorrow(a); } });
+        col.addView(c, U.lp(U.MP, U.WC, 0, 18, 0, 0));
+    }
+
+    /** Evening: what the day's work earned, one tap from the harvest. Only when there is something to reap. */
+    private void harvestCard(LinearLayout col) {
+        if (!Prefs.rewards()) return;
+        int[] day = Rewards.day(st, Dates.today());
+        if (day[1] == 0) return;
+        LinearLayout c = U.v();
+        U.bg(c, U.round(T.a(T.accent, T.dark ? 26 : 30), 20, T.a(T.accent, 110)));
+        U.pad(c, 16, 14, 14, 14);
+        LinearLayout r = U.h();
+        r.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        r.addView(U.icon(Icons.LEAF, T.accent, 22));
+        LinearLayout t = U.v();
+        t.addView(U.title(Txt.s("rw_harvest"), T.H3));
+        t.addView(U.tv(U.plural(R.plurals.rw_wins_today, day[1]), T.SMALL, T.muted));
+        r.addView(t, U.lp(0, U.WC, 12, 0, 8, 0));
+        ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = 1;
+        TextView p = U.title("+" + com.cahitkarahan.thekey.ui.Fmt.num(day[0]), T.H2);
+        p.setTextColor(T.accent);
+        r.addView(p);
+        c.addView(r);
+        c.setContentDescription(Txt.s("rw_harvest") + ", " + U.plural(R.plurals.rw_points_n, day[0]));
+        U.tap(c, 20, new Runnable() { @Override public void run() { com.cahitkarahan.thekey.ui.Harvest.open(a); } });
         col.addView(c, U.lp(U.MP, U.WC, 0, 18, 0, 0));
     }
 

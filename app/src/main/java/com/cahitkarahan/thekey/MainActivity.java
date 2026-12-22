@@ -23,14 +23,18 @@ import android.widget.TextView;
 
 import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Item;
+import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.core.Score;
 import com.cahitkarahan.thekey.core.Store;
 import com.cahitkarahan.thekey.sys.Alarms;
 import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.sys.Widget;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.Burst;
 import com.cahitkarahan.thekey.ui.Coach;
+import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Editor;
+import com.cahitkarahan.thekey.ui.Fx;
 import com.cahitkarahan.thekey.ui.Icons;
 import com.cahitkarahan.thekey.ui.Screen;
 import com.cahitkarahan.thekey.ui.Sheet;
@@ -46,6 +50,7 @@ import com.cahitkarahan.thekey.ui.screens.PlanScreen;
 import com.cahitkarahan.thekey.ui.screens.ReviewScreen;
 import com.cahitkarahan.thekey.ui.screens.SettingsScreen;
 import com.cahitkarahan.thekey.ui.screens.TodayScreen;
+import com.cahitkarahan.thekey.ui.screens.TrophyScreen;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +71,8 @@ public final class MainActivity extends Activity implements Store.Listener {
     private int insetTop, insetBottom;
     private Configuration lastConfig;
     private boolean saveQueued, restartPending, shown, resumed;
+    /** Where the last celebrated tap was (overlay coordinates), for the points that rise from it. */
+    private float[] tapAt;
     /** Rolls the pages over to the new day when midnight passes with the app open. */
     private final Runnable midnight = new Runnable() {
         @Override public void run() { Prefs.put(Prefs.LAST_OPEN, Dates.now()); newDay(); nextMidnight(); }
@@ -101,6 +108,14 @@ public final class MainActivity extends Activity implements Store.Listener {
         // A restart (theme, language, system change) passes the tab it came from in the intent.
         int start = b != null ? b.getInt("tab", 0) : getIntent().getIntExtra("tab", 0);
         showTab(start >= 0 && start < tabs.length ? start : 0);
+        // The first run with rewards credits what was already done, quietly, and says so once.
+        boolean credit = !st.meta.has("rw");
+        rewards();
+        if (credit && Rewards.xp(st) > 0 && Prefs.rewards() && b == null) {
+            snack(Txt.s("rw_credited", Fmt.num(Rewards.xp(st))), Txt.s("rw_see"), new Runnable() {
+                @Override public void run() { push(new TrophyScreen()); }
+            });
+        }
         if (st.recovered != 0) {
             // Tell the person once; the store object outlives this activity.
             snack(getString(st.recovered == 1 ? R.string.data_restored : R.string.data_unreadable), null, null);
@@ -358,6 +373,9 @@ public final class MainActivity extends Activity implements Store.Listener {
         List<Object[]> acts = new ArrayList<Object[]>();
         s.headerActions(acts);
         if (s.isTab()) {
+            if (Prefs.rewards()) acts.add(new Object[]{Icons.TROPHY, Txt.s("rw_title"), new Runnable() {
+                @Override public void run() { push(new TrophyScreen()); }
+            }});
             acts.add(new Object[]{Icons.SPARK, getString(R.string.ai_title), new Runnable() {
                 @Override public void run() { push(new AiScreen()); }
             }});
@@ -366,7 +384,9 @@ public final class MainActivity extends Activity implements Store.Listener {
             }});
         }
         for (Object[] a : acts) {
-            int color = a[0] == Icons.SPARK ? T.violet : T.text;
+            // The trophy glows brass while an achievement waits to be seen.
+            int color = a[0] == Icons.SPARK ? T.violet
+                    : a[0] == Icons.TROPHY && Rewards.lastEarned(st) > Prefs.l(Prefs.TROPHY_SEEN, 0) ? T.accent : T.text;
             actions.addView(U.iconBtn((String) a[0], color, (String) a[1], (Runnable) a[2]));
         }
         View body = s.build();
@@ -425,7 +445,22 @@ public final class MainActivity extends Activity implements Store.Listener {
         Snack.show(overlay, text, action, onAction, bar ? nav.getHeight() : insetBottom);
     }
 
-    public void celebrate(View from) { if (Prefs.celebrate()) Burst.at(overlay, from); }
+    public void celebrate(View from) {
+        int[] w = new int[2], h = new int[2];
+        from.getLocationInWindow(w);
+        overlay.getLocationInWindow(h);
+        tapAt = new float[]{w[0] - h[0] + from.getWidth() / 2f, w[1] - h[1] + from.getHeight() / 2f};
+        if (Prefs.celebrate()) Burst.at(overlay, from);
+    }
+
+    /** Brings points and achievements up to date and shows what was just earned. */
+    public void rewards() {
+        List<Rewards.Event> ev = Rewards.sync(st, Prefs.l(Prefs.WEEK_REVIEWED, 0));
+        Fx.show(this, ev, tapAt);
+        tapAt = null;
+    }
+
+    public int insetTop() { return insetTop; }
 
     /** Toggles an item done with undo and a small celebration. */
     public void toggleDone(final Item it, View from) {
@@ -456,6 +491,7 @@ public final class MainActivity extends Activity implements Store.Listener {
     }
 
     @Override public void onStoreChanged() {
+        rewards();
         refresh(current());
         if (!saveQueued) {
             saveQueued = true;
@@ -551,6 +587,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         long last = Prefs.l(Prefs.LAST_OPEN, 0);
         Prefs.put(Prefs.LAST_OPEN, Dates.now());
         if (last != 0 && Dates.startOfDay(last) != Dates.today()) newDay();
+        if (st != null && shown) rewards(); // a task finished from a notification while we were away
         nextMidnight();
         // Notifications may have been allowed in system settings while we were away.
         if (current() instanceof SettingsScreen) refresh(current());
@@ -688,6 +725,8 @@ public final class MainActivity extends Activity implements Store.Listener {
             try {
                 Class.forName("com.cahitkarahan.thekey.Demo").getMethod("seed", Store.class).invoke(null, st);
                 Prefs.put(Prefs.ONBOARDED, true);
+                st.meta.remove("rw"); // credit the demo week afresh, quietly
+                Rewards.sync(st, Prefs.l(Prefs.WEEK_REVIEWED, 0));
                 App.save(this);
             } catch (Throwable ignored) { }
         }
@@ -700,6 +739,8 @@ public final class MainActivity extends Activity implements Store.Listener {
         if ("settings".equals(scr)) push(new SettingsScreen());
         if ("onboarding".equals(scr)) push(new Onboarding());
         if ("add".equals(scr)) edit(null, null);
+        if ("trophies".equals(scr)) push(new TrophyScreen());
+        if ("harvest".equals(scr)) com.cahitkarahan.thekey.ui.Harvest.open(this);
         if ("goal".equals(scr)) {
             for (Item g : st.of(Item.GOAL, true)) { openGoal(g); break; }
         }

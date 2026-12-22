@@ -44,6 +44,7 @@ It is also an engineering statement: a full-featured app in a few hundred kiloby
 | 🎯 **Goals by horizon** | 1 / 3 / 5 / 10-year goals across your life areas, with *Why*, *Who I become*, S.M.A.R.T. fields and measurable progress. |
 | ⚡ **Quick add** | Natural language in English and Turkish: `call mom tomorrow 6pm #family !2 ~15m`. |
 | 🧭 **Compass lists** | Turn-ons, turn-offs and rules to myself, carried over from the original app. |
+| 🏆 **Quiet rewards** | Points, *doors* and 40 achievements for real progress only, and an evening *harvest* of the day's wins. Nothing for opening the app, nothing to lose, nothing to manage. |
 | 🌱 **Forgiving habits** | Streaks that follow "never miss twice" instead of resetting you to zero. |
 | 🤖 **Optional AI, your key** | Make a task S.M.A.R.T., break it down, sort by *any* criterion in plain words. Bring your own key; nothing goes through our servers (we have none). |
 | 🔒 **Private by design** | No account, no analytics, no ads. Data stays on your device as plain JSON you can export. |
@@ -102,6 +103,16 @@ Every screen is also captured on Android 4.4 through Android 16 (API 19 → 36);
 
 Daily and weekly habits with **forgiving streaks**: one missed day is a pause, not a reset ("never miss twice").
 
+### Rewards
+
+| Feature | What it does |
+|---|---|
+| Points | Earned only by real progress: tasks, Key tasks, habit check-ins, goal progress, planning tomorrow tonight, weekly reviews, focus time and a goal's *why*. Undo takes back only what it undid. |
+| Doors | Levels, called doors: every finished step unlocks the next one. Each door asks a little more than the last, with a title along the way. |
+| Achievements | 40 of them, for first steps, rhythm (streaks at 7, 21, 66 and 100 days, "never miss twice"), goals across horizons and life areas, and reflection. |
+| Today's harvest | In the evening, a card on *Today* opens the day's wins with the points they earned and how close the next door is, then leads into planning tomorrow. |
+| Small moments | A rising "+10", a short banner, a door that opens, light confetti and tiny synthesised chimes. All brief, all optional; sounds stay quiet in silent and vibrate mode. |
+
 ### Looks and languages
 
 Midnight Brass (dark), Parchment (light), AMOLED black, and Material You accent colours on Android 12+. English and Turkish, with more languages welcome ([translation guide](CONTRIBUTING.md#translations)).
@@ -118,6 +129,7 @@ Every feature maps to a principle with research behind it, and we say honestly h
 | Progress monitoring works best when recorded (Harkin et al., 2016) | Measurable goal progress |
 | Goal-gradient effect (Kivetz et al., 2006) | "Most progress" sort, step progress |
 | Fresh-start effect (Dai, Milkman & Riis, 2014) | Fresh-start prompts on Mondays and the first of the month |
+| Informational rewards help, controlling ones backfire (Deci, Koestner & Ryan, 1999); gamification has small-to-medium effects (Sailer & Homner, 2020) | Points and achievements for real progress only, nothing to lose |
 | Habits take ~66 days on average; one miss doesn't break them (Lally et al., 2010) | Forgiving streaks |
 | Self-forgiveness reduces later procrastination (Wohl et al., 2010) | No shaming after a slip |
 

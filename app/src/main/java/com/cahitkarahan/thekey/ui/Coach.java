@@ -7,6 +7,7 @@ import com.cahitkarahan.thekey.MainActivity;
 import com.cahitkarahan.thekey.R;
 import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Item;
+import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.core.Score;
 import com.cahitkarahan.thekey.core.Store;
 
@@ -106,26 +107,26 @@ public final class Coach {
         s.add(U.title(U.s(R.string.fresh_start), T.H2));
         s.add(U.tv(U.plural(R.plurals.fresh_start_explain, overdue.size()), T.SMALL, T.muted), U.lp(U.MP, U.WC, 0, 4, 0, 10));
         s.add(Rows.action(Icons.SUN, U.s(R.string.fs_today), new Runnable() {
-            @Override public void run() { for (Item i : overdue) st.postpone(i, Dates.today()); st.changed(); s.dismiss(); }
+            @Override public void run() { for (Item i : overdue) st.postpone(i, Dates.today()); Rewards.freshStart(st); st.changed(); s.dismiss(); }
         }));
         s.add(Rows.action(Icons.CAL, U.s(R.string.fs_spread), new Runnable() {
             @Override public void run() {
                 Score.sort(overdue, Score.SMART, false, st.lookup);
                 for (int k = 0; k < overdue.size(); k++) st.postpone(overdue.get(k), Dates.addDays(Dates.today(), k / 3));
-                st.changed(); s.dismiss();
+                Rewards.freshStart(st); st.changed(); s.dismiss();
             }
         }));
         s.add(Rows.action(Icons.BOX, U.s(R.string.fs_someday), new Runnable() {
             @Override public void run() {
                 for (Item i : overdue) { i.due = 0; i.dueTime = false; i.horizon = Item.H_SOMEDAY; st.touch(i); }
-                st.changed(); s.dismiss();
+                Rewards.freshStart(st); st.changed(); s.dismiss();
             }
         }));
         s.add(Rows.action(Icons.LEAF, U.s(R.string.fs_let_go), new Runnable() {
             @Override public void run() {
                 final List<Item> dropped = new ArrayList<Item>(overdue);
                 for (Item i : dropped) { i.status = Item.DROPPED; i.completed = Dates.now(); st.touch(i); }
-                st.changed(); s.dismiss();
+                Rewards.freshStart(st); st.changed(); s.dismiss();
                 a.snack(U.s(R.string.let_go_done, dropped.size()), U.s(R.string.undo), new Runnable() {
                     @Override public void run() { for (Item i : dropped) { i.status = Item.OPEN; i.completed = 0; } st.changed(); }
                 });

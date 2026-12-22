@@ -21,7 +21,7 @@ The maintainer cannot see your tasks, goals, habits, settings or keys, and has n
 
 ## Where your data lives
 
-- Tasks, goals, habits, reviews and settings are stored as JSON in the app's **private storage** on your device, with rotating local backups.
+- Tasks, goals, habits, reviews, points and achievements, and settings are stored as JSON in the app's **private storage** on your device, with rotating local backups.
 - **Export** writes a file to a place you choose. What happens to that file afterwards (cloud drive, chat app, …) is up to you and that service.
 - **Import** reads a file you choose.
 - Uninstalling the app or clearing its data deletes everything, including any AI keys.

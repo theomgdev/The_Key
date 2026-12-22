@@ -13,7 +13,8 @@ public final class Prefs {
         AI_ON = "aiOn", AI_CONFIG = "aiConfig", AI_CONTEXT = "aiContext", QUIET = "quiet", HAPTICS = "haptics",
         FOCUS_MIN = "focusMin", LAST_OPEN = "lastOpen", LEGACY_DONE = "legacyDone", WEEK_REVIEWED = "weekReviewed",
         TODAY_LIMIT = "todayLimit", SHOW_DONE = "showDone", PLAN_VIEW = "planView", PLAN_SORT = "planSort",
-        PLAN_AI_SORT = "planAiSort", DETAIL = "detail", TIPS = "tips";
+        PLAN_AI_SORT = "planAiSort", DETAIL = "detail", TIPS = "tips", REWARDS = "rewards", SOUNDS = "sounds",
+        TROPHY_SEEN = "trophySeen", HARVEST_SEEN = "harvestSeen";
 
     private static SharedPreferences p;
 
@@ -44,6 +45,9 @@ public final class Prefs {
     /** Short coaching notes (Settings > Tips). */
     public static boolean tips() { return b(TIPS, true); }
     public static boolean celebrate() { return b(CELEBRATE, true); }
+    /** Points, doors and achievements (Settings > Rewards). The ledger is kept either way. */
+    public static boolean rewards() { return b(REWARDS, true); }
+    public static boolean sounds() { return b(SOUNDS, true); }
     public static boolean remind() { return b(REMIND, true); }
     public static int morning() { return i(MORNING, 8); }
     public static int evening() { return i(EVENING, 21); }

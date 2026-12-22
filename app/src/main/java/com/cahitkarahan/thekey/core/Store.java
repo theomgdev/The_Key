@@ -419,6 +419,7 @@ public final class Store {
             i.status = done ? Item.DONE : Item.OPEN;
             i.completed = done ? now : 0;
             if (done && i.target > 0 && i.current < i.target && i.kind != Item.GOAL) i.current = i.target;
+            i.keyDone = done && i.key && i.kind != Item.GOAL;
             if (done) i.key = i.kind == Item.GOAL && i.key;
         }
         touch(i);

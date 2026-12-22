@@ -41,6 +41,7 @@ Effect sizes: Cohen's *d* or Hedges' *g* around 0.2 is small, 0.5 medium, 0.8 la
 | 20 | Commitment devices & accountability | 🟠 | Optional share/export of goals |
 | 21 | Choice overload & decision fatigue | 🔴 | Calm defaults, but we don't rely on these effects |
 | 22 | Zeigarnik effect (memory for unfinished tasks) | 🔴 | We cite it carefully; see note |
+| 23 | Rewards that inform, not control (gamification, overjustification) | 🟡 | Points, doors and achievements for real progress only; the evening harvest |
 
 ---
 
@@ -262,6 +263,18 @@ Effect sizes: Cohen's *d* or Hedges' *g* around 0.2 is small, 0.5 medium, 0.8 la
 
 ---
 
+## 23. Rewards that inform, not control
+
+**What it says.** Gamification works, modestly and depending on design: a meta-analysis of gamified learning found small to medium effects on cognitive (g ≈ 0.49), motivational (g ≈ 0.36) and behavioural (g ≈ 0.25) outcomes (Sailer & Homner, 2020), and an earlier review found mostly positive but context-dependent results (Hamari, Koivisto & Sarsa, 2014). The warning comes from self-determination research: in 128 experiments, **expected tangible rewards made for doing an activity undermined intrinsic motivation**, while **positive, informational feedback strengthened it** (Deci, Koestner & Ryan, 1999). Rewards help when they tell you about your competence and progress; they hurt when they feel like the reason to act.
+
+**Evidence.** 🟡 Moderate. Large meta-analyses, but effects vary a lot with design and context.
+
+**In The Key.** Points, *doors* (levels) and achievements are **feedback about progress you already made**: finishing tasks and Key tasks, habit check-ins, each tenth of a measurable goal, planning tomorrow tonight, weekly reviews, focus time and giving a goal its *why*. In the evening, **Today's harvest** shows the day's wins back to you (the progress principle, §7). Habit milestones sit at the lengths the research names (7, 21, 66 days; §15). Achievements reward balance across horizons and life areas (Jim Rohn) and *coming back* after a missed day (§16, §17).
+
+**Guardrails.** Nothing for opening the app, no daily login bonus, no points that decay, no streak or level you can lose, no leaderboards, nothing to buy, nothing to manage. Undo takes back only what it undid. The rules are listed in the app. Points, sounds and celebrations can each be turned off.
+
+---
+
 ## Ethical guardrails (summary)
 
 1. **No dark patterns.** No confirmshaming, nagging, fake urgency, fake scarcity, addictive design, hidden costs or streak hostage-taking. See the [Deceptive Design catalogue](https://www.deceptive.design/types) for what we avoid.
@@ -301,3 +314,6 @@ Effect sizes: Cohen's *d* or Hedges' *g* around 0.2 is small, 0.5 medium, 0.8 la
 26. Weinshall-Margel, K., & Shapard, J. (2011). Overlooked factors in the analysis of parole decisions. *Proceedings of the National Academy of Sciences, 108*(42), E833. https://doi.org/10.1073/pnas.1110910108
 27. Ghibellini, R., & Meier, B. (2025). Interruption, recall and resumption: A meta-analysis of the Zeigarnik and Ovsiankina effects. *Humanities and Social Sciences Communications, 12*. https://ideas.repec.org/a/pal/palcom/v12y2025i1d10.1057_s41599-025-05000-w.html
 28. Brignull, H. Deceptive patterns (types). https://www.deceptive.design/types
+29. Deci, E. L., Koestner, R., & Ryan, R. M. (1999). A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation. *Psychological Bulletin, 125*(6), 627–668.
+30. Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. *Educational Psychology Review, 32*, 77–112.
+31. Hamari, J., Koivisto, J., & Sarsa, H. (2014). Does gamification work? A literature review of empirical studies on gamification. *Proceedings of the 47th Hawaii International Conference on System Sciences*, 3025–3034.
