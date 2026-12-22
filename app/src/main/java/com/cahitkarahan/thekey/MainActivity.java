@@ -724,6 +724,8 @@ public final class MainActivity extends Activity implements Store.Listener {
             try {
                 Class.forName("com.cahitkarahan.thekey.Demo").getMethod("seed", Store.class).invoke(null, st);
                 Prefs.put(Prefs.ONBOARDED, true);
+                st.meta.remove("rw"); // credit the demo week afresh, quietly
+                Rewards.sync(st, Prefs.l(Prefs.WEEK_REVIEWED, 0));
                 App.save(this);
             } catch (Throwable ignored) { }
         }
@@ -736,6 +738,8 @@ public final class MainActivity extends Activity implements Store.Listener {
         if ("settings".equals(scr)) push(new SettingsScreen());
         if ("onboarding".equals(scr)) push(new Onboarding());
         if ("add".equals(scr)) edit(null, null);
+        if ("trophies".equals(scr)) push(new TrophyScreen());
+        if ("harvest".equals(scr)) com.cahitkarahan.thekey.ui.Harvest.open(this);
         if ("goal".equals(scr)) {
             for (Item g : st.of(Item.GOAL, true)) { openGoal(g); break; }
         }

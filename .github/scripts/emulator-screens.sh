@@ -28,7 +28,7 @@ out="${3:?output dir}"
 
 pkg="com.cahitkarahan.thekey.debug"
 activity="com.cahitkarahan.thekey.MainActivity"
-screens="today goals tasks matrix compass review ai settings onboarding add"
+screens="today goals tasks matrix compass review ai settings onboarding add trophies harvest"
 themes="dark light"
 remote_png="/data/local/tmp/tk_screen.png"
 settle_seconds="${SETTLE_SECONDS:-3}"

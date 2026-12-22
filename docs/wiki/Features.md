@@ -63,6 +63,10 @@ Three personal lists carried over from the original app: **Turn-ons** (what ligh
 
 A weekly guided review: wins first, then what is stuck, then the plan for next week. Fresh-start prompts appear at natural new beginnings: Mondays and the first of the month.
 
+## Rewards
+
+Quiet rewards for real progress: **points** (tasks, Key tasks, habit check-ins, goal progress, planning tomorrow tonight, weekly reviews, focus time, a goal's *why*), **doors** (levels with titles) and **40 achievements**. In the evening a *Today's harvest* card shows the day's wins and leads into planning tomorrow. Nothing is earned for opening the app, nothing decays, and undo takes back only what it undid. The trophy room (the trophy icon at the top) lists every achievement and exactly how points are earned. Settings → *Points & achievements* and *Sounds* turn them off.
+
 ## Focus timer
 
 A simple timebox for the current task. Pause, resume, extend. It never punishes running over.

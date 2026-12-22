@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Quiet rewards.** Points for real progress only (tasks, Key tasks, habit check-ins, each tenth of a measurable goal, planning tomorrow tonight, weekly reviews, focus time, a goal's *why*, *who*, obstacle and measure), **doors** (levels) with titles, and **40 achievements**. Undo takes back only what it undid; nothing is earned for opening the app and nothing decays. The first launch credits what you had already done, quietly.
+- **Trophy room** (trophy icon at the top of every tab): your door and how far to the next, points for the last 7 days, every achievement with its progress, and the full list of how points are earned.
+- **Today's harvest**: in the evening a card on *Today* opens the day's wins with their points, the next door and a way into planning tomorrow. *Review* starts with your door and today's points.
+- Small reward moments: a rising "+10", an achievement banner, a door-opening sheet, light confetti for big moments and a clean sweep of today's list, and tiny synthesised chimes (no audio files; silent in silent and vibrate mode).
+- Settings → *Points & achievements* and *Sounds*.
+
+### Changed
+- The adaptive icon layers now live in `drawable-anydpi-v26`, so the build no longer rasterises them into PNGs for Android versions that never use them (about 16 KB smaller).
+
 ### Fixed
 - First launch and weekly review keep their navigation buttons visible while the content scrolls. The introduction also accepts horizontal swipes. Only the final button saves a goal.
 - The introduction restores drafts when Android recreates the screen and shows the Standard detail option. Goals offers shortcuts for the other areas you picked.

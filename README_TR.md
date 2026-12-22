@@ -44,6 +44,7 @@ Aynı zamanda bir mühendislik duruşu: birkaç yüz kilobaytlık, **sıfır ü�
 | 🎯 **Ufka göre hedefler** | Hayat alanlarına yayılan 1 / 3 / 5 / 10 yıllık hedefler; *Neden*, *Kim olacağım*, S.M.A.R.T. alanları ve ölçülebilir ilerleme ile. |
 | ⚡ **Hızlı ekleme** | Türkçe ve İngilizce doğal dil: `annemi ara yarın 18:00 #aile !2 ~15dk`. |
 | 🧭 **Pusula listeleri** | Beni açanlar, beni kapatanlar ve kendime kurallarım; ilk uygulamadan taşındı. |
+| 🏆 **Sessiz ödüller** | Yalnızca gerçek ilerleme için puanlar, *kapılar* ve 40 başarım; akşamları günün kazanımlarını gösteren bir *hasat*. Uygulamayı açmaya ödül yok, kaybedecek bir şey yok, yönetecek bir şey yok. |
 | 🌱 **Affedici alışkanlıklar** | Seni sıfıra döndürmek yerine "iki kez üst üste kaçırma" kuralını izleyen seriler. |
 | 🤖 **İsteğe bağlı yapay zekâ, senin anahtarınla** | Görevi S.M.A.R.T. yap, adımlara böl, *istediğin herhangi bir ölçüte* göre sırala. Kendi anahtarını getirirsin; hiçbir şey bizim sunucumuzdan geçmez (sunucumuz yok). |
 | 🔒 **Baştan gizlilik** | Hesap yok, analiz yok, reklam yok. Veriler cihazında, dışa aktarabileceğin düz JSON olarak durur. |
@@ -102,6 +103,16 @@ Her ekran ayrıca Android 4.4'ten Android 16'ya (API 19 → 36) kadar çekilir; 
 
 **Affedici serilerle** günlük ve haftalık alışkanlıklar: bir günü kaçırmak sıfırlama değil, bir moladır ("iki kez üst üste kaçırma").
 
+### Ödüller
+
+| Özellik | Ne yapar |
+|---|---|
+| Puanlar | Yalnızca gerçek ilerlemeyle kazanılır: görevler, Anahtar görevler, alışkanlık işaretleri, hedef ilerlemesi, yarını bu akşamdan planlamak, haftalık bakış, odak süresi ve bir hedefin *nedeni*. Geri alma yalnızca geri aldığını götürür. |
+| Kapılar | Seviyelerin adı kapı: biten her adım bir sonrakini açar. Her kapı öncekinden biraz daha fazlasını ister; yol boyunca unvanlar gelir. |
+| Başarımlar | 40 başarım: ilk adımlar, ritim (7, 21, 66 ve 100 günlük seriler, "asla iki kez kaçırma"), ufuklara ve hayat alanlarına yayılan hedefler, düşünme. |
+| Günün hasadı | Akşamları *Bugün* ekranındaki kart günün kazanımlarını, kazandırdıkları puanlarla ve sonraki kapıya ne kaldığıyla açar, ardından yarını planlamaya geçirir. |
+| Küçük anlar | Yükselen bir "+10", kısa bir bildirim şeridi, açılan bir kapı, hafif konfeti ve minik sentezlenmiş sesler. Hepsi kısa, hepsi isteğe bağlı; sesler sessiz ve titreşim modunda çalmaz. |
+
 ### Görünüm ve diller
 
 Midnight Brass (koyu), Parchment (açık), AMOLED siyah ve Android 12+ için Material You vurgu renkleri. Türkçe ve İngilizce; yeni dillere kapımız açık ([çeviri rehberi](CONTRIBUTING.md#translations)).
@@ -118,6 +129,7 @@ Her özellik, arkasında araştırma olan bir ilkeye dayanır ve o araştırman�
 | İlerlemeyi izlemek, kayda geçirildiğinde en iyi sonucu verir (Harkin ve ark., 2016) | Ölçülebilir hedef ilerlemesi |
 | Hedef eğimi etkisi (Kivetz ve ark., 2006) | "En çok ilerleyen" sıralaması, adım ilerlemesi |
 | Yeni başlangıç etkisi (Dai, Milkman ve Riis, 2014) | Pazartesi ve ay başı hatırlatmaları |
+| Bilgi veren ödüller işe yarar, kontrol eden ödüller ters teper (Deci, Koestner ve Ryan, 1999); oyunlaştırmanın küçük-orta etkisi var (Sailer ve Homner, 2020) | Yalnızca gerçek ilerlemeye puan ve başarım, kaybedecek bir şey yok |
 | Alışkanlık ortalama ~66 günde oturur; bir kaçırma onu bozmaz (Lally ve ark., 2010) | Affedici seriler |
 | Kendini affetmek sonraki ertelemeyi azaltır (Wohl ve ark., 2010) | Bir aksamadan sonra utandırma yok |
 
