@@ -62,7 +62,10 @@ fi
     | sort -rn | head -15 | awk -F'\t' '{ printf "| `%s` | %s | %s |\n", $3, $1, $2 }'
   echo
   echo "</details>"
-} >> "$summary"
+} > "${TMPDIR:-/tmp}/apk-size.md"
+cat "${TMPDIR:-/tmp}/apk-size.md" >> "$summary"
+# The same table in the log: artifacts and job summaries are not always reachable.
+[ "$summary" = /dev/stdout ] || cat "${TMPDIR:-/tmp}/apk-size.md"
 
 echo "Release APK: ${rel_bytes} bytes ($(kb "$rel_bytes") KB), budget ${budget} bytes, ${pct}% used."
 if [ "$over" -eq 1 ]; then
