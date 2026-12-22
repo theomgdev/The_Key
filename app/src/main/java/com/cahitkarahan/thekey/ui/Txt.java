@@ -31,17 +31,17 @@ public final class Txt {
     }
 
     private static void load(String l) {
-        InputStream in = null;
+        BufferedReader r = null;
         try {
-            in = U.ctx.getAssets().open("t/" + l + ".txt");
-            BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+            InputStream in = U.ctx.getAssets().open("t/" + l + ".txt");
+            r = new BufferedReader(new InputStreamReader(in, "UTF-8"));
             for (String line; (line = r.readLine()) != null; ) {
                 int eq = line.indexOf('=');
                 if (eq > 0 && line.charAt(0) != '#') map.put(line.substring(0, eq), line.substring(eq + 1));
             }
         } catch (Exception ignored) {
         } finally {
-            if (in != null) try { in.close(); } catch (Exception ignored) { }
+            if (r != null) try { r.close(); } catch (Exception ignored) { } // closes the asset stream too
         }
     }
 
