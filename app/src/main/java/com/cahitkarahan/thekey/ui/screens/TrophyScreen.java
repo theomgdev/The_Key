@@ -10,6 +10,7 @@ import com.cahitkarahan.thekey.core.Dates;
 import com.cahitkarahan.thekey.core.Repeat;
 import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.sys.Prefs;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Fx;
 import com.cahitkarahan.thekey.ui.Ring;
@@ -23,10 +24,10 @@ import com.cahitkarahan.thekey.ui.U;
  * with its progress, and plainly how points are earned. Nothing here asks anything of you.
  */
 public final class TrophyScreen extends Screen {
-    @Override public String title() { return U.s(R.string.rw_title); }
+    @Override public String title() { return Txt.s("rw_title"); }
 
     @Override public String subtitle() {
-        return U.s(R.string.rw_count, Rewards.earnedCount(st), Rewards.ACH.length);
+        return Txt.s("rw_count", Rewards.earnedCount(st), Rewards.ACH.length);
     }
 
     @Override public void onShow() { Prefs.put(Prefs.TROPHY_SEEN, Dates.now()); }
@@ -36,7 +37,7 @@ public final class TrophyScreen extends Screen {
         U.pad(col, 16, 4, 16, 40);
         col.addView(levelCard(), U.lp(U.MP, U.WC, 0, 8, 0, 0));
         week(col);
-        String[] groups = U.arr(R.array.rw_groups);
+        String[] groups = Txt.arr("rw_groups");
         int cols = Math.max(3, Math.min(6, (int) ((U.ctx.getResources().getDisplayMetrics().widthPixels / U.density - 32) / 104)));
         for (int gi = 0; gi < groups.length; gi++) {
             TextView h = U.label(groups[gi]);
@@ -77,7 +78,7 @@ public final class TrophyScreen extends Screen {
         TextView rk = U.tv(Fx.rank(lv), T.BODY, T.accent);
         rk.setTypeface(U.medium);
         t.addView(rk);
-        TextView next = U.tv(U.s(R.string.rw_to_next, Fmt.num(to - xp), lv + 1), T.SMALL, T.muted);
+        TextView next = U.tv(Txt.s("rw_to_next", Fmt.num(to - xp), lv + 1), T.SMALL, T.muted);
         t.addView(next, U.lp(U.MP, U.WC, 0, 4, 0, 0));
         top.addView(t, U.lp(0, U.WC, 14, 0, 0, 0));
         ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = 1;
@@ -88,9 +89,9 @@ public final class TrophyScreen extends Screen {
         long today = Dates.today();
         int week = 0;
         for (int d = 0; d < 7; d++) week += Rewards.day(st, Dates.addDays(today, -d))[0];
-        tiles.addView(tile(Fmt.num(Rewards.day(st, today)[0]), U.s(R.string.rw_today)), U.weight(1));
-        tiles.addView(tile(Fmt.num(week), U.s(R.string.rw_week)), U.weight(1));
-        tiles.addView(tile(Fmt.num(xp), U.s(R.string.rw_total)), U.weight(1));
+        tiles.addView(tile(Fmt.num(Rewards.day(st, today)[0]), Txt.s("rw_today")), U.weight(1));
+        tiles.addView(tile(Fmt.num(week), Txt.s("rw_week")), U.weight(1));
+        tiles.addView(tile(Fmt.num(xp), Txt.s("rw_total")), U.weight(1));
         c.addView(tiles, U.lp(U.MP, U.WC, 0, 14, 0, 0));
         return c;
     }
@@ -119,9 +120,9 @@ public final class TrophyScreen extends Screen {
             labels[d] = wd[Repeat.iso(day) - 1];
         }
         LinearLayout c = U.card();
-        c.addView(U.label(U.s(R.string.rw_points_week)));
+        c.addView(U.label(Txt.s("rw_points_week")));
         ReviewScreen.Bars b = new ReviewScreen.Bars(U.ctx, v, labels);
-        b.setContentDescription(U.s(R.string.rw_points_week));
+        b.setContentDescription(Txt.s("rw_points_week"));
         c.addView(b, U.lp(U.MP, U.dp(104), 0, 6, 0, 0));
         col.addView(c, U.lp(U.MP, U.WC, 0, 12, 0, 0));
     }
@@ -133,7 +134,7 @@ public final class TrophyScreen extends Screen {
         c.setGravity(Gravity.CENTER_HORIZONTAL);
         U.pad(c, 4, 8, 4, 8);
         c.addView(Fx.badge(k, got, 52));
-        TextView n = U.tv(U.arr(R.array.rw_ach_names)[k], T.TINY, got ? T.text : T.muted);
+        TextView n = U.tv(Txt.arr("rw_ach_names")[k], T.TINY, got ? T.text : T.muted);
         n.setTypeface(U.medium);
         n.setGravity(Gravity.CENTER);
         U.ell(n, 2);
@@ -146,7 +147,7 @@ public final class TrophyScreen extends Screen {
                 c.addView(pr);
             }
         }
-        c.setContentDescription(n.getText() + ", " + (got ? U.s(R.string.rw_earned) : U.s(R.string.rw_locked)));
+        c.setContentDescription(n.getText() + ", " + (got ? Txt.s("rw_earned") : Txt.s("rw_locked")));
         U.tap(c, 14, new Runnable() { @Override public void run() { detail(k); } });
         return c;
     }
@@ -157,18 +158,18 @@ public final class TrophyScreen extends Screen {
         long when = Rewards.earned(st, k);
         boolean got = when >= 0;
         s.add(Fx.badge(k, got, 84), U.lp(U.dp(84), U.dp(84), 0, 8, 0, 12));
-        TextView t = U.title(U.arr(R.array.rw_ach_names)[k], T.H2);
+        TextView t = U.title(Txt.arr("rw_ach_names")[k], T.H2);
         t.setGravity(Gravity.CENTER);
         s.add(t);
-        TextView d = U.tv(U.arr(R.array.rw_ach_descs)[k], T.BODY, T.muted);
+        TextView d = U.tv(Txt.arr("rw_ach_descs")[k], T.BODY, T.muted);
         d.setGravity(Gravity.CENTER);
         s.add(d, U.lp(U.MP, U.WC, 0, 6, 0, 12));
         String status;
-        if (when > 0) status = U.s(R.string.rw_earned_on, Fmt.day(when));
-        else if (when == 0) status = U.s(R.string.rw_earned_before);
+        if (when > 0) status = Txt.s("rw_earned_on", Fmt.day(when));
+        else if (when == 0) status = Txt.s("rw_earned_before");
         else {
             int[] p = Rewards.progress(st, k);
-            status = p[1] > 1 ? U.s(R.string.rw_so_far, Fmt.num(p[0]), Fmt.num(p[1])) : U.s(R.string.rw_locked);
+            status = p[1] > 1 ? Txt.s("rw_so_far", Fmt.num(p[0]), Fmt.num(p[1])) : Txt.s("rw_locked");
         }
         TextView st1 = U.badge(status, got ? Fx.tierColor(k) : T.muted);
         st1.setTextSize(T.SMALL);
@@ -178,13 +179,13 @@ public final class TrophyScreen extends Screen {
 
     /** The rules, in plain sight (transparent logic is one of the app's guardrails). */
     private void how(LinearLayout col) {
-        TextView h = U.label(U.s(R.string.rw_how));
+        TextView h = U.label(Txt.s("rw_how"));
         U.pad(h, 4, 22, 4, 8);
         col.addView(h);
         LinearLayout c = U.card();
-        TextView intro = U.tv(U.s(R.string.rw_how_intro), T.SMALL, T.muted);
+        TextView intro = U.tv(Txt.s("rw_how_intro"), T.SMALL, T.muted);
         c.addView(intro, U.lp(U.MP, U.WC, 0, 0, 0, 8));
-        String[] what = U.arr(R.array.rw_how_rows);
+        String[] what = Txt.arr("rw_how_rows");
         int[] pts = {Rewards.P_TASK, Rewards.P_GOAL_STEP, Rewards.P_KEY, Rewards.P_HABIT, Rewards.P_TENTH, Rewards.P_GOAL,
             Rewards.P_PLAN, Rewards.P_REVIEW, Rewards.P_FOCUS, Rewards.P_DETAIL, Rewards.P_NOTE, Rewards.P_SWEEP};
         for (int k = 0; k < what.length && k < pts.length; k++) {
@@ -197,7 +198,7 @@ public final class TrophyScreen extends Screen {
             r.addView(p, U.lp(U.WC, U.WC, 12, 0, 0, 0));
             c.addView(r);
         }
-        TextView foot = U.tv(U.s(R.string.rw_how_foot), T.SMALL, T.muted);
+        TextView foot = U.tv(Txt.s("rw_how_foot"), T.SMALL, T.muted);
         c.addView(foot, U.lp(U.MP, U.WC, 0, 8, 0, 0));
         col.addView(c);
     }

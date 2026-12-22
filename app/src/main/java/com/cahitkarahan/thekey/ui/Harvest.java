@@ -29,7 +29,7 @@ public final class Harvest {
         long xp = Rewards.xp(a.st);
         int lv = Rewards.levelOf(xp);
         s.body.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView h = U.label(U.s(R.string.rw_harvest));
+        TextView h = U.label(Txt.s("rw_harvest"));
         h.setTextColor(T.accent);
         s.add(h, U.lp(U.WC, U.WC, 0, 6, 0, 0));
         final TextView big = U.title("+" + Fmt.num(day[0]), 44);
@@ -46,7 +46,7 @@ public final class Harvest {
         TextView d = U.tv(Fx.door(lv) + " · " + Fx.rank(lv), T.SMALL, T.text);
         d.setTypeface(U.medium);
         lvl.addView(d, U.weight(1));
-        lvl.addView(U.tv(U.s(R.string.rw_to_next_short, Fmt.num(to - xp)), T.SMALL, T.muted));
+        lvl.addView(U.tv(Txt.s("rw_to_next_short", Fmt.num(to - xp)), T.SMALL, T.muted));
         s.add(lvl, U.lp(U.MP, U.WC, 0, 18, 0, 6));
         s.add(Fx.bar((float) (xp - from) / Math.max(1, to - from)), U.lp(U.MP, U.dp(8)));
 
@@ -56,7 +56,7 @@ public final class Harvest {
             LinearLayout card = U.v();
             U.bg(card, U.round(T.surface2, 16, T.line));
             U.pad(card, 12, 6, 14, 6);
-            String[] src = U.arr(R.array.rw_sources);
+            String[] src = Txt.arr("rw_sources");
             int n = 0;
             for (Rewards.Entry e : list) {
                 if (n++ >= 10) {
@@ -82,7 +82,7 @@ public final class Harvest {
             }
             s.add(card, U.lp(U.MP, U.WC, 0, 16, 0, 0));
         } else {
-            TextView none = U.tv(U.s(R.string.rw_harvest_empty), T.SMALL, T.muted);
+            TextView none = U.tv(Txt.s("rw_harvest_empty"), T.SMALL, T.muted);
             none.setGravity(Gravity.CENTER);
             s.add(none, U.lp(U.MP, U.WC, 0, 16, 0, 0));
         }
@@ -97,28 +97,28 @@ public final class Harvest {
             U.bg(chip, U.round(T.a(Fx.tierColor(k), 34), 16, 0));
             U.pad(chip, 4, 4, 12, 4);
             chip.addView(Fx.badge(k, true, 26));
-            chip.addView(U.tv(U.arr(R.array.rw_ach_names)[k], T.SMALL, T.text), U.lp(U.WC, U.WC, 8, 0, 0, 0));
+            chip.addView(U.tv(Txt.arr("rw_ach_names")[k], T.SMALL, T.text), U.lp(U.WC, U.WC, 8, 0, 0, 0));
             f.addView(chip);
         }
         if (f.getChildCount() > 0) s.add(f, U.lp(U.MP, U.WC, 0, 12, 0, 0));
 
-        String[] lines = U.arr(R.array.rw_harvest_lines);
+        String[] lines = Txt.arr("rw_harvest_lines");
         TextView q = U.tv(lines[(int) ((today / Dates.DAY) % lines.length)], T.SMALL, T.muted);
         q.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC));
         q.setGravity(Gravity.CENTER);
         s.add(q, U.lp(U.MP, U.WC, 8, 16, 8, 4));
 
         LinearLayout row = U.h();
-        row.addView(U.button(U.s(R.string.rw_title), 1, new Runnable() {
+        row.addView(U.button(Txt.s("rw_title"), 1, new Runnable() {
             @Override public void run() { s.dismiss(); a.push(new TrophyScreen()); }
         }), U.weight(1));
         row.addView(U.space(0), U.lp(U.dp(10), 1));
-        row.addView(U.button(U.s(R.string.rw_plan_tomorrow), 0, new Runnable() {
+        row.addView(U.button(Txt.s("rw_plan_tomorrow"), 0, new Runnable() {
             @Override public void run() { s.dismiss(); Coach.planTomorrow(a); }
         }), U.weight(1));
         s.add(row, U.lp(U.MP, U.WC, 0, 12, 0, 0));
 
-        U.say(big, U.s(R.string.rw_harvest) + ": " + U.plural(R.plurals.rw_points_n, day[0]));
+        U.say(big, Txt.s("rw_harvest") + ": " + U.plural(R.plurals.rw_points_n, day[0]));
         // The confetti and the chime once a day; looking again later is quiet.
         String ymd = Dates.ymd(today);
         if (day[1] > 0 && !ymd.equals(Prefs.s(Prefs.HARVEST_SEEN, ""))) {

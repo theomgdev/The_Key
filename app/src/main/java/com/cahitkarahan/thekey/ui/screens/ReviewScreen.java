@@ -18,6 +18,7 @@ import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.core.Score;
 import com.cahitkarahan.thekey.core.Store;
 import com.cahitkarahan.thekey.sys.Prefs;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.Editor;
 import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Fx;
@@ -90,7 +91,7 @@ public final class ReviewScreen extends Screen {
         U.ell(d, 1);
         t.addView(d);
         t.addView(Fx.bar((float) (xp - from) / Math.max(1, to - from)), U.lp(U.MP, U.dp(6), 0, 6, 0, 6));
-        TextView s = U.tv(U.s(R.string.rw_journey_line, Fmt.num(Rewards.day(st, Dates.today())[0]), Rewards.earnedCount(st), Rewards.ACH.length),
+        TextView s = U.tv(Txt.s("rw_journey_line", Fmt.num(Rewards.day(st, Dates.today())[0]), Rewards.earnedCount(st), Rewards.ACH.length),
                 T.SMALL, T.muted);
         U.ell(s, 1);
         t.addView(s);

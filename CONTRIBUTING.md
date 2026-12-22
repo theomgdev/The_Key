@@ -107,7 +107,7 @@ Also keep in mind:
 - Names: `UpperCamelCase` classes, `lowerCamelCase` methods and fields, `UPPER_SNAKE` constants. No Hungarian `m` prefixes.
 - No wildcard imports. No reflection. No `System.out` in app code (use a tiny debug-only logger).
 - Keep classes small and focused; prefer plain objects and static helpers over frameworks.
-- **All user-visible text is a string resource.** Never hard-code UI strings in Java. Strings live in the Python modules in `tools/` (`strings_core.py`, `strings_goals.py`, …) as `(English, Turkish)` pairs; run `python3 tools/genstrings.py` to regenerate the XML in `res/values*/`. Never edit the generated XML by hand.
+- **All user-visible text is a string resource.** Never hard-code UI strings in Java. Strings live in the Python modules in `tools/` (`strings_core.py`, `strings_goals.py`, …) as `(English, Turkish)` pairs; run `python3 tools/genstrings.py` to regenerate the XML in `res/values*/` (and `assets/t/*.txt` for modules marked `ASSET`). Never edit the generated XML by hand.
 - Colours, spacing and radii come from the theme tokens, never literal values in a screen.
 - UI is built in code. Keep view-building code readable: one method per section, comments for non-obvious layout math.
 - Accessibility: every tappable element ≥ 48 dp, has a content description where it has no visible text, and works with TalkBack. Respect the system font size.
@@ -177,7 +177,7 @@ The Key ships in English (default) and Turkish. Adding a language is one of the 
 
 1. Open a [Translation issue](https://github.com/theomgdev/The_Key/issues/new?template=translation.yml) so nobody duplicates work.
 2. The English and Turkish strings are generated from `tools/strings_*.py`. For a new language, translate the generated English files instead: copy every `app/src/main/res/values/strings*.xml` file to `app/src/main/res/values-<code>/`, where `<code>` is the [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) language code (`de`, `es`, `pt-rBR` for Brazilian Portuguese, …), and delete the "Generated" comment at the top.
-3. Translate the **values**, never the `name` attributes. Remove entries marked `translatable="false"`.
+3. Translate the **values**, never the `name` attributes. Remove entries marked `translatable="false"`. The rewards text (achievements, the harvest) lives in `app/src/main/assets/t/en.txt` to keep the APK small: copy it to `assets/t/<code>.txt` and translate what follows each `=`; `|` separates the items of a list.
 4. Keep placeholders exactly: `%1$s`, `%2$d`, `\n`. Escape apostrophes as `\'`.
 5. Plurals: use `<plurals>` with the categories your language needs (`one`, `few`, `many`, `other`, …).
 6. Tone: second person, short, warm, never preachy. Prefer the informal "you" if your language has one (as the Turkish translation does with *sen*).

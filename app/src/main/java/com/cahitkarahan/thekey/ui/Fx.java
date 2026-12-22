@@ -48,9 +48,9 @@ public final class Fx {
     }
 
     /** "Door 7" with its title. */
-    public static String door(int level) { return U.s(R.string.rw_door, level); }
+    public static String door(int level) { return Txt.s("rw_door", level); }
 
-    public static String rank(int level) { return U.arr(R.array.rw_ranks)[Rewards.rank(level)]; }
+    public static String rank(int level) { return Txt.arr("rw_ranks")[Rewards.rank(level)]; }
 
     /** A round badge for an achievement: tinted when earned, quiet with a lock when not. */
     public static View badge(int k, boolean earned, float sizeDp) {
@@ -94,7 +94,7 @@ public final class Fx {
         if (sweep && level == 0) {
             confetti(a.overlay);
             Sound.play(a, Sound.CHIME);
-            a.snack(U.s(R.string.rw_sweep), null, null);
+            a.snack(Txt.s("rw_sweep"), null, null);
         }
         if (!achs.isEmpty() && level == 0) Sound.play(a, Sound.CHIME);
         if (level > 0) {
@@ -134,18 +134,18 @@ public final class Fx {
         int k = achs.get(idx);
         b.addView(badge(k, true, 40));
         LinearLayout t = U.v();
-        TextView l = U.tv(U.s(R.string.rw_unlocked), T.TINY, T.accent);
+        TextView l = U.tv(Txt.s("rw_unlocked"), T.TINY, T.accent);
         l.setTypeface(U.medium);
         l.setAllCaps(true);
         t.addView(l);
-        TextView n = U.title(U.arr(R.array.rw_ach_names)[k], T.BODY);
+        TextView n = U.title(Txt.arr("rw_ach_names")[k], T.BODY);
         U.ell(n, 2);
         t.addView(n);
         b.addView(t, U.lp(0, U.WC, 12, 0, 0, 0));
         ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = 1;
         final boolean last = idx == achs.size() - 1 || idx == 2;
         if (idx == 2 && achs.size() > 3) b.addView(U.badge("+" + (achs.size() - 3), T.accent));
-        b.setContentDescription(U.s(R.string.rw_unlocked) + ": " + n.getText());
+        b.setContentDescription(Txt.s("rw_unlocked") + ": " + n.getText());
         final Runnable hide = new Runnable() {
             @Override public void run() {
                 if (b.getParent() == null) return;
@@ -192,23 +192,23 @@ public final class Fx {
             key.animate().rotation(0).setStartDelay(150).setDuration(700)
                     .setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
         }
-        TextView t = U.title(U.s(R.string.rw_door_open, level), T.H1);
+        TextView t = U.title(Txt.s("rw_door_open", level), T.H1);
         t.setGravity(Gravity.CENTER);
         s.add(t);
         TextView r = U.tv(rank(level), T.BODY, T.accent);
         r.setTypeface(U.medium);
         r.setGravity(Gravity.CENTER);
         s.add(r, U.lp(U.MP, U.WC, 0, 4, 0, 0));
-        String[] lines = U.arr(R.array.rw_door_lines);
+        String[] lines = Txt.arr("rw_door_lines");
         TextView q = U.tv(lines[level % lines.length], T.SMALL, T.muted);
         q.setGravity(Gravity.CENTER);
         s.add(q, U.lp(U.MP, U.WC, 8, 12, 8, 16));
         LinearLayout row = U.h();
-        row.addView(U.button(U.s(R.string.rw_see), 1, new Runnable() {
+        row.addView(U.button(Txt.s("rw_see"), 1, new Runnable() {
             @Override public void run() { s.dismiss(); a.push(new TrophyScreen()); }
         }), U.weight(1));
         row.addView(U.space(0), U.lp(U.dp(10), 1));
-        row.addView(U.button(U.s(R.string.rw_onward), 0, new Runnable() { @Override public void run() { s.dismiss(); } }), U.weight(1));
+        row.addView(U.button(Txt.s("rw_onward"), 0, new Runnable() { @Override public void run() { s.dismiss(); } }), U.weight(1));
         s.add(row, U.lp(U.MP, U.WC));
         U.say(t, t.getText() + ". " + r.getText());
         Sound.play(a, Sound.RISE);

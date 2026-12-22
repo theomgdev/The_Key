@@ -16,6 +16,7 @@ import com.cahitkarahan.thekey.core.Item;
 import com.cahitkarahan.thekey.core.QuickParse;
 import com.cahitkarahan.thekey.core.Rewards;
 import com.cahitkarahan.thekey.sys.Prefs;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.Coach;
 import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Icons;
@@ -312,7 +313,7 @@ public final class TodayScreen extends Screen {
         r.setGravity(android.view.Gravity.CENTER_VERTICAL);
         r.addView(U.icon(Icons.LEAF, T.accent, 22));
         LinearLayout t = U.v();
-        t.addView(U.title(U.s(R.string.rw_harvest), T.H3));
+        t.addView(U.title(Txt.s("rw_harvest"), T.H3));
         t.addView(U.tv(U.plural(R.plurals.rw_wins_today, day[1]), T.SMALL, T.muted));
         r.addView(t, U.lp(0, U.WC, 12, 0, 8, 0));
         ((LinearLayout.LayoutParams) t.getLayoutParams()).weight = 1;
@@ -320,7 +321,7 @@ public final class TodayScreen extends Screen {
         p.setTextColor(T.accent);
         r.addView(p);
         c.addView(r);
-        c.setContentDescription(U.s(R.string.rw_harvest) + ", " + U.plural(R.plurals.rw_points_n, day[0]));
+        c.setContentDescription(Txt.s("rw_harvest") + ", " + U.plural(R.plurals.rw_points_n, day[0]));
         U.tap(c, 20, new Runnable() { @Override public void run() { com.cahitkarahan.thekey.ui.Harvest.open(a); } });
         col.addView(c, U.lp(U.MP, U.WC, 0, 18, 0, 0));
     }

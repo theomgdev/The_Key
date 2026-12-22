@@ -7,6 +7,7 @@ The Key is available in English and Turkish. Adding your language helps everyone
 1. **Claim it.** Open a [Translation issue](https://github.com/theomgdev/The_Key/issues/new?template=translation.yml) so nobody duplicates your work.
 2. **Copy the source file.** `app/src/main/res/values/strings.xml` → `app/src/main/res/values-<code>/strings.xml`
    - `<code>` is the ISO 639-1 language code: `de`, `es`, `fr`, `ar`, `pt-rBR` (Brazilian Portuguese), `zh-rTW` …
+   - Also copy `app/src/main/assets/t/en.txt` → `app/src/main/assets/t/<code>.txt` (the rewards text). Translate what follows each `=`; `|` separates the items of a list.
 3. **Translate the text, not the names.** Change only what is between the tags.
 4. **Keep placeholders** exactly as they are: `%1$s`, `%2$d`, `\n`. Escape apostrophes as `\'`.
 5. **Plurals:** fill every `<plurals>` category your language needs (`zero`, `one`, `two`, `few`, `many`, `other`).

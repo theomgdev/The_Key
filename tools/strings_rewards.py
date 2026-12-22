@@ -1,4 +1,6 @@
 # Points, doors (levels), achievements and the evening harvest. key: (en, tr)
+# ASSET: S and A go to app/src/main/assets/t/<lang>.txt (read by ui/Txt.java), PL stays in the XML.
+ASSET = True
 S = {
 "rw_title": ("Rewards", "Ödüller"),
 "rw_count": ("%1$d of %2$d achievements", "%2$d başarımdan %1$d"),

@@ -32,6 +32,9 @@ android {
         versionName = appVersionName
         resourceConfigurations += listOf("en", "tr")
         vectorDrawables.useSupportLibrary = false
+        // No PNG copies of the vectors: the only vectors live in -anydpi-v21 / -v26 folders (status icon,
+        // adaptive icon layers) and older Android uses the hand-made PNGs. Saves about 17 KB.
+        vectorDrawables.generatedDensities()
     }
 
     signingConfigs {

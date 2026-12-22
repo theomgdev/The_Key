@@ -29,6 +29,7 @@ import com.cahitkarahan.thekey.core.Store;
 import com.cahitkarahan.thekey.sys.Alarms;
 import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.sys.Widget;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.Burst;
 import com.cahitkarahan.thekey.ui.Coach;
 import com.cahitkarahan.thekey.ui.Fmt;
@@ -111,7 +112,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         boolean credit = !st.meta.has("rw");
         rewards();
         if (credit && Rewards.xp(st) > 0 && Prefs.rewards() && b == null) {
-            snack(getString(R.string.rw_credited, Fmt.num(Rewards.xp(st))), getString(R.string.rw_see), new Runnable() {
+            snack(Txt.s("rw_credited", Fmt.num(Rewards.xp(st))), Txt.s("rw_see"), new Runnable() {
                 @Override public void run() { push(new TrophyScreen()); }
             });
         }
@@ -372,7 +373,7 @@ public final class MainActivity extends Activity implements Store.Listener {
         List<Object[]> acts = new ArrayList<Object[]>();
         s.headerActions(acts);
         if (s.isTab()) {
-            if (Prefs.rewards()) acts.add(new Object[]{Icons.TROPHY, getString(R.string.rw_title), new Runnable() {
+            if (Prefs.rewards()) acts.add(new Object[]{Icons.TROPHY, Txt.s("rw_title"), new Runnable() {
                 @Override public void run() { push(new TrophyScreen()); }
             }});
             acts.add(new Object[]{Icons.SPARK, getString(R.string.ai_title), new Runnable() {

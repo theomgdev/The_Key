@@ -32,6 +32,7 @@ import com.cahitkarahan.thekey.sys.Alarms;
 import com.cahitkarahan.thekey.sys.Prefs;
 import com.cahitkarahan.thekey.sys.Secrets;
 import com.cahitkarahan.thekey.sys.Widget;
+import com.cahitkarahan.thekey.ui.Txt;
 import com.cahitkarahan.thekey.ui.AiUi;
 import com.cahitkarahan.thekey.ui.Fmt;
 import com.cahitkarahan.thekey.ui.Icons;
@@ -165,9 +166,9 @@ public final class SettingsScreen extends Screen {
                 Prefs.streaks(), pref(Prefs.STREAKS)));
         add(card, toggleRow(Icons.STAR, T.teal, U.s(R.string.set_celebrate), U.s(R.string.set_celebrate_d),
                 Prefs.celebrate(), pref(Prefs.CELEBRATE)));
-        add(card, toggleRow(Icons.TROPHY, T.teal, U.s(R.string.set_rewards), U.s(R.string.set_rewards_d),
+        add(card, toggleRow(Icons.TROPHY, T.teal, Txt.s("set_rewards"), Txt.s("set_rewards_d"),
                 Prefs.rewards(), pref(Prefs.REWARDS)));
-        add(card, toggleRow(Icons.BELL, T.teal, U.s(R.string.set_sounds), U.s(R.string.set_sounds_d),
+        add(card, toggleRow(Icons.BELL, T.teal, Txt.s("set_sounds"), Txt.s("set_sounds_d"),
                 Prefs.sounds(), pref(Prefs.SOUNDS)));
 
         final boolean fade = Prefs.fade();
